@@ -1,10 +1,9 @@
 --drop tables (in reverse order of dependencies)
 DROP TABLE IF EXISTS order_items CASCADE;
 DROP TABLE IF EXISTS orders CASCADE;
-DROP TABLE IF EXISTS product_tags CASCADE;
-DROP TABLE IF EXISTS tags CASCADE;
 DROP TABLE IF EXISTS category_items CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
+DROP TABLE IF EXISTS product_synonyms CASCADE;
 DROP TABLE IF EXISTS cart_items CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS stores CASCADE;
@@ -42,7 +41,8 @@ CREATE TABLE products (
     stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     image_path VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP DEFAULT NULL
 );
 
 CREATE TABLE categories (
@@ -58,17 +58,13 @@ CREATE TABLE category_items (
     UNIQUE(product_id, category_id)
 );
 
-CREATE TABLE tags (
+CREATE TABLE product_synonyms (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(50) UNIQUE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE product_tags (
-    id SERIAL PRIMARY KEY,
-    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-    tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
-    UNIQUE(product_id, tag_id)
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    keyword VARCHAR(100) NOT NULL,
+    synonyms TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(category_id, keyword)
 );
 
 CREATE TABLE cart_items (
@@ -109,6 +105,4 @@ CREATE INDEX idx_orders_status ON orders(status);
 CREATE INDEX idx_order_items_order_id ON order_items(order_id);
 CREATE INDEX idx_category_items_product_id ON category_items(product_id);
 CREATE INDEX idx_category_items_category_id ON category_items(category_id);
-CREATE INDEX idx_product_tags_product_id ON product_tags(product_id);
-CREATE INDEX idx_product_tags_tag_id ON product_tags(tag_id);
-CREATE INDEX idx_tags_name ON tags(name);
+CREATE INDEX idx_product_synonyms_keyword ON product_synonyms(keyword);
