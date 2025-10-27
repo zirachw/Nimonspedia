@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $title ?? 'Nimonspedia' ?></title>
+
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/reset.css">
+    <link rel="stylesheet" href="/css/base/typography.css">
+
+    <link rel="stylesheet" href="/css/components/buttons.css">
+    <link rel="stylesheet" href="/css/components/navbar.css">
+    <link rel="stylesheet" href="/css/components/footer.css">
+
+    <link rel="stylesheet" href="/css/utilities/common.css">
+
+    <?php if (isset($styles)): ?>
+        <?php foreach ($styles as $style): ?>
+            <link rel="stylesheet" href="/css/<?= $style ?>.css">
+        <?php endforeach; ?>
+    <?php endif; ?>
+</head>
+<body>
