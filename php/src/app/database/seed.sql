@@ -21,20 +21,20 @@ INSERT INTO stores (user_id, name, description, logo, balance) VALUES
 -- Seed Products
 INSERT INTO products (store_id, name, description, price, stock, image_path) VALUES
 -- TechMart Products (Electronics)
-(1, 'Macbook Pro 14" M3', '<p>Latest Apple MacBook Pro with M3 chip, 16GB RAM, 512GB SSD. Perfect for professionals.</p>', 25000000, 15, '/public/assets/products/macbook-pro.jpg'),
-(1, 'ASUS ROG Strix G15', '<p>Gaming laptop with RTX 4060, AMD Ryzen 9, 16GB RAM. Dominate your games!</p>', 18000000, 10, '/public/assets/products/asus-rog.jpg'),
-(1, 'Lenovo ThinkPad X1', '<p>Business ultrabook with Intel i7, 16GB RAM, lightweight and durable.</p>', 20000000, 8, '/public/assets/products/lenovo-thinkpad.jpg'),
-(1, 'iPhone 15 Pro Max', '<p>Apple flagship smartphone with A17 Pro chip, 256GB storage, titanium design.</p>', 22000000, 20, '/public/assets/products/iphone-15.jpg'),
-(1, 'Samsung Galaxy S24 Ultra', '<p>Android flagship with S Pen, 200MP camera, 12GB RAM, 512GB storage.</p>', 19000000, 12, '/public/assets/products/samsung-s24.jpg'),
-(1, 'Dell XPS 13', '<p>Compact ultrabook with InfinityEdge display, Intel i5, 8GB RAM.</p>', 15000000, 5, '/public/assets/products/dell-xps.jpg'),
-(1, 'Acer Swift 3', '<p>Affordable laptop for students and professionals, Intel i5, 8GB RAM.</p>', 8000000, 0, '/public/assets/products/acer-swift.jpg'),
-(1, 'Sony WH-1000XM5', '<p>Premium noise-cancelling headphones with 30-hour battery life.</p>', 5000000, 25, '/public/assets/products/sony-headphones.jpg'),
+(1, 'Macbook Pro 14" M3', '<p>Latest Apple MacBook Pro with M3 chip, 16GB RAM, 512GB SSD. Perfect for professionals.</p>', 25000000, 15, '/uploads/products/1.jpg'),
+(1, 'ASUS ROG Strix G15', '<p>Gaming laptop with RTX 4060, AMD Ryzen 9, 16GB RAM. Dominate your games!</p>', 18000000, 10, '/uploads/products/2.jpg'),
+(1, 'Lenovo ThinkPad X1', '<p>Business ultrabook with Intel i7, 16GB RAM, lightweight and durable.</p>', 20000000, 8, '/uploads/products/3.jpg'),
+(1, 'iPhone 15 Pro Max', '<p>Apple flagship smartphone with A17 Pro chip, 256GB storage, titanium design.</p>', 22000000, 20, '/uploads/products/4.jpg'),
+(1, 'Samsung Galaxy S24 Ultra', '<p>Android flagship with S Pen, 200MP camera, 12GB RAM, 512GB storage.</p>', 19000000, 12, '/uploads/products/5.jpg'),
+(1, 'Dell XPS 13', '<p>Compact ultrabook with InfinityEdge display, Intel i5, 8GB RAM.</p>', 15000000, 5, '/uploads/products/6.jpg'),
+(1, 'Acer Swift 3', '<p>Affordable laptop for students and professionals, Intel i5, 8GB RAM.</p>', 8000000, 0, '/uploads/products/7.jpg'),
+(1, 'Sony WH-1000XM5', '<p>Premium noise-cancelling headphones with 30-hour battery life.</p>', 5000000, 25, '/uploads/products/8.jpg'),
 
 -- StyleHub Products (Fashion)
-(2, 'Premium Cotton T-Shirt', '<p>Comfortable cotton t-shirt available in multiple colors. Perfect for casual wear.</p>', 150000, 50, '/public/assets/products/tshirt.jpg'),
-(2, 'Denim Jacket', '<p>Classic denim jacket with modern fit. A wardrobe essential.</p>', 450000, 20, '/public/assets/products/denim-jacket.jpg'),
-(2, 'Leather Sneakers', '<p>Genuine leather sneakers for men and women. Stylish and comfortable.</p>', 800000, 15, '/public/assets/products/sneakers.jpg'),
-(2, 'Backpack Canvas', '<p>Durable canvas backpack for daily commute or travel.</p>', 350000, 30, '/public/assets/products/backpack.jpg');
+(2, 'Premium Cotton T-Shirt', '<p>Comfortable cotton t-shirt available in multiple colors. Perfect for casual wear.</p>', 150000, 50, '/uploads/products/9.jpg'),
+(2, 'Denim Jacket', '<p>Classic denim jacket with modern fit. A wardrobe essential.</p>', 450000, 20, '/uploads/products/10.jpg'),
+(2, 'Leather Sneakers', '<p>Genuine leather sneakers for men and women. Stylish and comfortable.</p>', 800000, 15, '/uploads/products/11.jpg'),
+(2, 'Backpack Canvas', '<p>Durable canvas backpack for daily commute or travel.</p>', 350000, 30, '/uploads/products/12.jpg');
 
 -- Link Products to Categories
 INSERT INTO category_items (product_id, category_id) VALUES
