@@ -36,19 +36,7 @@ class RegisterController extends Controller
 
             $logoPath = null;
             if ($role === 'SELLER' && isset($_FILES['store_logo']) && $_FILES['store_logo']['error'] === UPLOAD_ERR_OK) {
-                $file = $_FILES['store_logo'];
-                
-                $allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/gif'];
-                if (!in_array($file['type'], $allowedTypes)) {
-                    throw new Exception('Invalid image type. Only JPG, PNG, and GIF are allowed');
-                }
-                
-                $maxSize = 2 * 1024 * 1024;
-                if ($file['size'] > $maxSize) {
-                    throw new Exception('Image size must not exceed 2MB');
-                }
-
-                $logoPath = $this->uploadStoreLogo($file);
+                $logoPath = uploadImage($_FILES['store_logo'], 'logos', 'store_');
             }
 
             $userId = $this->userModel->create([
@@ -62,7 +50,7 @@ class RegisterController extends Controller
 
             if ($role === 'SELLER') {
                 $storeName = $_POST['store_name'];
-                $storeDescription = $_POST['store_description'];
+                $storeDescription = sanitizeRichText($_POST['store_description']);
 
                 $this->storeModel->create([
                     'user_id' => $userId,
@@ -98,25 +86,6 @@ class RegisterController extends Controller
                 'message' => $e->getMessage()
             ], 400);
         }
-    }
-
-    private function uploadStoreLogo(array $file): string
-    {
-        $uploadDir = __DIR__ . '/../../public/uploads/logos/';
-        
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'store_' . uniqid() . '_' . time() . '.' . $extension;
-        $uploadPath = $uploadDir . $filename;
-
-        if (!move_uploaded_file($file['tmp_name'], $uploadPath)) {
-            throw new Exception('Failed to upload store logo');
-        }
-
-        return '/uploads/logos/' . $filename;
     }
 
     private function getDashboardUrl(string $role): string

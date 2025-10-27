@@ -1,6 +1,6 @@
 <?php
 
-class PublicController extends Controller
+class ErrorController extends Controller
 {
     public function notFound(): void
     {
