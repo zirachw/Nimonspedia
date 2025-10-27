@@ -11,9 +11,14 @@ class Product extends Model
             $params[':store_id'] = $filters['store_id'];
         }
 
-        if (!empty($filters['category_id'])) {
-            $query .= " AND ci.category_id = :category_id";
-            $params[':category_id'] = $filters['category_id'];
+        if (!empty($filters['category_ids']) && is_array($filters['category_ids'])) {
+            $placeholders = [];
+            foreach ($filters['category_ids'] as $index => $categoryId) {
+                $paramKey = ":category_id_{$index}";
+                $placeholders[] = $paramKey;
+                $params[$paramKey] = $categoryId;
+            }
+            $query .= " AND ci.category_id IN (" . implode(', ', $placeholders) . ")";
         }
 
         if (isset($filters['min_price'])) {
@@ -40,7 +45,7 @@ class Product extends Model
     {
         $stmt = $this->db->prepare($query);
         foreach ($params as $key => $value) {
-            if (in_array($key, [':limit', ':offset', ':store_id', ':category_id', ':min_price', ':max_price'])) {
+            if (in_array($key, [':limit', ':offset', ':store_id', ':min_price', ':max_price']) || str_starts_with($key, ':category_id_')) {
                 $stmt->bindValue($key, $value, PDO::PARAM_INT);
             } else {
                 $stmt->bindValue($key, $value);
@@ -143,9 +148,14 @@ class Product extends Model
             $params[':search'] = "%{$filters['search']}%";
         }
 
-        if (!empty($filters['category_id'])) {
-            $query .= " AND ci.category_id = :category_id";
-            $params[':category_id'] = $filters['category_id'];
+        if (!empty($filters['category_ids']) && is_array($filters['category_ids'])) {
+            $placeholders = [];
+            foreach ($filters['category_ids'] as $index => $categoryId) {
+                $paramKey = ":category_id_{$index}";
+                $placeholders[] = $paramKey;
+                $params[$paramKey] = $categoryId;
+            }
+            $query .= " AND ci.category_id IN (" . implode(', ', $placeholders) . ")";
         }
 
         if (isset($filters['min_price'])) {
@@ -166,14 +176,14 @@ class Product extends Model
     public function getById($id)
     {
         $stmt = $this->db->prepare("
-            SELECT p.*, s.name as store_name, s.id as store_id, s.description as store_description,
+            SELECT p.*, s.name as store_name, s.id as store_id, s.description as store_description, s.logo as store_logo,
             STRING_AGG(c.name, ', ') as categories
             FROM products p
             LEFT JOIN stores s ON p.store_id = s.id
             LEFT JOIN category_items ci ON p.id = ci.product_id
             LEFT JOIN categories c ON ci.category_id = c.id
             WHERE p.id = :id AND p.deleted_at IS NULL
-            GROUP BY p.id, s.name, s.id, s.description
+            GROUP BY p.id, s.name, s.id, s.description, s.logo
         ");
         $stmt->execute([':id' => $id]);
         return $stmt->fetch();

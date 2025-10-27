@@ -5,6 +5,7 @@ $router->get('/', 'ProductController', 'index');
 $router->get('/products', 'ProductController', 'index');
 $router->get('/products/[id]', 'ProductController', 'detail');
 $router->get('/stores/[id]', 'StoreController', 'detail');
+$router->get('/stores/[id]/products', 'StoreController', 'products');
 
 // API Routes (JSON responses)
 $router->get('/api/products', 'ProductController', 'index');

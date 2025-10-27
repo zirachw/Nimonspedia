@@ -14,7 +14,12 @@ class ProductController extends Controller
     public function index(): void
     {
         $search = $_GET['search'] ?? '';
-        $categoryId = isset($_GET['category']) ? (int)$_GET['category'] : null;
+        $categoryIds = $_GET['category'] ?? [];
+        if (!is_array($categoryIds)) {
+            $categoryIds = $categoryIds ? [$categoryIds] : [];
+        }
+        $categoryIds = array_map('intval', array_filter($categoryIds));
+
         $minPrice = isset($_GET['min_price']) ? (int)$_GET['min_price'] : null;
         $maxPrice = isset($_GET['max_price']) ? (int)$_GET['max_price'] : null;
         $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
@@ -25,7 +30,7 @@ class ProductController extends Controller
         $priceRange = validatePriceRange($minPrice, $maxPrice);
 
         $filters = [
-            'category_id' => $categoryId,
+            'category_ids' => $categoryIds,
             'min_price' => $priceRange['min'],
             'max_price' => $priceRange['max']
         ];
@@ -57,7 +62,7 @@ class ProductController extends Controller
         $this->view('home', [
             'products' => $products,
             'categories' => $categories,
-            'categoryId' => $categoryId,
+            'categoryIds' => $categoryIds,
             'search' => $search,
             'minPrice' => $minPrice,
             'maxPrice' => $maxPrice,

@@ -48,14 +48,25 @@ require_once __DIR__ . '/components/navbar.php';
                 <h4 class="filter-subtitle">Filters:</h4>
 
                 <div class="store-filter-row">
-                    <select id="category-filter" class="store-filter-select">
-                        <option value="">All Categories</option>
-                        <?php foreach ($categories ?? [] as $cat): ?>
-                            <option value="<?= $cat['id'] ?>" <?= ($categoryId ?? '') == $cat['id'] ? 'selected' : '' ?>>
-                                <?= htmlspecialchars($cat['name']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <div class="category-dropdown">
+                        <button type="button" id="category-dropdown-btn" class="category-dropdown-btn">
+                            <span id="category-dropdown-label">All Categories</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div id="category-dropdown-menu" class="category-dropdown-menu">
+                            <?php foreach ($categories ?? [] as $cat): ?>
+                                <label class="category-checkbox-label">
+                                    <input
+                                        type="checkbox"
+                                        class="category-checkbox"
+                                        value="<?= $cat['id'] ?>"
+                                        <?= in_array($cat['id'], $categoryIds ?? []) ? 'checked' : '' ?>
+                                    >
+                                    <?= htmlspecialchars($cat['name']) ?>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
 
                     <input
                         type="number"

@@ -14,11 +14,23 @@ $outOfStockClass = $product['stock'] == 0 ? ' out-of-stock' : '';
 $imagePath = htmlspecialchars($product['image_path'] ?? '/assets/placeholder.png');
 $productName = htmlspecialchars($product['name']);
 $productPrice = number_format($product['price'], 0, ',', '.');
+
+$categories = !empty($product['categories']) ? explode(', ', $product['categories']) : [];
+$firstCategory = $categories[0] ?? null;
+$remainingCount = count($categories) - 1;
 ?>
 
 <div class="product-card<?= $outOfStockClass ?>">
     <a href="/products/<?= $product['id'] ?>" style="text-decoration: none; color: inherit;">
         <div class="product-image-wrapper">
+            <?php if ($firstCategory): ?>
+                <div class="product-category-badges">
+                    <span class="category-badge"><?= htmlspecialchars($firstCategory) ?></span>
+                    <?php if ($remainingCount > 0): ?>
+                        <span class="category-badge category-badge-more">+<?= $remainingCount ?></span>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
             <img
                 src="<?= $imagePath ?>"
                 alt="<?= $productName ?>"
@@ -30,15 +42,9 @@ $productPrice = number_format($product['price'], 0, ',', '.');
         <div class="product-info">
             <h3 class="product-name"><?= $productName ?></h3>
             <p class="product-price">Rp <?= $productPrice ?></p>
-            
+
             <div class="product-meta">
                 <span class="product-stock">Stock: <?= $product['stock'] ?></span>
-                
-                <?php if (!empty($product['categories'])): ?>
-                    <span class="product-category">
-                        <?= htmlspecialchars($product['categories']) ?>
-                    </span>
-                <?php endif; ?>
             </div>
             
             <?php if ($showStore && !empty($product['store_id'])): ?>

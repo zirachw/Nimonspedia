@@ -47,7 +47,6 @@
   align-items: center;
 }
 
-.filters-centered select,
 .filters-centered input[type="number"] {
   padding: 10px 12px;
   font-size: 14px;
@@ -58,10 +57,72 @@
   transition: border-color 0.3s;
 }
 
-.filters-centered select:focus,
 .filters-centered input[type="number"]:focus {
   outline: none;
   border-color: var(--color-primary);
+}
+
+.category-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.category-dropdown-btn {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: var(--font-family);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  cursor: pointer;
+  transition: border-color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 180px;
+  justify-content: space-between;
+}
+
+.category-dropdown-btn:hover {
+  border-color: var(--color-primary);
+}
+
+.dropdown-arrow {
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+
+.category-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  background: var(--color-white);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.category-checkbox-label {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  gap: 8px;
+}
+
+.category-checkbox-label:hover {
+  background-color: var(--color-light);
+}
+
+.category-checkbox {
+  cursor: pointer;
 }
 
 .skeleton-card {
@@ -132,11 +193,21 @@
     gap: 8px;
   }
 
-  .filters-centered select,
-  .filters-centered input[type="number"] {
+  .filters-centered input[type="number"],
+  .filters-centered .category-dropdown {
     grid-column: span 2;
     min-width: 0;
     width: 100%;
+  }
+
+  .filters-centered input[type="number"] {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+
+  .category-dropdown-btn {
+    width: 100%;
+    min-width: 0;
     font-size: 13px;
     padding: 8px 6px;
   }

@@ -24,22 +24,44 @@ require_once __DIR__ . '/components/navbar.php';
                 </div>
 
                 <div class="product-info-detail">
-                    <h1><?= htmlspecialchars($product['name']) ?></h1>
+                    <div class="product-info-upper">
+                        <h1><?= htmlspecialchars($product['name']) ?></h1>
 
-                    <div class="price-section">
-                        <p class="price">Rp <?= number_format($product['price'], 0, ',', '.') ?></p>
+                        <div class="price-section">
+                            <p class="price">Rp <?= number_format($product['price'], 0, ',', '.') ?></p>
+                        </div>
+
+                        <?php if (!empty($product['categories'])): ?>
+                            <?php
+                            $categories = explode(', ', $product['categories']);
+                            $firstCategory = $categories[0] ?? null;
+                            $remainingCount = count($categories) - 1;
+                            ?>
+                            <div class="product-detail-category-badges">
+                                <?php if ($firstCategory): ?>
+                                    <span class="category-badge"><?= htmlspecialchars($firstCategory) ?></span>
+                                    <?php if ($remainingCount > 0): ?>
+                                        <span class="category-badge category-badge-more">+<?= $remainingCount ?></span>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
-                    <?php if (!empty($product['categories'])): ?>
-                        <p class="category">
-                            <strong>Category:</strong> <?= htmlspecialchars($product['categories']) ?>
-                        </p>
-                    <?php endif; ?>
+                    <div class="product-info-lower">
+                        <hr class="store-divider">
 
-                    <div class="store-info">
-                        <a href="/stores/<?= $product['store_id'] ?>" class="store-tag">
-                            🏪 <?= htmlspecialchars($product['store_name']) ?>
-                        </a>
+                        <div class="store-info">
+                            <a href="/stores/<?= $product['store_id'] ?>" class="store-link">
+                                <img
+                                    src="<?= htmlspecialchars($product['store_logo'] ?? '/assets/store-placeholder.png') ?>"
+                                    alt="<?= htmlspecialchars($product['store_name']) ?>"
+                                    class="store-logo-small"
+                                    onerror="this.onerror=null; this.src='/assets/store-placeholder.png';"
+                                >
+                                <span class="store-name"><?= htmlspecialchars($product['store_name']) ?></span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
