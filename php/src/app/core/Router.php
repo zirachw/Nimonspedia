@@ -42,8 +42,8 @@ class Router
             }
         } else {
             http_response_code(404);
-            $publicController = new PublicController();
-            $publicController->notFound();
+            $errorController = new ErrorController();
+            $errorController->notFound();
         }
     }
 
