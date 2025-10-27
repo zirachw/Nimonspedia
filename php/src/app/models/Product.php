@@ -1,0 +1,181 @@
+<?php
+
+class Product extends Model
+{
+    protected string $table = 'products';
+
+    private function applyFilters(string &$query, array $filters, array &$params): void
+    {
+        if (!empty($filters['store_id'])) {
+            $query .= " AND p.store_id = :store_id";
+            $params[':store_id'] = $filters['store_id'];
+        }
+
+        if (!empty($filters['category_id'])) {
+            $query .= " AND ci.category_id = :category_id";
+            $params[':category_id'] = $filters['category_id'];
+        }
+
+        if (isset($filters['min_price'])) {
+            $query .= " AND p.price >= :min_price";
+            $params[':min_price'] = $filters['min_price'];
+        }
+
+        if (isset($filters['max_price'])) {
+            $query .= " AND p.price <= :max_price";
+            $params[':max_price'] = $filters['max_price'];
+        }
+    }
+
+    private function applyPagination(string &$query, array $pagination, array &$params): void
+    {
+        if (!empty($pagination['limit'])) {
+            $query .= " LIMIT :limit OFFSET :offset";
+            $params[':limit'] = $pagination['limit'];
+            $params[':offset'] = $pagination['offset'] ?? 0;
+        }
+    }
+
+    private function executeWithBinding(string $query, array $params): array
+    {
+        $stmt = $this->db->prepare($query);
+        foreach ($params as $key => $value) {
+            if (in_array($key, [':limit', ':offset', ':store_id', ':category_id', ':min_price', ':max_price'])) {
+                $stmt->bindValue($key, $value, PDO::PARAM_INT);
+            } else {
+                $stmt->bindValue($key, $value);
+            }
+        }
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function getAll($filters = [], $pagination = [])
+    {
+        $query = "SELECT p.*, s.name as store_name, s.id as store_id,
+                  STRING_AGG(c.name, ', ') as categories
+                  FROM products p
+                  LEFT JOIN stores s ON p.store_id = s.id
+                  LEFT JOIN category_items ci ON p.id = ci.product_id
+                  LEFT JOIN categories c ON ci.category_id = c.id
+                  WHERE p.deleted_at IS NULL";
+
+        $params = [];
+
+        if (!empty($filters['search'])) {
+            $query .= " AND LOWER(p.name) LIKE LOWER(:search)";
+            $params[':search'] = "%{$filters['search']}%";
+        }
+
+        $this->applyFilters($query, $filters, $params);
+        $query .= " GROUP BY p.id, s.name, s.id ORDER BY p.created_at DESC";
+        $this->applyPagination($query, $pagination, $params);
+
+        return $this->executeWithBinding($query, $params);
+    }
+
+    public function searchWithSynonyms($keywords, $filters = [], $pagination = [])
+    {
+        $searchConditions = [];
+        $params = [];
+
+        foreach ($keywords as $index => $keyword) {
+            $paramKey = ":search{$index}";
+            $searchConditions[] = "LOWER(p.name) LIKE LOWER($paramKey)";
+            $params[$paramKey] = "%{$keyword}%";
+        }
+
+        $query = "SELECT DISTINCT p.*, s.name as store_name, s.id as store_id,
+                  STRING_AGG(c.name, ', ') as categories
+                  FROM products p
+                  LEFT JOIN stores s ON p.store_id = s.id
+                  LEFT JOIN category_items ci ON p.id = ci.product_id
+                  LEFT JOIN categories c ON ci.category_id = c.id
+                  WHERE p.deleted_at IS NULL
+                  AND (" . implode(' OR ', $searchConditions) . ")";
+
+        $this->applyFilters($query, $filters, $params);
+        $query .= " GROUP BY p.id, s.name, s.id ORDER BY p.created_at DESC";
+        $this->applyPagination($query, $pagination, $params);
+
+        return $this->executeWithBinding($query, $params);
+    }
+
+    public function expandSearchWithSynonyms($keyword)
+    {
+        $keyword = strtolower(trim($keyword));
+        $keywords = [$keyword];
+
+        $stmt = $this->db->prepare("
+            SELECT synonyms FROM product_synonyms
+            WHERE LOWER(keyword) = :keyword
+            OR LOWER(synonyms) LIKE :keyword_like
+        ");
+        $stmt->execute([
+            ':keyword' => $keyword,
+            ':keyword_like' => "%{$keyword}%"
+        ]);
+
+        while ($row = $stmt->fetch()) {
+            $synonyms = array_map('trim', explode(',', strtolower($row['synonyms'])));
+            $keywords = array_merge($keywords, $synonyms);
+        }
+
+        return array_unique($keywords);
+    }
+
+    public function countTotal($filters = [])
+    {
+        $query = "SELECT COUNT(DISTINCT p.id) as total
+                  FROM products p
+                  LEFT JOIN category_items ci ON p.id = ci.product_id
+                  WHERE p.deleted_at IS NULL";
+
+        $params = [];
+
+        if (!empty($filters['store_id'])) {
+            $query .= " AND p.store_id = :store_id";
+            $params[':store_id'] = $filters['store_id'];
+        }
+
+        if (!empty($filters['search'])) {
+            $query .= " AND LOWER(p.name) LIKE LOWER(:search)";
+            $params[':search'] = "%{$filters['search']}%";
+        }
+
+        if (!empty($filters['category_id'])) {
+            $query .= " AND ci.category_id = :category_id";
+            $params[':category_id'] = $filters['category_id'];
+        }
+
+        if (isset($filters['min_price'])) {
+            $query .= " AND p.price >= :min_price";
+            $params[':min_price'] = $filters['min_price'];
+        }
+
+        if (isset($filters['max_price'])) {
+            $query .= " AND p.price <= :max_price";
+            $params[':max_price'] = $filters['max_price'];
+        }
+
+        $stmt = $this->db->prepare($query);
+        $stmt->execute($params);
+        return $stmt->fetch()['total'];
+    }
+
+    public function getById($id)
+    {
+        $stmt = $this->db->prepare("
+            SELECT p.*, s.name as store_name, s.id as store_id, s.description as store_description,
+            STRING_AGG(c.name, ', ') as categories
+            FROM products p
+            LEFT JOIN stores s ON p.store_id = s.id
+            LEFT JOIN category_items ci ON p.id = ci.product_id
+            LEFT JOIN categories c ON ci.category_id = c.id
+            WHERE p.id = :id AND p.deleted_at IS NULL
+            GROUP BY p.id, s.name, s.id, s.description
+        ");
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetch();
+    }
+}

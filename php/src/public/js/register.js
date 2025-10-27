@@ -9,17 +9,22 @@ document.addEventListener("DOMContentLoaded", () => {
   let croppedImageFile = null;
 
   const roleCards = document.querySelectorAll(".role-card");
+  const btnPrev = registerForm.querySelector(".btn-prev");
+  const btnNext = registerForm.querySelector(".btn-next");
+  const btnSubmit = registerForm.querySelector(".btn-submit");
+
   roleCards.forEach((card) => {
-    card.addEventListener("click", function () {
+    card.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
       selectedRole = this.getAttribute("data-role");
       document.getElementById("role").value = selectedRole;
 
       roleCards.forEach((c) => c.classList.remove("selected"));
       this.classList.add("selected");
 
-      setTimeout(() => {
-        goToStep(2);
-      }, 300);
+      setTimeout(() => goToStep(2), 300);
     });
   });
 
@@ -110,15 +115,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-  const btnPrev = registerForm.querySelector(".btn-prev");
-  const btnNext = registerForm.querySelector(".btn-next");
 
   if (btnPrev) {
     btnPrev.addEventListener("click", () => {
       if (currentStep > 1) {
-        if (currentStep === 2) {
-          clearFormData();
-        }
+        if (currentStep === 2) clearFormData();
         goToStep(currentStep - 1);
       }
     });
@@ -139,11 +140,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function goToStep(step) {
     const stepContents = registerForm.querySelectorAll(".step-content");
+
     stepContents.forEach((content, index) => {
       content.classList.remove("active");
-      if (index + 1 === step) {
-        content.classList.add("active");
-      }
+      if (index + 1 === step) content.classList.add("active");
     });
 
     currentStep = step;
@@ -154,34 +154,35 @@ document.addEventListener("DOMContentLoaded", () => {
       roleCards.forEach((c) => c.classList.remove("selected"));
     }
 
-    const progressIndicator = registerForm.querySelector(".progress-indicator");
-    if (progressIndicator) {
-      const maxStep = selectedRole === "SELLER" ? 3 : 2;
+    const maxStep = selectedRole === "SELLER" ? 3 : 2;
+    const progressIndicators = registerForm.querySelectorAll(".progress-indicator");
+
+    progressIndicators.forEach((indicator) => {
       let progressText = "";
       for (let i = 1; i <= maxStep; i++) {
         progressText += i <= currentStep ? "● " : "○ ";
       }
-      progressIndicator.textContent = progressText.trim();
-    }
+      indicator.textContent = progressText.trim();
+    });
 
     const formNavigation = registerForm.querySelector(".form-navigation");
     if (formNavigation) {
       formNavigation.style.display = currentStep === 1 ? "none" : "flex";
     }
 
-    if (btnPrev) btnPrev.style.display = currentStep === 1 ? "none" : "block";
-
-    const maxStep = selectedRole === "SELLER" ? 3 : 2;
-    if (btnNext) {
-      btnNext.style.display = currentStep >= maxStep ? "none" : "block";
-      btnNext.disabled = currentStep >= maxStep;
-    }
     if (btnPrev) {
+      btnPrev.style.display = currentStep === 1 ? "none" : "inline-block";
       btnPrev.disabled = currentStep === 1;
     }
 
-    const btnSubmit = registerForm.querySelector(".btn-submit");
-    if (btnSubmit) btnSubmit.style.display = currentStep >= maxStep ? "block" : "none";
+    if (btnNext) {
+      btnNext.style.display = currentStep >= maxStep ? "none" : "inline-block";
+      btnNext.disabled = currentStep >= maxStep;
+    }
+
+    if (btnSubmit) {
+      btnSubmit.style.display = currentStep >= maxStep ? "inline-block" : "none";
+    }
 
     if (step === 3 && selectedRole === "SELLER") {
       const editorElement = document.getElementById("store-description-editor");
@@ -348,54 +349,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showCroppedPreview(dataUrl) {
     const logoPreviewImg = document.getElementById("logoPreviewImg");
-
-    if (logoPreviewImg) {
-      logoPreviewImg.src = dataUrl;
-    }
+    if (logoPreviewImg) logoPreviewImg.src = dataUrl;
   }
 
   function resetLogoToPlaceholder() {
     const logoPreviewImg = document.getElementById("logoPreviewImg");
-
-    if (logoPreviewImg) {
-      logoPreviewImg.src = "/assets/profile-placeholder.png";
-    }
+    if (logoPreviewImg) logoPreviewImg.src = "/assets/profile-placeholder.png";
   }
 
   function clearFormData() {
-    const fullNameField = registerForm.querySelector('[name="full_name"]');
-    const emailField = registerForm.querySelector('[name="email"]');
-    const passwordField = registerForm.querySelector('[name="password"]');
-    const confirmPasswordField = registerForm.querySelector('[name="password_confirmation"]');
-    const addressField = registerForm.querySelector('[name="address"]');
+    const fields = {
+      full_name: registerForm.querySelector('[name="full_name"]'),
+      email: registerForm.querySelector('[name="email"]'),
+      password: registerForm.querySelector('[name="password"]'),
+      password_confirmation: registerForm.querySelector('[name="password_confirmation"]'),
+      address: registerForm.querySelector('[name="address"]'),
+      store_name: registerForm.querySelector('[name="store_name"]'),
+      store_description: registerForm.querySelector('[name="store_description"]'),
+      store_logo: registerForm.querySelector('[name="store_logo"]'),
+    };
 
-    if (fullNameField) fullNameField.value = "";
-    if (emailField) emailField.value = "";
-    if (passwordField) passwordField.value = "";
-    if (confirmPasswordField) confirmPasswordField.value = "";
-    if (addressField) addressField.value = "";
+    Object.values(fields).forEach((field) => {
+      if (field) field.value = "";
+    });
 
     const strengthBar = registerForm.querySelector(".strength-bar");
     const strengthText = registerForm.querySelector(".strength-text");
-    if (strengthBar) strengthBar.className = "strength-bar";
-    if (strengthText) strengthText.textContent = "";
-
-    const storeNameField = registerForm.querySelector('[name="store_name"]');
-    const storeDescriptionField = registerForm.querySelector('[name="store_description"]');
-    const logoField = registerForm.querySelector('[name="store_logo"]');
     const charCounter = registerForm.querySelector(".char-counter");
 
-    if (storeNameField) storeNameField.value = "";
-    if (storeDescriptionField) storeDescriptionField.value = "";
-    if (logoField) logoField.value = "";
+    if (strengthBar) strengthBar.className = "strength-bar";
+    if (strengthText) strengthText.textContent = "";
     if (charCounter) charCounter.textContent = "0/100";
 
     croppedImageFile = null;
     resetLogoToPlaceholder();
 
-    if (quillEditor) {
-      quillEditor.setText("");
-    }
+    if (quillEditor) quillEditor.setText("");
 
     clearErrors(registerForm);
   }

@@ -1,16 +1,20 @@
 <?php
 
 // Public Routes (Product Discovery - no auth required)
-// $router->get('/', 'ProductController', 'index');
-// $router->get('/products/[id]', 'ProductController', 'detail');
-// $router->get('/stores/[id]', 'StoreController', 'detail');
+$router->get('/', 'ProductController', 'index');
+$router->get('/products', 'ProductController', 'index');
+$router->get('/products/[id]', 'ProductController', 'detail');
+$router->get('/stores/[id]', 'StoreController', 'detail');
 
-// Auth Routes
+// API Routes (JSON responses)
+$router->get('/api/products', 'ProductController', 'index');
+$router->get('/api/products/[id]', 'ProductController', 'detail');
+
+// Guest Routes (Auth)
 $router->get('/login', 'LoginController', 'index');
 $router->get('/register', 'RegisterController', 'index');
 $router->post('/login', 'LoginController', 'login');
 $router->post('/register', 'RegisterController', 'register');
-$router->get('/logout', 'LoginController', 'logout');
 $router->post('/logout', 'LoginController', 'logout');
 
 // Buyer Routes (protected with BUYER role)

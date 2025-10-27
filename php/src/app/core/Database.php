@@ -36,8 +36,8 @@ class Database
             return self::$instance;
         } catch (PDOException $e) {
             error_log("Database connection failed: " . $e->getMessage());
-            $publicController = new PublicController();
-            $publicController->serverError();
+            $errorController = new ErrorController();
+            $errorController->serverError();
             exit;
         }
     }

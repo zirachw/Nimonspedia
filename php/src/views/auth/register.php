@@ -4,9 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/common.css">
-    <link rel="stylesheet" href="/css/register.css">
-    <link rel="stylesheet" href="/css/image-crop.css">
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/reset.css">
+    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/components/buttons.css">
+    <link rel="stylesheet" href="/css/pages/register.css">
+    <link rel="stylesheet" href="/css/utilities/image-crop.css">
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 </head>
 <body>
@@ -44,7 +47,7 @@
 
 
                 <div class="step-content" data-step="2">
-                    <div class="progress-indicator">● ○</div>
+                    <div class="progress-indicator"></div>
                     
                     <h2 style="text-align: center; margin-bottom: 30px;">Personal Information</h2>
 
@@ -121,7 +124,7 @@
 
 
                 <div class="step-content" data-step="3">
-                    <div class="progress-indicator">● ● ○</div>
+                    <div class="progress-indicator"></div>
                     
                     <h2 style="text-align: center; margin-bottom: 30px;">Store Information</h2>
 
@@ -149,7 +152,7 @@
                         <label for="store_logo">Store Logo</label>
                         <div class="logo-upload-container">
                             <div class="logo-preview">
-                                <img src="/assets/profile-placeholder.png" alt="Store logo preview" id="logoPreviewImg">
+                                <img src="/assets/placeholder.png" alt="Store logo preview" id="logoPreviewImg">
                             </div>
                             <div class="logo-actions">
                                 <button type="button" class="btn-edit-logo" id="btnEditLogo">

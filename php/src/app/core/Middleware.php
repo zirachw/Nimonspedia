@@ -18,6 +18,11 @@ class Middleware
 
         $_SESSION['last_active'] = time();
 
+        if (!isset($_SESSION['last_regeneration']) || time() - $_SESSION['last_regeneration'] > 600) {
+            session_regenerate_id(true);
+            $_SESSION['last_regeneration'] = time();
+        }
+
         if ($requiredRole && isset($_SESSION['user_role']) && $_SESSION['user_role'] !== $requiredRole) {
             $redirectMap = [
                 'BUYER' => '/',
