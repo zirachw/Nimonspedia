@@ -26,7 +26,6 @@ class User extends Model
 
     public function verifyCredentials(string $email, string $password): ?array
     {
-        // Only check by email since username is removed
         $sql = "SELECT * FROM {$this->table} WHERE email = ? LIMIT 1";
         $user = $this->queryOne($sql, [$email]);
 
