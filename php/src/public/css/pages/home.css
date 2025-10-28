@@ -123,6 +123,7 @@
 
 .category-checkbox {
   cursor: pointer;
+  accent-color: var(--color-primary);
 }
 
 .skeleton-card {

@@ -15,9 +15,9 @@ $imagePath = htmlspecialchars($product['image_path'] ?? '/assets/placeholder.png
 $productName = htmlspecialchars($product['name']);
 $productPrice = number_format($product['price'], 0, ',', '.');
 
-$categories = !empty($product['categories']) ? explode(', ', $product['categories']) : [];
-$firstCategory = $categories[0] ?? null;
-$remainingCount = count($categories) - 1;
+$cardCategories = !empty($product['categories']) ? explode(', ', $product['categories']) : [];
+$firstCategory = $cardCategories[0] ?? null;
+$remainingCount = count($cardCategories) - 1;
 ?>
 
 <div class="product-card<?= $outOfStockClass ?>">

@@ -12,25 +12,13 @@ document.addEventListener("DOMContentLoaded", function () {
   const applyFiltersBtn = document.getElementById("apply-filters");
   const clearFiltersBtn = document.getElementById("clear-filters");
   const resultsCountEl = document.getElementById("results-count");
+  const totalCountEl = document.getElementById("total-count");
 
   let currentPage = 1;
   let debounceTimer;
   let isDropdownOpen = false;
 
-  function isStorePage() {
-    return window.location.pathname.startsWith("/stores/");
-  }
-
-  function getStoreId() {
-    const match = window.location.pathname.match(/^\/stores\/(\d+)/);
-    return match ? match[1] : null;
-  }
-
   function getApiEndpoint() {
-    if (isStorePage()) {
-      const storeId = getStoreId();
-      return `/stores/${storeId}/products`;
-    }
     return "/products";
   }
 
@@ -45,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function updateDropdownLabel() {
-    const checkedCheckboxes = Array.from(categoryCheckboxes).filter(cb => cb.checked);
+    const checkedCheckboxes = Array.from(categoryCheckboxes).filter((cb) => cb.checked);
     if (checkedCheckboxes.length === 0) {
       categoryDropdownLabel.textContent = "All Categories";
     } else if (checkedCheckboxes.length === 1) {
@@ -56,22 +44,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  categoryDropdownBtn.addEventListener("click", function(e) {
+  categoryDropdownBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     toggleDropdown();
   });
 
-  document.addEventListener("click", function(e) {
+  document.addEventListener("click", function (e) {
     if (!categoryDropdownMenu.contains(e.target) && e.target !== categoryDropdownBtn) {
       closeDropdown();
     }
   });
 
-  categoryDropdownMenu.addEventListener("click", function(e) {
+  categoryDropdownMenu.addEventListener("click", function (e) {
     e.stopPropagation();
   });
 
-  categoryCheckboxes.forEach(checkbox => {
+  categoryCheckboxes.forEach((checkbox) => {
     checkbox.addEventListener("change", updateDropdownLabel);
   });
 
@@ -86,8 +74,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function getSelectedCategories() {
     return Array.from(categoryCheckboxes)
-      .filter(cb => cb.checked)
-      .map(cb => cb.value);
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.value);
   }
 
   function buildUrlParams(page, includeAjax) {
@@ -100,7 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const limit = limitSelect.value;
 
     if (search) params.set("search", search);
-    categories.forEach(catId => params.append("category[]", catId));
+    categories.forEach((catId) => params.append("category[]", catId));
     if (minPrice) params.set("min_price", minPrice);
     if (maxPrice) params.set("max_price", maxPrice);
     if (limit) params.set("limit", limit);
@@ -155,24 +143,27 @@ document.addEventListener("DOMContentLoaded", function () {
         }).format(product.price);
         const storeLink = product.store_id ? `/stores/${product.store_id}` : "#";
         const storeName = product.store_name || "Unknown Store";
-        const showStoreTag = !isStorePage();
 
-        const categories = product.categories ? product.categories.split(', ') : [];
+        const categories = product.categories ? product.categories.split(", ") : [];
         const firstCategory = categories[0] || null;
         const remainingCount = categories.length - 1;
 
-        const categoryBadges = firstCategory ? `
+        const categoryBadges = firstCategory
+          ? `
           <div class="product-category-badges">
             <span class="category-badge">${firstCategory}</span>
-            ${remainingCount > 0 ? `<span class="category-badge category-badge-more">+${remainingCount}</span>` : ''}
+            ${
+              remainingCount > 0
+                ? `<span class="category-badge category-badge-more">+${remainingCount}</span>`
+                : ""
+            }
           </div>
-        ` : '';
+        `
+          : "";
 
         return `
                 <div class="product-card${outOfStock}">
-                    <a href="/products/${
-                      product.id
-                    }" style="text-decoration: none; color: inherit;">
+                    <a href="/products/${product.id}" style="text-decoration: none; color: inherit;">
                         <div class="product-image-wrapper">
                             ${categoryBadges}
                             <img src="${imageSrc}" alt="${product.name}" class="product-image"
@@ -184,7 +175,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             <div class="product-meta">
                                 <span class="product-stock">Stock: ${product.stock}</span>
                             </div>
-                            ${showStoreTag ? `<a href="${storeLink}" class="product-store-tag" onclick="event.stopPropagation()">${storeName}</a>` : ''}
+                            <a href="${storeLink}" class="product-store-tag" onclick="event.stopPropagation()">${storeName}</a>
                         </div>
                     </a>
                 </div>
@@ -195,9 +186,12 @@ document.addEventListener("DOMContentLoaded", function () {
     updateResultsCount(products.length);
   }
 
-  function updateResultsCount(count) {
+  function updateResultsCount(count, total) {
     if (resultsCountEl) {
       resultsCountEl.textContent = count;
+    }
+    if (totalCountEl && total !== undefined) {
+      totalCountEl.textContent = total;
     }
   }
 
@@ -267,6 +261,9 @@ document.addEventListener("DOMContentLoaded", function () {
         renderProducts(data.products);
         renderPagination(data.pagination);
         updateBrowserUrl();
+        if (data.pagination && data.pagination.total !== undefined) {
+          updateResultsCount(data.products.length, data.pagination.total);
+        }
       },
       onError: function (error) {
         console.error("Error fetching products:", error);
@@ -307,7 +304,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (clearFiltersBtn) {
     clearFiltersBtn.addEventListener("click", function () {
       searchInput.value = "";
-      categoryCheckboxes.forEach(cb => cb.checked = false);
+      categoryCheckboxes.forEach((cb) => (cb.checked = false));
       updateDropdownLabel();
       minPriceInput.value = "";
       maxPriceInput.value = "";
@@ -351,10 +348,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (params.has("search")) searchInput.value = params.get("search");
 
-    categoryCheckboxes.forEach(cb => cb.checked = false);
+    categoryCheckboxes.forEach((cb) => (cb.checked = false));
     const categories = params.getAll("category[]");
-    categories.forEach(catId => {
-      const checkbox = Array.from(categoryCheckboxes).find(cb => cb.value === catId);
+    categories.forEach((catId) => {
+      const checkbox = Array.from(categoryCheckboxes).find((cb) => cb.value === catId);
       if (checkbox) checkbox.checked = true;
     });
     updateDropdownLabel();

@@ -83,8 +83,9 @@ require_once __DIR__ . '/components/navbar.php';
                 <?php endforeach; ?>
             <?php else: ?>
                 <div class="empty-state">
-                    <p>No products found.</p>
-                    <button id="clear-all-filters" class="btn btn-primary">Clear Filters</button>
+                    <div class="empty-state-icon">🔍</div>
+                    <h3>No products found</h3>
+                    <p>Try adjusting your search or filters</p>
                 </div>
             <?php endif; ?>
         </div>

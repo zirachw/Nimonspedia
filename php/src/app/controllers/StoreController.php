@@ -33,10 +33,10 @@ class StoreController extends Controller
         $minPrice = isset($_GET['min_price']) ? (int)$_GET['min_price'] : null;
         $maxPrice = isset($_GET['max_price']) ? (int)$_GET['max_price'] : null;
         $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : (int)($_ENV['PAGINATION'] ?? 15);
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 4;
 
         $search = sanitizeInput($search);
-        $pagination = validatePagination($page, $limit);
+        $pagination = validateInfiScroll($page, $limit);
         $priceRange = validatePriceRange($minPrice, $maxPrice);
 
         $filters = [
@@ -69,7 +69,7 @@ class StoreController extends Controller
         }
 
         $categories = $this->categoryModel->getAll();
-
+        
         $this->view('store-detail', [
             'store' => $store,
             'products' => $products,
@@ -108,10 +108,10 @@ class StoreController extends Controller
         $minPrice = isset($_GET['min_price']) ? (int)$_GET['min_price'] : null;
         $maxPrice = isset($_GET['max_price']) ? (int)$_GET['max_price'] : null;
         $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : (int)($_ENV['PAGINATION'] ?? 15);
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 4;
 
         $search = sanitizeInput($search);
-        $pagination = validatePagination($page, $limit);
+        $pagination = validateInfiScroll($page, $limit);
         $priceRange = validatePriceRange($minPrice, $maxPrice);
 
         $filters = [

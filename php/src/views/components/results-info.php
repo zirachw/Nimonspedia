@@ -2,10 +2,11 @@
 
 $currentLimit = $currentLimit ?? 5;
 $productCount = count($products ?? []);
+$totalProducts = $pagination['total'] ?? $productCount;
 ?>
 
 <div class="results-info">
-    <p>Showing <span id="results-count"><?= $productCount ?></span> products</p>
+    <p>Showing <span id="results-count"><?= $productCount ?></span> of <span id="total-count"><?= $totalProducts ?></span> products</p>
     <select id="items-per-page">
         <option value="5" <?= $currentLimit == 5 ? 'selected' : '' ?>>5 per page</option>
         <option value="10" <?= $currentLimit == 10 ? 'selected' : '' ?>>10 per page</option>

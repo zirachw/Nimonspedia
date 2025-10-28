@@ -57,6 +57,17 @@ function validatePagination(int $page, int $limit): array
     return ['page' => $page, 'limit' => $limit, 'offset' => $offset];
 }
 
+function validateInfiScroll(int $page, int $limit): array
+{
+    $allowedLimits = [4, 8];
+    
+    $page = max(1, $page);
+    $limit = in_array($limit, $allowedLimits) ? $limit : 4;     
+    $offset = ($page - 1) * $limit;
+
+    return ['page' => $page, 'limit' => $limit, 'offset' => $offset];
+}
+
 function validatePriceRange(?int $min, ?int $max): array
 {
     $min = $min !== null && $min >= 0 ? $min : null;

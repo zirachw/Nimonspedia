@@ -39,9 +39,19 @@ INSERT INTO products (store_id, name, description, price, stock, image_path) VAL
 -- Link Products to Categories
 INSERT INTO category_items (product_id, category_id) VALUES
 -- Electronics products
-(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1),
+(1, 1), -- Macbook Pro: Electronics
+(2, 1), (2, 5), -- ASUS ROG: Electronics, Sports & Outdoors (gaming)
+(3, 1), -- ThinkPad: Electronics
+(4, 1), (4, 2), -- iPhone: Electronics, Fashion (accessory)
+(5, 1), (5, 2), -- Galaxy: Electronics, Fashion (accessory)
+(6, 1), -- Dell XPS: Electronics
+(7, 1), (7, 3), -- Acer Swift: Electronics, Books (student)
+(8, 1), (8, 2), -- Sony Headphones: Electronics, Fashion (accessory)
 -- Fashion products
-(9, 2), (10, 2), (11, 2), (12, 2);
+(9, 2), -- T-Shirt: Fashion
+(10, 2), (10, 5), -- Denim Jacket: Fashion, Sports & Outdoors
+(11, 2), (11, 5), -- Leather Sneakers: Fashion, Sports & Outdoors
+(12, 2), (12, 3), (12, 5); -- Backpack: Fashion, Books (student), Sports & Outdoors
 
 -- Seed Product Synonyms for Advanced Search
 INSERT INTO product_synonyms (category_id, keyword, synonyms) VALUES

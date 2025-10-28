@@ -32,18 +32,11 @@ require_once __DIR__ . '/components/navbar.php';
                         </div>
 
                         <?php if (!empty($product['categories'])): ?>
-                            <?php
-                            $categories = explode(', ', $product['categories']);
-                            $firstCategory = $categories[0] ?? null;
-                            $remainingCount = count($categories) - 1;
-                            ?>
+                            <?php $categories = explode(', ', $product['categories']); ?>
                             <div class="product-detail-category-badges">
-                                <?php if ($firstCategory): ?>
-                                    <span class="category-badge"><?= htmlspecialchars($firstCategory) ?></span>
-                                    <?php if ($remainingCount > 0): ?>
-                                        <span class="category-badge category-badge-more">+<?= $remainingCount ?></span>
-                                    <?php endif; ?>
-                                <?php endif; ?>
+                                <?php foreach ($categories as $category): ?>
+                                    <span class="category-badge"><?= htmlspecialchars($category) ?></span>
+                                <?php endforeach; ?>
                             </div>
                         <?php endif; ?>
                     </div>
