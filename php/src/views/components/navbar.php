@@ -7,7 +7,11 @@ $isSeller = $userRole === 'SELLER';
 
 <nav class="navbar">
     <div class="navbar-container">
-        <a href="/" class="navbar-logo">Nimonspedia</a>
+        <?php if ($isSeller): ?>
+            <span class="navbar-logo">Seller Panel</span>
+        <?php else: ?>
+            <a href="/" class="navbar-logo">Nimonspedia</a>
+        <?php endif; ?>
 
         <button class="navbar-toggle" id="navbar-toggle">☰</button>
 
@@ -48,13 +52,32 @@ $isSeller = $userRole === 'SELLER';
                 <a href="/seller/dashboard" class="navbar-link">Dashboard</a>
                 <a href="/seller/products" class="navbar-link">Products</a>
                 <a href="/seller/orders" class="navbar-link">Orders</a>
-                <div class="navbar-balance">
-                    <span class="balance-icon">💰</span>
-                    <span id="store-balance">Rp 0</span>
+                <div class="navbar-user">
+                    <button class="navbar-user-toggle" id="seller-toggle">
+                        <?php 
+                        $store = $data['store'] ?? null;
+                        if ($store && !empty($store['logo'])): 
+                        ?>
+                            <img src="<?= htmlspecialchars($store['logo']) ?>" alt="Store Logo" class="navbar-avatar">
+                        <?php else: ?>
+                            <span class="user-icon">🏪</span>
+                        <?php endif; ?>
+                        <span><?= htmlspecialchars($store['name'] ?? 'My Store') ?></span>
+                    </button>
+                    <div class="navbar-dropdown" id="seller-dropdown">
+                        <div class="navbar-dropdown-header">
+                            <strong><?= htmlspecialchars($_SESSION['full_name'] ?? 'Seller') ?></strong>
+                            <small><?= htmlspecialchars($_SESSION['email'] ?? '') ?></small>
+                        </div>
+                        <div class="navbar-dropdown-divider"></div>
+                        <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>
+                        <a href="/seller/profile#store" class="navbar-dropdown-item">Store Settings</a>
+                        <div class="navbar-dropdown-divider"></div>
+                        <form action="/logout" method="POST" style="margin: 0;">
+                            <button type="submit" class="navbar-dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0.75rem 1rem; font-size: inherit; font-family: inherit; color: inherit;">Logout</button>
+                        </form>
+                    </div>
                 </div>
-                <form action="/logout" method="POST" style="display: inline; margin: 0;">
-                    <button type="submit" class="navbar-link" style="background: none; border: none; cursor: pointer; font-size: inherit; font-family: inherit; color: inherit; padding: 0;">Logout</button>
-                </form>
             <?php endif; ?>
         </div>
     </div>
