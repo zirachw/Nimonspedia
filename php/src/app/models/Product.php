@@ -173,6 +173,11 @@ class Product extends Model
         return $stmt->fetch()['total'];
     }
 
+    public function findByStore(int $storeId): array
+    {
+        return $this->getAll(['store_id' => $storeId]);
+    }
+
     public function getById($id)
     {
         $stmt = $this->db->prepare("
