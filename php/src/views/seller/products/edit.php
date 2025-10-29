@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Product - <?= htmlspecialchars($data['product']['name']) ?></title>
-    <link rel="stylesheet" href="/css/common.css">
-    <link rel="stylesheet" href="/css/seller-products.css">
-    <link rel="stylesheet" href="/css/image-crop.css">
+    <link rel="stylesheet" href="/css/base/reset.css">
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/typography.css">
+    <link rel="stylesheet" href="/css/components/navbar.css">
+    <link rel="stylesheet" href="/css/components/category-selector.css">
+    <link rel="stylesheet" href="/css/layouts/container.css">
+    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/pages/seller-products.css">
+    <link rel="stylesheet" href="/css/utilities/image-crop.css">
 </head>
 <body>
-    <?php include __DIR__ . '/../../components/seller-navbar.php'; ?>
+    <?php include __DIR__ . '/../../components/navbar.php'; ?>
 
     <div class="container">
         <div class="page-header">
@@ -51,8 +57,15 @@
                             <p>Current Image</p>
                         </div>
                     <?php endif; ?>
-                    <input type="file" id="image" name="image" accept="image/*">
-                    <div id="imagePreview" class="image-preview"></div>
+                    <input type="file" id="image" name="image" accept="image/*" style="display: none;">
+                    <div class="image-upload-wrapper">
+                        <div id="imagePreview" class="image-preview">
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('image').click()">
+                                Choose New Image
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="croppedImage" name="cropped_image">
                 </div>
 
                 <div class="form-actions">
@@ -67,10 +80,62 @@
     <script src="/js/toast.js"></script>
     <script src="/js/image-crop.js"></script>
     <script>
+
+        // Initialize image cropper
+        let croppedImageFile = null;
+        const imageCropper = new ImageCropper({
+            targetWidth: 800,
+            targetHeight: 800,
+            aspectRatio: 1,
+            onSave: (file, dataUrl) => {
+                croppedImageFile = file;
+                document.getElementById('croppedImage').value = dataUrl;
+                
+                // Show preview
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `
+                    <div style="position: relative; width: 200px; height: 200px;">
+                        <img src="${dataUrl}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('image').click()" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);">
+                            Change Image
+                        </button>
+                    </div>
+                `;
+            },
+            onCancel: () => {
+                croppedImageFile = null;
+                document.getElementById('image').value = '';
+                document.getElementById('croppedImage').value = '';
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('image').click()">
+                        Choose New Image
+                    </button>
+                `;
+            },
+            onClose: () => {
+                // Just close without removing
+            }
+        });
+
+        // Handle file selection
+        document.getElementById('image').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                imageCropper.open(file);
+            }
+        });
+
         document.getElementById('productForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
             const formData = new FormData(this);
+            
+            // Replace the original image with the cropped one if available
+            if (croppedImageFile) {
+                formData.delete('image');
+                formData.append('image', croppedImageFile, 'product-image.jpg');
+            }
             
             try {
                 const response = await fetch('/seller/products/<?= $data['product']['id'] ?>/update', {
@@ -94,19 +159,6 @@
                 }
             } catch (error) {
                 showToast('An error occurred. Please try again.', 'error');
-            }
-        });
-
-        // Image preview
-        document.getElementById('image').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const preview = document.getElementById('imagePreview');
-                    preview.innerHTML = `<img src="${event.target.result}" alt="Preview"><p>New Image Preview</p>`;
-                };
-                reader.readAsDataURL(file);
             }
         });
     </script>

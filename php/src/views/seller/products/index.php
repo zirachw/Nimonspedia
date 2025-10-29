@@ -4,11 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Products - <?= htmlspecialchars($data['store']['name']) ?></title>
-    <link rel="stylesheet" href="/css/common.css">
-    <link rel="stylesheet" href="/css/seller-products.css">
+    <link rel="stylesheet" href="/css/base/reset.css">
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/typography.css">
+    <link rel="stylesheet" href="/css/components/navbar.css">
+    <link rel="stylesheet" href="/css/components/card.css">
+    <link rel="stylesheet" href="/css/layouts/container.css">
+    <link rel="stylesheet" href="/css/layouts/grid.css">
+    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/pages/seller-products.css">
 </head>
 <body>
-    <?php include __DIR__ . '/../../components/seller-navbar.php'; ?>
+    <?php include __DIR__ . '/../../components/navbar.php'; ?>
 
     <div class="container">
         <div class="page-header">
@@ -33,33 +40,20 @@
         <?php if (empty($data['products'])): ?>
             <div class="empty-state">
                 <p>No products yet. Start by adding your first product!</p>
-                <a href="/seller/products/create" class="btn btn-primary">Add Product</a>
+                <!-- <a href="/seller/products/create" class="btn btn-primary">Add Product</a> -->
             </div>
         <?php else: ?>
-            <div class="products-grid">
+            <div class="product-grid">
                 <?php foreach ($data['products'] as $product): ?>
-                    <div class="product-card">
-                        <div class="product-image">
-                            <?php if ($product['image_path']): ?>
-                                <img src="<?= htmlspecialchars($product['image_path']) ?>" alt="<?= htmlspecialchars($product['name']) ?>">
-                            <?php else: ?>
-                                <div class="no-image">No Image</div>
-                            <?php endif; ?>
-                            <?php if ($product['stock'] < 10): ?>
-                                <span class="stock-badge low">Low Stock</span>
-                            <?php endif; ?>
-                        </div>
-                        <div class="product-info">
-                            <h3><?= htmlspecialchars($product['name']) ?></h3>
-                            <p class="product-description"><?= htmlspecialchars(substr($product['description'] ?? '', 0, 100)) ?><?= strlen($product['description'] ?? '') > 100 ? '...' : '' ?></p>
-                            <div class="product-meta">
-                                <span class="price">Rp <?= number_format($product['price'], 0, ',', '.') ?></span>
-                                <span class="stock">Stock: <?= $product['stock'] ?></span>
-                            </div>
-                            <div class="product-actions">
-                                <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-sm btn-edit">Edit</a>
-                                <button class="btn btn-sm btn-delete" data-id="<?= $product['id'] ?>">Delete</button>
-                            </div>
+                    <div class="seller-product-wrapper">
+                        <?php
+                        // Use the card component with seller-specific actions
+                        $showStore = false;
+                        include __DIR__ . '/../../components/card.php';
+                        ?>
+                        <div class="seller-card-actions">
+                            <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-sm btn-primary">Edit</a>
+                            <button class="btn btn-sm btn-danger" data-id="<?= $product['id'] ?>" onclick="deleteProduct(<?= $product['id'] ?>)">Delete</button>
                         </div>
                     </div>
                 <?php endforeach; ?>

@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add New Product - <?= htmlspecialchars($data['store']['name']) ?></title>
-    <link rel="stylesheet" href="/css/common.css">
-    <link rel="stylesheet" href="/css/seller-products.css">
-    <link rel="stylesheet" href="/css/image-crop.css">
+    <link rel="stylesheet" href="/css/base/reset.css">
+    <link rel="stylesheet" href="/css/base/variables.css">
+    <link rel="stylesheet" href="/css/base/typography.css">
+    <link rel="stylesheet" href="/css/components/navbar.css">
+    <link rel="stylesheet" href="/css/components/category-selector.css">
+    <link rel="stylesheet" href="/css/layouts/container.css">
+    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/pages/seller-products.css">
+    <link rel="stylesheet" href="/css/utilities/image-crop.css">
 </head>
 <body>
-    <?php include __DIR__ . '/../../components/seller-navbar.php'; ?>
+    <?php include __DIR__ . '/../../components/navbar.php'; ?>
 
     <div class="container">
         <div class="page-header">
@@ -43,8 +49,15 @@
 
                 <div class="form-group">
                     <label for="image">Product Image</label>
-                    <input type="file" id="image" name="image" accept="image/*">
-                    <div id="imagePreview" class="image-preview"></div>
+                    <input type="file" id="image" name="image" accept="image/*" style="display: none;">
+                    <div class="image-upload-wrapper">
+                        <div id="imagePreview" class="image-preview">
+                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('image').click()">
+                                Choose Image
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="croppedImage" name="cropped_image">
                 </div>
 
                 <div class="form-actions">
@@ -102,5 +115,6 @@
             }
         });
     </script>
+
 </body>
 </html>
