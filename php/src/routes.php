@@ -19,11 +19,11 @@ $router->post('/register', 'RegisterController', 'register');
 $router->post('/logout', 'LoginController', 'logout');
 
 // Buyer Routes (protected with BUYER role)
-// $router->addMiddleware('/cart', 'BUYER');
-// $router->get('/cart', 'CartController', 'index');
-// $router->post('/cart/add', 'CartController', 'add');
-// $router->post('/cart/update/[id]', 'CartController', 'update');
-// $router->post('/cart/remove/[id]', 'CartController', 'remove');
+$router->addMiddleware('/cart', 'BUYER');
+$router->get('/cart', 'CartController', 'index');
+$router->post('/cart/add', 'CartController', 'add');
+$router->post('/cart/update/[id]', 'CartController', 'update');
+$router->post('/cart/remove/[id]', 'CartController', 'remove');
 
 // $router->addMiddleware('/checkout', 'BUYER');
 // $router->get('/checkout', 'OrderController', 'checkout');

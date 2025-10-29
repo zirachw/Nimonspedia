@@ -69,3 +69,10 @@ INSERT INTO product_synonyms (category_id, keyword, synonyms) VALUES
 (2, 'jacket', 'jaket,coat,outerwear,denim,jeans'),
 (2, 'shoes', 'sepatu,sneakers,footwear,boots'),
 (2, 'bag', 'tas,backpack,ransel,sling bag');
+
+-- Seed Cart
+INSERT INTO cart_items (user_id, product_id, quantity) VALUES
+(3, 1, 1), -- John Doe adds Macbook Pro
+(3, 9, 2), -- John Doe adds 2 Premium Cotton T-Shirts
+(4, 4, 1), -- Jane Smith adds iPhone 15 Pro Max
+(4, 10, 1); -- Jane Smith adds Denim Jacket
