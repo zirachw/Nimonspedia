@@ -1,29 +1,16 @@
-// Cart Page JavaScript
-
 document.addEventListener('DOMContentLoaded', function() {
     initializeCart();
 });
 
 function initializeCart() {
-    // Quantity controls
     setupQuantityControls();
-
-    // Remove item buttons
     setupRemoveButtons();
-
-    // Checkout button
     setupCheckoutButton();
-
-    // Checkboxes for selecting items
     setupCheckboxes();
-
-    // Initialize totals
     updateCartTotals();
 }
 
-// Quantity Controls
 function setupQuantityControls() {
-    // Decrease quantity
     document.querySelectorAll('.quantity-decrease').forEach(btn => {
         btn.addEventListener('click', function() {
             const cartId = this.getAttribute('data-cart-id');
@@ -33,7 +20,6 @@ function setupQuantityControls() {
             if (currentValue > 1) {
                 updateQuantity(cartId, currentValue - 1, input);
             } else if (currentValue === 1) {
-                // When quantity is 1 and decrease is clicked, remove the item
                 if (confirm('Hapus produk ini dari keranjang?')) {
                     removeItem(cartId);
                 }
@@ -41,7 +27,6 @@ function setupQuantityControls() {
         });
     });
 
-    // Increase quantity
     document.querySelectorAll('.quantity-increase').forEach(btn => {
         btn.addEventListener('click', function() {
             const cartId = this.getAttribute('data-cart-id');
@@ -57,7 +42,6 @@ function setupQuantityControls() {
         });
     });
 
-    // Direct input change
     document.querySelectorAll('.quantity-input').forEach(input => {
         input.addEventListener('change', function() {
             const cartId = this.getAttribute('data-cart-id');
@@ -65,11 +49,9 @@ function setupQuantityControls() {
             const max = parseInt(this.getAttribute('max'));
 
             if (newValue <= 0 || isNaN(newValue)) {
-                // When user manually enters 0 or negative, remove the item
                 if (confirm('Hapus produk ini dari keranjang?')) {
                     removeItem(cartId);
                 } else {
-                    // If user cancels, reset to 1
                     this.value = 1;
                 }
             } else if (newValue > max) {
@@ -83,7 +65,6 @@ function setupQuantityControls() {
     });
 }
 
-// Update quantity via AJAX
 function updateQuantity(cartId, quantity, inputElement) {
     const formData = new FormData();
     formData.append('quantity', quantity);
@@ -95,16 +76,12 @@ function updateQuantity(cartId, quantity, inputElement) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            // Update the input value
             inputElement.value = quantity;
 
-            // Update item subtotal
             updateItemSubtotal(cartId);
 
-            // Update cart totals
             updateCartTotals();
 
-            // Update cart count in navbar
             if (data.itemCount !== undefined) {
                 updateCartCount(data.itemCount);
             }
@@ -112,7 +89,6 @@ function updateQuantity(cartId, quantity, inputElement) {
             showToast(data.message || 'Jumlah berhasil diperbarui', 'success');
         } else {
             showToast(data.error || 'Gagal memperbarui jumlah', 'error');
-            // Revert to previous value
             location.reload();
         }
     })
@@ -123,7 +99,6 @@ function updateQuantity(cartId, quantity, inputElement) {
     });
 }
 
-// Update item subtotal display
 function updateItemSubtotal(cartId) {
     const cartItem = document.querySelector(`.cart-item[data-cart-id="${cartId}"]`);
     if (!cartItem) return;
@@ -139,7 +114,6 @@ function updateItemSubtotal(cartId) {
     }
 }
 
-// Remove item from cart
 function setupRemoveButtons() {
     document.querySelectorAll('.btn-remove').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -159,7 +133,6 @@ function removeItem(cartId) {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            // Remove the item from DOM
             const cartItem = document.querySelector(`.cart-item[data-cart-id="${cartId}"]`);
             if (cartItem) {
                 cartItem.style.transition = 'opacity 0.3s';
@@ -167,7 +140,6 @@ function removeItem(cartId) {
                 setTimeout(() => {
                     cartItem.remove();
 
-                    // Check if cart is empty
                     const remainingItems = document.querySelectorAll('.cart-item');
                     if (remainingItems.length === 0) {
                         location.reload();
@@ -177,7 +149,6 @@ function removeItem(cartId) {
                 }, 300);
             }
 
-            // Update cart count in navbar
             if (data.itemCount !== undefined) {
                 updateCartCount(data.itemCount);
             }
@@ -193,7 +164,6 @@ function removeItem(cartId) {
     });
 }
 
-// Checkbox selection
 function setupCheckboxes() {
     document.querySelectorAll('.item-checkbox').forEach(checkbox => {
         checkbox.addEventListener('change', function() {
@@ -202,7 +172,6 @@ function setupCheckboxes() {
     });
 }
 
-// Update cart totals
 function updateCartTotals() {
     let total = 0;
 
@@ -221,7 +190,6 @@ function updateCartTotals() {
         totalElement.textContent = 'Rp' + formatNumber(total);
     }
 
-    // Update checkout button
     const checkedItems = document.querySelectorAll('.item-checkbox:checked').length;
     const checkoutBtn = document.getElementById('checkout-btn');
     if (checkoutBtn) {
@@ -230,7 +198,6 @@ function updateCartTotals() {
     }
 }
 
-// Checkout button
 function setupCheckoutButton() {
     const checkoutBtn = document.getElementById('checkout-btn');
     if (checkoutBtn) {
@@ -248,17 +215,12 @@ function setupCheckoutButton() {
                 return;
             }
 
-            // TODO: Implement checkout logic
-            // For now, just show a message
-            showToast('Fitur checkout sedang dalam pengembangan', 'info');
-
-            // In the future, redirect to checkout page with selected items
-            // window.location.href = `/checkout?items=${selectedItems.join(',')}`;
+            // Redirect to checkout page
+            window.location.href = '/checkout';
         });
     }
 }
 
-// Update cart count in navbar
 function updateCartCount(count) {
     const cartCountElement = document.getElementById('cart-count');
     if (cartCountElement) {
@@ -266,7 +228,6 @@ function updateCartCount(count) {
     }
 }
 
-// Format number with thousands separator
 function formatNumber(num) {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }

@@ -3,6 +3,17 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
+$styles = ['components/modal'];
+
+
+$userBalance = 0;
+if ($isLoggedIn && $isBuyer) {
+    $userModel = new User();
+    $user = $userModel->find($_SESSION['user_id']);
+    if ($user) {
+        $userBalance = $user['balance'] ?? 0;
+    }
+}
 ?>
 
 <nav class="navbar">
@@ -13,12 +24,10 @@ $isSeller = $userRole === 'SELLER';
 
         <div class="navbar-nav" id="navbar-nav">
             <?php if (!$isLoggedIn): ?>
-                <!-- Guest Navigation -->
                 <a href="/login" class="navbar-link">Login</a>
                 <a href="/register" class="navbar-link">Register</a>
 
             <?php elseif ($isBuyer): ?>
-                <!-- Buyer Navigation -->
                 <a href="/" class="navbar-link">Home</a>
                 <a href="/cart" class="navbar-link navbar-cart">
                     <span class="cart-icon">🛒</span>
@@ -26,7 +35,7 @@ $isSeller = $userRole === 'SELLER';
                 </a>
                 <div class="navbar-balance clickable" onclick="openTopupModal()">
                     <span class="balance-icon">💰</span>
-                    <span id="user-balance">Rp 0</span>
+                    <span id="user-balance">Rp<?= number_format($userBalance, 0, ',', '.') ?></span>
                 </div>
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="user-toggle">
@@ -44,7 +53,6 @@ $isSeller = $userRole === 'SELLER';
                 </div>
 
             <?php elseif ($isSeller): ?>
-                <!-- Seller Navigation -->
                 <a href="/seller/dashboard" class="navbar-link">Dashboard</a>
                 <a href="/seller/products" class="navbar-link">Products</a>
                 <a href="/seller/orders" class="navbar-link">Orders</a>
@@ -60,3 +68,6 @@ $isSeller = $userRole === 'SELLER';
     </div>
 </nav>
 <script src="/js/navbar.js"></script>
+
+
+<?php require_once __DIR__ . '/../components/topup-modal.php'; ?>

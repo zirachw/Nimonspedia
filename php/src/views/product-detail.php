@@ -146,21 +146,17 @@ require_once __DIR__ . '/components/navbar.php';
         });
     }
 
-    // Add to Cart functionality
     if (addToCartBtn) {
         addToCartBtn.addEventListener('click', function() {
             const quantity = parseInt(quantityInput.value) || 1;
 
-            // Disable button during request
             addToCartBtn.disabled = true;
             addToCartBtn.textContent = 'Adding...';
 
-            // Create form data
             const formData = new FormData();
             formData.append('product_id', productId);
             formData.append('quantity', quantity);
 
-            // Send AJAX request
             fetch('/cart/add', {
                 method: 'POST',
                 body: formData
@@ -170,7 +166,6 @@ require_once __DIR__ . '/components/navbar.php';
                 if (data.success) {
                     showToast(data.message || 'Product added to cart!', 'success');
 
-                    // Update cart count in navbar if available
                     if (data.itemCount !== undefined) {
                         const cartCountElement = document.getElementById('cart-count');
                         if (cartCountElement) {
@@ -178,7 +173,6 @@ require_once __DIR__ . '/components/navbar.php';
                         }
                     }
 
-                    // Reset quantity to 1
                     quantityInput.value = 1;
                     updateSubtotal();
                 } else {
@@ -190,7 +184,6 @@ require_once __DIR__ . '/components/navbar.php';
                 showToast('An error occurred while adding to cart', 'error');
             })
             .finally(() => {
-                // Re-enable button
                 addToCartBtn.disabled = false;
                 addToCartBtn.textContent = 'Add to Cart';
             });

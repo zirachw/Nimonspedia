@@ -1,10 +1,9 @@
 <?php
 $title = 'Keranjang - Nimonspedia';
-$styles = ['layouts/container', 'pages/cart'];
+$styles = ['layouts/container', 'pages/cart', 'components/modal'];
 $additionalJS = ['/js/cart.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
-require_once __DIR__ . '/../components/topup-modal.php';
 ?>
 
 <main class="main-content">
@@ -12,10 +11,8 @@ require_once __DIR__ . '/../components/topup-modal.php';
         <h1 class="page-title">Keranjang</h1>
 
         <div class="cart-layout">
-            <!-- Left Side: Cart Items -->
             <div class="cart-items-section">
                 <?php if (empty($cartItems)): ?>
-                    <!-- Empty Cart State -->
                     <div class="empty-cart">
                         <div class="empty-cart-icon"></div>
                         <h2>Wah, keranjang belanjamu kosong</h2>
@@ -23,11 +20,13 @@ require_once __DIR__ . '/../components/topup-modal.php';
                         <a href="/" class="btn btn-primary">Mulai Belanja</a>
                     </div>
                 <?php else: ?>
-                    <!-- Cart Items List -->
                     <?php foreach ($cartItems as $item): ?>
                         <div class="cart-item" data-cart-id="<?= $item['id'] ?>" data-product-id="<?= $item['product_id'] ?>">
                             <div class="cart-item-checkbox">
-                                <input type="checkbox" class="item-checkbox" value="<?= $item['id'] ?>" checked>
+                                <label class="custom-checkbox compact">
+                                    <input type="checkbox" class="item-checkbox" value="<?= $item['id'] ?>" checked>
+                                    <span class="checkbox-box"></span>
+                                </label>
                             </div>
 
                             <div class="cart-item-image">
@@ -70,8 +69,6 @@ require_once __DIR__ . '/../components/topup-modal.php';
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
-
-            <!-- Right Side: Shopping Summary -->
             <?php if (!empty($cartItems)): ?>
                 <div class="cart-summary">
                     <h2 class="summary-title">Ringkasan belanja</h2>
@@ -83,26 +80,20 @@ require_once __DIR__ . '/../components/topup-modal.php';
 
                     <hr class="summary-divider">
 
-                    <!-- Promo Section -->
-                    <div class="promo-section">
-                        <div class="promo-icon"></div>
-                        <span class="promo-text">Makin hemat pakai promo</span>
-                        <span class="promo-arrow">:</span>
+                    <div class="balance-info">
+                        <span class="balance-label">Saldo Anda:</span>
+                        <span class="balance-value">Rp<?= number_format($user['balance'] ?? 0, 0, ',', '.') ?></span>
                     </div>
 
                     <button class="btn btn-primary btn-checkout" id="checkout-btn">
                         Beli (<?= count($cartItems) ?>)
                     </button>
 
-                    <!-- User Balance Info -->
-                    <div class="balance-info">
-                        <span class="balance-label">Saldo Anda:</span>
-                        <span class="balance-value">Rp<?= number_format($user['balance'] ?? 0, 0, ',', '.') ?></span>
-                    </div>
                 </div>
             <?php endif; ?>
         </div>
     </div>
 </main>
 
+<?php require_once __DIR__ . '/../components/topup-modal.php'; ?>
 <?php require_once __DIR__ . '/../components/footer.php'; ?>
