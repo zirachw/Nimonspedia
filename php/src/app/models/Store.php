@@ -35,4 +35,3 @@ class Store extends Model
         return $this->queryOne($sql, [$storeId]);
     }
 }
-

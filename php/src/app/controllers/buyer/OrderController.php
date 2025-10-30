@@ -232,11 +232,12 @@ class OrderController extends Controller
         if ($success) {
             $store = $this->storeModel->find($order['store_id']);
             if ($store) {
-                $newStoreBalance = $store['balance'] + $order['total_amount'];
-                $this->storeModel->update($order['store_id'], [
-                    'balance' => $newStoreBalance,
-                    'updated_at' => date('Y-m-d H:i:s')
-                ]);
+                $updated = $this->storeModel->updateBalance($order['store_id'], $order['total_amount']);
+                if (!$updated) {
+                    throw new Exception("Failed to update store ({$order['store_id']}) balance after order received.");
+                } else {
+                    $_SESSION['store_balance'] = $this->storeModel->find($order['store_id'])['balance'];
+                }
             }
 
             $this->json([
