@@ -142,13 +142,13 @@ class CategorySelector {
                 ${this.highlightMatch(cat.name, query)}
             </div>`).join('');
 
-        if (query && this.options.allowCreate &&
-            !categories.find(cat => cat.name.toLowerCase() === query.toLowerCase())) {
-            html += `
-                <div class="category-suggestion-item create-new" data-create="true" data-name="${this.escapeHtml(query)}">
-                    Create "${this.escapeHtml(query)}"
-                </div>`;
-        }
+        // if (query && this.options.allowCreate &&
+        //     !categories.find(cat => cat.name.toLowerCase() === query.toLowerCase())) {
+        //     html += `
+        //         <div class="category-suggestion-item create-new" data-create="true" data-name="${this.escapeHtml(query)}">
+        //             Create "${this.escapeHtml(query)}"
+        //         </div>`;
+        // }
 
         this.suggestionsContainer.innerHTML = html || (query ? '<div class="category-no-results">No matching categories</div>' : '');
         this.attachSuggestionListeners();
@@ -174,39 +174,39 @@ class CategorySelector {
         });
     }
 
-    async createNewCategory(name) {
-        if (!name || !this.options.allowCreate) return;
+    // async createNewCategory(name) {
+    //     if (!name || !this.options.allowCreate) return;
 
-        const existing = this.availableCategories.find(c => c.name.toLowerCase() === name.toLowerCase());
-        if (existing) return this.addCategory(existing);
+    //     const existing = this.availableCategories.find(c => c.name.toLowerCase() === name.toLowerCase());
+    //     if (existing) return this.addCategory(existing);
 
-        this.input.disabled = true;
-        this.input.value = 'Creating...';
+    //     this.input.disabled = true;
+    //     this.input.value = 'Creating...';
 
-        try {
-            const response = await fetch(this.options.createEndpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                body: JSON.stringify({ name })
-            });
-            const result = await response.json();
+    //     try {
+    //         const response = await fetch(this.options.createEndpoint, {
+    //             method: 'POST',
+    //             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    //             body: JSON.stringify({ name })
+    //         });
+    //         const result = await response.json();
 
-            if (result.success) {
-                const newCategory = { id: result.id, name: result.name || name };
-                this.availableCategories.push(newCategory);
-                this.addCategory(newCategory);
-            } else {
-                typeof showToast === 'function' && showToast(result.message || 'Failed to create category', 'error');
-            }
-        } catch (error) {
-            console.error('Error creating category:', error);
-            typeof showToast === 'function' && showToast('Error creating category', 'error');
-        } finally {
-            this.input.disabled = false;
-            this.input.value = '';
-            this.input.focus();
-        }
-    }
+    //         if (result.success) {
+    //             const newCategory = { id: result.id, name: result.name || name };
+    //             this.availableCategories.push(newCategory);
+    //             this.addCategory(newCategory);
+    //         } else {
+    //             typeof showToast === 'function' && showToast(result.message || 'Failed to create category', 'error');
+    //         }
+    //     } catch (error) {
+    //         console.error('Error creating category:', error);
+    //         typeof showToast === 'function' && showToast('Error creating category', 'error');
+    //     } finally {
+    //         this.input.disabled = false;
+    //         this.input.value = '';
+    //         this.input.focus();
+    //     }
+    // }
 
     addCategory(category) {
         if (this.selectedCategories.find(c => c.id === category.id)) {

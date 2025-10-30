@@ -8,11 +8,13 @@
     <link rel="stylesheet" href="/css/base/variables.css">
     <link rel="stylesheet" href="/css/base/typography.css">
     <link rel="stylesheet" href="/css/components/navbar.css">
+    <link rel="stylesheet" href="/css/components/buttons.css">
     <link rel="stylesheet" href="/css/components/category-selector.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
     <link rel="stylesheet" href="/css/utilities/common.css">
     <link rel="stylesheet" href="/css/pages/seller-products.css">
     <link rel="stylesheet" href="/css/utilities/image-crop.css">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 </head>
 <body>
     <?php include __DIR__ . '/../../components/navbar.php'; ?>
@@ -31,19 +33,20 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="description">Description</label>
-                    <textarea id="description" name="description" rows="5"></textarea>
+                    <label for="product-description-editor">Description</label>
+                    <div id="product-description-editor"></div>
+                    <textarea name="description" style="display: none;"></textarea>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="price">Price (Rp) *</label>
-                        <input type="number" id="price" name="price" min="0" step="0.01" required>
+                        <input type="number" id="price" name="price" min="0" step="100" required>
                     </div>
 
                     <div class="form-group">
                         <label for="stock">Stock *</label>
-                        <input type="number" id="stock" name="stock" min="0" value="0" required>
+                        <input type="number" id="stock" name="stock" min="0" value="1" required>
                     </div>
                 </div>
 
@@ -73,11 +76,26 @@
         </div>
     </div>
 
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
     <script src="/js/ajax.js"></script>
     <script src="/js/toast.js"></script>
+    <script src="/js/rich-text.js"></script>
     <script src="/js/image-crop.js"></script>
     <script src="/js/category-selector.js"></script>
     <script>
+        // Initialize rich text editor for product description
+        const productDescriptionTextarea = document.querySelector('textarea[name="description"]');
+        if (productDescriptionTextarea) {
+            const quill = initRichTextEditor('product-description-editor', {
+                placeholder: 'Enter product description...'
+            });
+
+            // Sync Quill content to hidden textarea
+            quill.on('text-change', function() {
+                productDescriptionTextarea.value = quill.root.innerHTML;
+            });
+        }
+
         // Initialize category selector with available categories
         const availableCategories = <?= json_encode($data['categories']) ?>;
         

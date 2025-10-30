@@ -22,12 +22,12 @@ class Category extends Model
         return $result ?: null;
     }
 
-    public function createCategory(string $name): int
-    {
-        $stmt = $this->db->prepare("INSERT INTO {$this->table} (name) VALUES (:name)");
-        $stmt->execute(['name' => $name]);
-        return (int)$this->db->lastInsertId();
-    }
+    // public function createCategory(string $name): int
+    // {
+    //     $stmt = $this->db->prepare("INSERT INTO {$this->table} (name) VALUES (:name)");
+    //     $stmt->execute(['name' => $name]);
+    //     return (int)$this->db->lastInsertId();
+    // }
 
     public function findOrCreate(string $name): array
     {

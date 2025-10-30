@@ -173,9 +173,25 @@ class Product extends Model
         return $stmt->fetch()['total'];
     }
 
-    public function findByStore(int $storeId): array
+    public function findByStore(int $storeId, bool $includeDeleted = false): array
     {
-        return $this->getAll(['store_id' => $storeId]);
+        $query = "SELECT p.*, s.name as store_name, s.id as store_id,
+                  STRING_AGG(c.name, ', ') as categories
+                  FROM products p
+                  LEFT JOIN stores s ON p.store_id = s.id
+                  LEFT JOIN category_items ci ON p.id = ci.product_id
+                  LEFT JOIN categories c ON ci.category_id = c.id
+                  WHERE p.store_id = :store_id";
+        
+        if (!$includeDeleted) {
+            $query .= " AND p.deleted_at IS NULL";
+        }
+        
+        $query .= " GROUP BY p.id, s.name, s.id ORDER BY p.deleted_at IS NULL DESC, p.created_at DESC";
+        
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([':store_id' => $storeId]);
+        return $stmt->fetchAll();
     }
 
     public function getById($id)

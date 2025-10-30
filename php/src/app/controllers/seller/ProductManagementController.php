@@ -31,7 +31,7 @@ class ProductManagementController extends Controller
             return;
         }
 
-        $products = $this->productModel->findByStore($store['id']);
+        $products = $this->productModel->findByStore($store['id'], true); // Include deleted products
 
         $this->view('seller/products/index', [
             'products' => $products,

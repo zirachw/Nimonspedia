@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/base/variables.css">
     <link rel="stylesheet" href="/css/base/typography.css">
     <link rel="stylesheet" href="/css/components/navbar.css">
+    <link rel="stylesheet" href="/css/components/buttons.css">
     <link rel="stylesheet" href="/css/components/card.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
     <link rel="stylesheet" href="/css/layouts/grid.css">
@@ -44,20 +45,43 @@
         <?php else: ?>
             <div class="product-grid">
                 <?php foreach ($data['products'] as $product): ?>
-                    <div class="seller-product-wrapper">
+                    <div class="seller-product-wrapper <?= !empty($product['deleted_at']) ? 'deleted-product' : '' ?>">
                         <?php
                         // Use the card component with seller-specific actions
                         $showStore = false;
                         include __DIR__ . '/../../components/card.php';
                         ?>
+                        <?php if (!empty($product['deleted_at'])): ?>
+                            <div class="deleted-label">DELETED</div>
+                        <?php endif; ?>
                         <div class="seller-card-actions">
-                            <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-sm btn-primary">Edit</a>
-                            <button class="btn btn-sm btn-danger" data-id="<?= $product['id'] ?>" onclick="deleteProduct(<?= $product['id'] ?>)">Delete</button>
+                            <?php if (empty($product['deleted_at'])): ?>
+                                <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-sm btn-primary">Edit</a>
+                                <button class="btn btn-sm btn-danger" data-id="<?= $product['id'] ?>" onclick="deleteProduct(<?= $product['id'] ?>)">Delete</button>
+                            <?php else: ?>
+                                <span class="deleted-text">This product has been deleted</span>
+                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Delete Product</h2>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this product?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete Product</button>
+            </div>
+        </div>
     </div>
 
     <script src="/js/ajax.js"></script>
