@@ -48,6 +48,11 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="categorySelector">Categories</label>
+                    <div id="categorySelector"></div>
+                </div>
+
+                <div class="form-group">
                     <label for="image">Product Image</label>
                     <input type="file" id="image" name="image" accept="image/*" style="display: none;">
                     <div class="image-upload-wrapper">
@@ -71,11 +76,79 @@
     <script src="/js/ajax.js"></script>
     <script src="/js/toast.js"></script>
     <script src="/js/image-crop.js"></script>
+    <script src="/js/category-selector.js"></script>
     <script>
+        // Initialize category selector with available categories
+        const availableCategories = <?= json_encode($data['categories']) ?>;
+        
+        window.categorySelector = new CategorySelector('#categorySelector', {
+            apiEndpoint: '/seller/api/categories',
+            createEndpoint: '/seller/api/categories/create',
+            allowCreate: true,
+            maxSelections: null, // unlimited
+            placeholder: 'Type to search or add categories...'
+        });
+
+        // Set available categories
+        if (availableCategories && availableCategories.length > 0) {
+            categorySelector.availableCategories = availableCategories;
+        }
+
+        // Initialize image cropper
+        let croppedImageFile = null;
+        const imageCropper = new ImageCropper({
+            targetWidth: 800,
+            targetHeight: 800,
+            aspectRatio: 1,
+            onSave: (file, dataUrl) => {
+                croppedImageFile = file;
+                document.getElementById('croppedImage').value = dataUrl;
+                
+                // Show preview
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `
+                    <div style="position: relative; width: 200px; height: 200px;">
+                        <img src="${dataUrl}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('image').click()" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);">
+                            Change Image
+                        </button>
+                    </div>
+                `;
+            },
+            onCancel: () => {
+                croppedImageFile = null;
+                document.getElementById('image').value = '';
+                document.getElementById('croppedImage').value = '';
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('image').click()">
+                        Choose Image
+                    </button>
+                `;
+            },
+            onClose: () => {
+                // Just close without removing
+            }
+        });
+
+        // Handle file selection
+        document.getElementById('image').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                imageCropper.open(file);
+            }
+        });
+
         document.getElementById('productForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
             const formData = new FormData(this);
+            
+            // Replace the original image with the cropped one if available
+            if (croppedImageFile) {
+                formData.delete('image');
+                formData.append('image', croppedImageFile, 'product-image.jpg');
+            }
             
             try {
                 const response = await fetch('/seller/products/create', {
@@ -101,20 +174,6 @@
                 showToast('An error occurred. Please try again.', 'error');
             }
         });
-
-        // Image preview
-        document.getElementById('image').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const preview = document.getElementById('imagePreview');
-                    preview.innerHTML = `<img src="${event.target.result}" alt="Preview">`;
-                };
-                reader.readAsDataURL(file);
-            }
-        });
     </script>
-
 </body>
 </html>

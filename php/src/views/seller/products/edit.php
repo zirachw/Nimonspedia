@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/css/components/navbar.css">
     <link rel="stylesheet" href="/css/components/category-selector.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/pages/seller-common.css">
     <link rel="stylesheet" href="/css/pages/seller-products.css">
     <link rel="stylesheet" href="/css/utilities/image-crop.css">
 </head>
@@ -50,6 +50,11 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="categorySelector">Categories</label>
+                    <div id="categorySelector"></div>
+                </div>
+
+                <div class="form-group">
                     <label for="image">Product Image</label>
                     <?php if ($data['product']['image_path']): ?>
                         <div class="current-image">
@@ -79,7 +84,25 @@
     <script src="/js/ajax.js"></script>
     <script src="/js/toast.js"></script>
     <script src="/js/image-crop.js"></script>
+    <script src="/js/category-selector.js"></script>
     <script>
+        // Initialize category selector with available categories
+        const availableCategories = <?= json_encode($data['categories'] ?? []) ?>;
+        const productCategories = <?= json_encode($data['productCategories'] ?? []) ?>;
+        
+        window.categorySelector = new CategorySelector('#categorySelector', {
+            apiEndpoint: '/seller/api/categories',
+            createEndpoint: '/seller/api/categories/create',
+            allowCreate: true,
+            maxSelections: null, // unlimited
+            placeholder: 'Type to search or add categories...',
+            initialCategories: productCategories || []
+        });
+
+        // Set available categories
+        if (availableCategories && availableCategories.length > 0) {
+            categorySelector.availableCategories = availableCategories;
+        }
 
         // Initialize image cropper
         let croppedImageFile = null;

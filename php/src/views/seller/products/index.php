@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/css/components/card.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
     <link rel="stylesheet" href="/css/layouts/grid.css">
-    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/pages/seller-common.css">
     <link rel="stylesheet" href="/css/pages/seller-products.css">
 </head>
 <body>
@@ -40,7 +40,6 @@
         <?php if (empty($data['products'])): ?>
             <div class="empty-state">
                 <p>No products yet. Start by adding your first product!</p>
-                <!-- <a href="/seller/products/create" class="btn btn-primary">Add Product</a> -->
             </div>
         <?php else: ?>
             <div class="product-grid">
