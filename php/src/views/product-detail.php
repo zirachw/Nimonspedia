@@ -166,10 +166,10 @@ require_once __DIR__ . '/components/navbar.php';
                 if (data.success) {
                     showToast(data.message || 'Product added to cart!', 'success');
 
-                    if (data.itemCount !== undefined) {
+                    if (data.productCount !== undefined) {
                         const cartCountElement = document.getElementById('cart-count');
                         if (cartCountElement) {
-                            cartCountElement.textContent = data.itemCount;
+                            cartCountElement.textContent = data.productCount;
                         }
                     }
 

@@ -25,7 +25,6 @@
                     </div>
                     <p class="form-help">Minimal Rp10.000, Maksimal Rp10.000.000</p>
                 </div>
-
                 <div class="quick-amount-buttons">
                     <p class="quick-amount-label">Jumlah cepat:</p>
                     <div class="quick-amount-grid">
@@ -37,7 +36,6 @@
                         <button type="button" class="quick-amount-btn" data-amount="5000000">Rp5.000.000</button>
                     </div>
                 </div>
-
                 <div class="topup-summary">
                     <div class="summary-row">
                         <span>Saldo Saat Ini:</span>

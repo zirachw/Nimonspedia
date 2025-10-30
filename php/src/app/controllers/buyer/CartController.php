@@ -79,7 +79,7 @@ class CartController extends Controller
         }
 
         $success = $this->cartModel->addItem($userId, $productId, $quantity);
-
+        $productCount = $this->cartModel->getDistinctProductCount($userId);
         if ($success) {
             $total = $this->cartModel->getTotal($userId);
             $itemCount = $this->cartModel->getItemCount($userId);
@@ -87,7 +87,8 @@ class CartController extends Controller
                 'success' => true,
                 'message' => 'Item added to cart',
                 'total' => $total,
-                'itemCount' => $itemCount
+                'itemCount' => $itemCount,
+                'productCount' => $productCount
             ]);
         } else {
             $this->json(['success' => false, 'error' => 'Failed to add item to cart'], 500);
@@ -145,7 +146,7 @@ class CartController extends Controller
         }
 
         $success = $this->cartModel->updateQuantity($cartId, $quantity);
-
+        $productCount = $this->cartModel->getDistinctProductCount($userId);
         if ($success) {
             $total = $this->cartModel->getTotal($userId);
             $itemCount = $this->cartModel->getItemCount($userId);
@@ -154,7 +155,8 @@ class CartController extends Controller
                 'success' => true,
                 'message' => $message,
                 'total' => $total,
-                'itemCount' => $itemCount
+                'itemCount' => $itemCount,
+                'productCount' => $productCount
             ]);
         } else {
             $this->json(['success' => false, 'error' => 'Failed to update quantity'], 500);
@@ -184,7 +186,7 @@ class CartController extends Controller
         }
 
         $success = $this->cartModel->delete($cartId);
-
+        $productCount = $this->cartModel->getDistinctProductCount($userId);
         if ($success) {
             $total = $this->cartModel->getTotal($userId);
             $itemCount = $this->cartModel->getItemCount($userId);
@@ -192,7 +194,8 @@ class CartController extends Controller
                 'success' => true,
                 'message' => 'Item removed from cart',
                 'total' => $total,
-                'itemCount' => $itemCount
+                'itemCount' => $itemCount,
+                'productCount' => $productCount
             ]);
         } else {
             $this->json(['success' => false, 'error' => 'Failed to remove item'], 500);

@@ -214,8 +214,6 @@ function setupCheckoutButton() {
                 showToast('Pilih minimal 1 produk untuk checkout', 'warning');
                 return;
             }
-
-            // Redirect to checkout page
             window.location.href = '/checkout';
         });
     }

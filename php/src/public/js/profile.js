@@ -2,6 +2,19 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     initializeProfile();
+    const tabLinks = document.querySelectorAll('.tab-link');
+    const tabContentPanels = document.querySelectorAll('.tab-content-panel');
+
+    tabLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetTab = link.getAttribute('data-tab');
+            tabLinks.forEach(item => item.classList.remove('active'));
+            tabContentPanels.forEach(panel => panel.classList.remove('active'));
+            link.classList.add('active');
+            document.getElementById(targetTab).classList.add('active');
+        });
+    });
 });
 
 let profileFormData = null;
@@ -241,7 +254,6 @@ function submitPasswordUpdate() {
     });
 }
 
-// Setup Modals
 function setupModals() {
     const profileModal = document.getElementById('profile-confirm-modal');
     const closeProfileBtn = document.getElementById('close-profile-modal');

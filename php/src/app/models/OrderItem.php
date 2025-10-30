@@ -4,12 +4,6 @@ class OrderItem extends Model
 {
     protected string $table = 'order_items';
 
-    /**
-     * Get all items for an order with product details
-     *
-     * @param int $orderId
-     * @return array
-     */
     public function getByOrderId(int $orderId): array
     {
         $sql = "SELECT oi.*,
@@ -87,7 +81,7 @@ class OrderItem extends Model
         $result = $this->queryOne($sql, [$orderId]);
         return (float)($result['total'] ?? 0);
     }
-
+    
     public function deleteByOrderId(int $orderId): bool
     {
         $sql = "DELETE FROM {$this->table} WHERE order_id = ?";
