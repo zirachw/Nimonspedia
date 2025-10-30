@@ -1,4 +1,3 @@
-// Global delete function with modal
 let pendingDeleteProductId = null;
 
 function deleteProduct(productId) {
@@ -33,7 +32,7 @@ async function confirmDelete() {
 
         if (result.success) {
             showToast('Product deleted successfully!', 'success');
-            // Reload the page to show updated product status
+
             setTimeout(() => {
                 window.location.reload();
             }, 1000);
@@ -46,7 +45,7 @@ async function confirmDelete() {
     }
 }
 
-// Close modal when clicking outside
+
 window.addEventListener('click', function (event) {
     const modal = document.getElementById('deleteModal');
     if (event.target === modal) {
@@ -55,7 +54,6 @@ window.addEventListener('click', function (event) {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
-    // Handle product deletion with event listeners (backup)
     const deleteButtons = document.querySelectorAll('.btn-delete');
 
     deleteButtons.forEach(button => {

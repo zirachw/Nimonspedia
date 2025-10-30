@@ -1,7 +1,5 @@
-// Seller Orders JavaScript
-
 document.addEventListener('DOMContentLoaded', function() {
-    // Handle order approval
+
     const approveButtons = document.querySelectorAll('.approve-btn');
     approveButtons.forEach(button => {
         button.addEventListener('click', async function() {
@@ -15,7 +13,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Handle order rejection
     const rejectButtons = document.querySelectorAll('.reject-btn');
     rejectButtons.forEach(button => {
         button.addEventListener('click', async function() {
@@ -29,7 +26,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Handle order shipping
     const shipButtons = document.querySelectorAll('.ship-btn');
     shipButtons.forEach(button => {
         button.addEventListener('click', async function() {
@@ -63,7 +59,7 @@ async function handleOrderAction(orderId, action, button) {
 
         if (result.success) {
             showToast(result.message, 'success');
-            // Reload page after a short delay
+
             setTimeout(() => {
                 window.location.reload();
             }, 1000);

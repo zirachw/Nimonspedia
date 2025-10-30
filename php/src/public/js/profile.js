@@ -1,5 +1,3 @@
-// Profile Page JavaScript
-
 document.addEventListener('DOMContentLoaded', function() {
     initializeProfile();
     const tabLinks = document.querySelectorAll('.tab-link');

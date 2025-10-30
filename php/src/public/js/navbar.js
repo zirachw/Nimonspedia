@@ -6,21 +6,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const sellerToggle = document.getElementById('seller-toggle');
     const sellerDropdown = document.getElementById('seller-dropdown');
 
-    // Mobile menu toggle
     if (navbarToggle) {
         navbarToggle.addEventListener('click', function() {
             navbarNav.classList.toggle('show');
         });
     }
 
-    // User dropdown toggle (for buyers)
     if (userToggle && userDropdown) {
         userToggle.addEventListener('click', function(e) {
             e.stopPropagation();
             userDropdown.classList.toggle('show');
         });
 
-        // Close dropdown when clicking outside
         document.addEventListener('click', function(e) {
             if (!userToggle.contains(e.target) && !userDropdown.contains(e.target)) {
                 userDropdown.classList.remove('show');
@@ -28,14 +25,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Seller dropdown toggle
     if (sellerToggle && sellerDropdown) {
         sellerToggle.addEventListener('click', function(e) {
             e.stopPropagation();
             sellerDropdown.classList.toggle('show');
         });
 
-        // Close dropdown when clicking outside
         document.addEventListener('click', function(e) {
             if (!sellerToggle.contains(e.target) && !sellerDropdown.contains(e.target)) {
                 sellerDropdown.classList.remove('show');
@@ -43,7 +38,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Close mobile menu when clicking a link
     const navLinks = navbarNav ? navbarNav.querySelectorAll('.navbar-link') : [];
     navLinks.forEach(link => {
         link.addEventListener('click', function() {
@@ -53,7 +47,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Update cart count (for buyer role)
     async function updateCartCount() {
         const cartBadge = document.getElementById('cart-count');
         if (!cartBadge) return;
@@ -70,13 +63,13 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Error fetching cart count:', error);
         }
     }
-    // Update cart count on page load and periodically
+    // update cart count on page load and periodically
     if (document.getElementById('cart-count')) {
         updateCartCount();
-        setInterval(updateCartCount, 30000); // Update every 30 seconds
+        setInterval(updateCartCount, 30000);
     }
 
-    // Update store balance (for seller role)
+    // update store balance (for seller role)
     async function updateStoreBalance() {
         const balanceElement = document.getElementById('store-balance');
         if (!balanceElement) return;
@@ -97,9 +90,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Update store balance on page load and periodically
+    // update store balance on page load and periodically
     if (document.getElementById('store-balance')) {
         updateStoreBalance();
-        setInterval(updateStoreBalance, 30000); // Update every 30 seconds
+        setInterval(updateStoreBalance, 30000);
     }
 });

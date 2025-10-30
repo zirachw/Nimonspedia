@@ -1,5 +1,3 @@
-/* Seller Dashboard Styles */
-
 .dashboard-header {
     margin-bottom: 2rem;
 }
@@ -10,7 +8,7 @@
     color: #333;
 }
 
-/* Store Profile Card */
+
 .store-profile-card {
     background: white;
     border: 1px solid #dee2e6;
@@ -68,7 +66,7 @@
     line-height: 1.5;
 }
 
-/* Shop Performance Card - Separated Section */
+
 .performance-card {
     background: white;
     border: 1px solid #dee2e6;
@@ -109,7 +107,7 @@
     }
 }
 
-/* Store Balance in Profile Card */
+
 .store-balance {
     margin-top: 1rem;
     padding: 0.75rem 1rem;
@@ -132,12 +130,12 @@
     color: white;
 }
 
-/* Statistics Section */
+
 .statistics-section {
     margin-bottom: 2rem;
 }
 
-/* Performance Item */
+
 .performance-item {
     display: flex;
     align-items: flex-start;
@@ -186,7 +184,7 @@
     color: #28a745;
 }
 
-/* Orders Summary */
+
 .orders-summary {
     margin-bottom: 2rem;
 }
@@ -200,7 +198,7 @@
     gap: 0.5rem;
 }
 
-/* Statistics Grid */
+
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -269,7 +267,7 @@
     border-left: 4px solid #dc3545;
 }
 
-/* Quick Actions Section */
+
 .quick-actions {
     margin-bottom: 2rem;
 }
@@ -370,7 +368,7 @@
     color: white;
 }
 
-/* Recent Orders Section */
+
 .recent-orders {
     background: white;
     border: 1px solid #dee2e6;
@@ -405,7 +403,7 @@
     color: #6c757d;
 }
 
-/* Orders Table */
+
 .orders-table table {
     width: 100%;
     border-collapse: collapse;
@@ -428,7 +426,7 @@
     background: #f8f9fa;
 }
 
-/* Status Badges */
+
 .status-badge {
     display: inline-block;
     padding: 0.25rem 0.75rem;

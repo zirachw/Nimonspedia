@@ -9,7 +9,7 @@ body {
     padding-top: 60px;
 }
 
-/* Navbar Styles */
+
 .navbar {
     background: #fff;
     border-bottom: 1px solid #dee2e6;
@@ -70,7 +70,7 @@ body {
     color: #333;
 }
 
-/* Profile Dropdown */
+
 .profile-dropdown {
     position: relative;
 }

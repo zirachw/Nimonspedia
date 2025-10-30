@@ -27,7 +27,7 @@ class CategorySelector {
         this.attachEventListeners();
         this.loadCategories().then(() => {
             console.log('Categories loaded, availableCategories:', this.availableCategories);
-            // Add initial categories after available categories are loaded
+
             if (this.options.initialCategories && this.options.initialCategories.length > 0) {
                 console.log('Adding initial categories...');
                 this.options.initialCategories.forEach(cat => this.addCategory(cat));
