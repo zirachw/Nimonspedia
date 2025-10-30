@@ -39,7 +39,7 @@
                 <h1><?= htmlspecialchars($data['store']['name']) ?></h1>
                 <?php if (!empty($data['store']['description'])): ?>
                     <div class="store-description">
-                        <?= nl2br(htmlspecialchars($data['store']['description'])) ?>
+                        <?= $data['store']['description'] ?>
                     </div>
                 <?php endif; ?>
             </div>
