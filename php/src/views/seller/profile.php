@@ -232,7 +232,8 @@
 
         // Tab functionality
         document.querySelectorAll('.tab-button').forEach(button => {
-            button.addEventListener('click', function() {
+            button.addEventListener('click', function(e) {
+                e.preventDefault(); // Prevent default button behavior
                 const tabName = this.getAttribute('data-tab');
                 
                 // Remove active class from all tabs and contents
@@ -243,8 +244,8 @@
                 this.classList.add('active');
                 document.getElementById(tabName).classList.add('active');
                 
-                // Update URL hash
-                window.location.hash = tabName;
+                // Update URL hash without scrolling
+                history.replaceState(null, null, '#' + tabName);
             });
         });
 
