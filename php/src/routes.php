@@ -19,25 +19,29 @@ $router->post('/register', 'RegisterController', 'register');
 $router->post('/logout', 'LoginController', 'logout');
 
 // Buyer Routes (protected with BUYER role)
-// $router->addMiddleware('/cart', 'BUYER');
-// $router->get('/cart', 'CartController', 'index');
-// $router->post('/cart/add', 'CartController', 'add');
-// $router->post('/cart/update/[id]', 'CartController', 'update');
-// $router->post('/cart/remove/[id]', 'CartController', 'remove');
+$router->addMiddleware('/cart', 'BUYER');
+$router->get('/cart', 'CartController', 'index');
+$router->post('/cart/add', 'CartController', 'add');
+$router->post('/cart/update/[id]', 'CartController', 'update');
+$router->post('/cart/remove/[id]', 'CartController', 'remove');
+$router->get('/api/cart/count', 'CartController', 'count');
+$router->get('/api/cart/productCount', 'CartController', 'productCount');
 
-// $router->addMiddleware('/checkout', 'BUYER');
-// $router->get('/checkout', 'OrderController', 'checkout');
-// $router->post('/checkout', 'OrderController', 'processCheckout');
+$router->addMiddleware('/checkout', 'BUYER');
+$router->get('/checkout', 'OrderController', 'checkout');
+$router->post('/checkout', 'OrderController', 'processCheckout');
 
-// $router->addMiddleware('/orders', 'BUYER');
-// $router->get('/orders', 'OrderController', 'index');
-// $router->get('/orders/[id]', 'OrderController', 'detail');
-// $router->post('/orders/[id]/confirm', 'OrderController', 'confirmReceived');
+$router->addMiddleware('/orders', 'BUYER');
+$router->get('/orders', 'OrderController', 'index');
+$router->get('/orders/[id]', 'OrderController', 'detail');
+$router->post('/orders/[id]/confirm', 'OrderController', 'confirmReceived');
+$router->post('/orders/[id]/cancel', 'OrderController', 'cancel');
 
-// $router->addMiddleware('/profile', 'BUYER');
-// $router->get('/profile', 'ProfileController', 'index');
-// $router->post('/profile/update', 'ProfileController', 'update');
-// $router->post('/profile/topup', 'ProfileController', 'topup');
+$router->addMiddleware('/profile', 'BUYER');
+$router->get('/profile', 'ProfileController', 'index');
+$router->post('/profile/update', 'ProfileController', 'update');
+$router->post('/profile/update-password', 'ProfileController', 'updatePassword');
+$router->post('/profile/topup', 'ProfileController', 'topup');
 
 // Seller Routes (protected with SELLER role)
 $router->addMiddleware('/seller', 'SELLER');

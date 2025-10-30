@@ -25,5 +25,14 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./php/src/app/database:/docker-entrypoint-initdb.d
 
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: nimonspedia-pgadmin
+    ports:
+      - "5050:80" # Expose pgAdmin on port 5050
+    env_file: .env
+    depends_on:
+      - db
+
 volumes:
   postgres-data:

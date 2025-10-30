@@ -3,6 +3,16 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
+$styles = ['components/modal'];
+
+$userBalance = 0;
+if ($isLoggedIn && $isBuyer) {
+    $userModel = new User();
+    $user = $userModel->find($_SESSION['user_id']);
+    if ($user) {
+        $userBalance = $user['balance'] ?? 0;
+    }
+}
 
 // Always fetch the logged-in seller's own store data for navbar display
 $navbarStore = null;
@@ -24,20 +34,20 @@ if ($isSeller) {
 
         <div class="navbar-nav" id="navbar-nav">
             <?php if (!$isLoggedIn): ?>
-                <!-- Guest Navigation -->
                 <a href="/login" class="navbar-link">Login</a>
                 <a href="/register" class="navbar-link">Register</a>
 
             <?php elseif ($isBuyer): ?>
-                <!-- Buyer Navigation -->
                 <a href="/" class="navbar-link">Home</a>
                 <a href="/cart" class="navbar-link navbar-cart">
                     <span class="cart-icon">🛒</span>
-                    <span class="cart-badge" id="cart-count">0</span>
+                    <span class="cart-badge" id="cart-count">
+                        0
+                    </span>
                 </a>
                 <div class="navbar-balance clickable" onclick="openTopupModal()">
                     <span class="balance-icon">💰</span>
-                    <span id="user-balance">Rp 0</span>
+                    <span id="user-balance">Rp<?= number_format($userBalance, 0, ',', '.') ?></span>
                 </div>
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="user-toggle">
@@ -55,7 +65,6 @@ if ($isSeller) {
                 </div>
 
             <?php elseif ($isSeller): ?>
-                <!-- Seller Navigation -->
                 <a href="/seller/dashboard" class="navbar-link">Dashboard</a>
                 <a href="/seller/products" class="navbar-link">Products</a>
                 <a href="/seller/orders" class="navbar-link">Orders</a>
@@ -88,3 +97,5 @@ if ($isSeller) {
     </div>
 </nav>
 <script src="/js/navbar.js"></script>
+
+<?php require_once __DIR__ . '/../components/topup-modal.php'; ?>

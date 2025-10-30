@@ -12,6 +12,9 @@
     <link rel="stylesheet" href="/css/components/buttons.css">
     <link rel="stylesheet" href="/css/components/navbar.css">
     <link rel="stylesheet" href="/css/components/footer.css">
+    <link rel="stylesheet" href="/css/components/toast.css">
+    <link rel="stylesheet" href="/css/components/checkbox.css">
+    <link rel="stylesheet" href="/css/components/modals.css">
 
     <link rel="stylesheet" href="/css/utilities/common.css">
 

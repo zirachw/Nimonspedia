@@ -59,9 +59,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!cartBadge) return;
 
         try {
-            const response = await fetch('/api/cart/count');
+            const response = await fetch('/api/cart/productCount');
             if (response.ok) {
                 const data = await response.json();
+                console.log('Cart count response:', data);
                 cartBadge.textContent = data.count || 0;
                 cartBadge.style.display = data.count > 0 ? 'block' : 'none';
             }
@@ -69,7 +70,6 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Error fetching cart count:', error);
         }
     }
-
     // Update cart count on page load and periodically
     if (document.getElementById('cart-count')) {
         updateCartCount();

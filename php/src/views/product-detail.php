@@ -1,6 +1,7 @@
 <?php
 $title = htmlspecialchars($product['name']) . ' - Nimonspedia';
-$styles = ['layouts/container', 'components/breadcrumb', 'pages/product-detail'];
+$styles = ['layouts/container', 'components/breadcrumb', 'pages/product-detail', 'components/modal'];
+$additionalJS = ['/js/toast.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';
 ?>
@@ -108,8 +109,10 @@ require_once __DIR__ . '/components/navbar.php';
     const decreaseBtn = document.getElementById('qty-decrease');
     const increaseBtn = document.getElementById('qty-increase');
     const subtotalEl = document.getElementById('subtotal');
+    const addToCartBtn = document.getElementById('add-to-cart');
     const price = <?= $product['price'] ?>;
     const maxStock = <?= $product['stock'] ?>;
+    const productId = <?= $product['id'] ?>;
 
     if (quantityInput && decreaseBtn && increaseBtn && subtotalEl) {
         function updateSubtotal() {
@@ -140,6 +143,50 @@ require_once __DIR__ . '/components/navbar.php';
             if (value > maxStock) value = maxStock;
             quantityInput.value = value;
             updateSubtotal();
+        });
+    }
+
+    if (addToCartBtn) {
+        addToCartBtn.addEventListener('click', function() {
+            const quantity = parseInt(quantityInput.value) || 1;
+
+            addToCartBtn.disabled = true;
+            addToCartBtn.textContent = 'Adding...';
+
+            const formData = new FormData();
+            formData.append('product_id', productId);
+            formData.append('quantity', quantity);
+
+            fetch('/cart/add', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message || 'Product added to cart!', 'success');
+
+                    if (data.productCount !== undefined) {
+                        const cartCountElement = document.getElementById('cart-count');
+                        if (cartCountElement) {
+                            cartCountElement.textContent = data.productCount;
+                        }
+                    }
+
+                    quantityInput.value = 1;
+                    updateSubtotal();
+                } else {
+                    showToast(data.error || 'Failed to add product to cart', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('An error occurred while adding to cart', 'error');
+            })
+            .finally(() => {
+                addToCartBtn.disabled = false;
+                addToCartBtn.textContent = 'Add to Cart';
+            });
         });
     }
 </script>

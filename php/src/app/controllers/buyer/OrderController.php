@@ -1,0 +1,316 @@
+<?php
+
+class OrderController extends Controller
+{
+    private Order $orderModel;
+    private OrderItem $orderItemModel;
+    private Cart $cartModel;
+    private Product $productModel;
+    private User $userModel;
+    private Store $storeModel;
+
+    public function __construct()
+    {
+        $this->orderModel = new Order();
+        $this->orderItemModel = new OrderItem();
+        $this->cartModel = new Cart();
+        $this->productModel = new Product();
+        $this->userModel = new User();
+        $this->storeModel = new Store();
+    }
+
+    public function index(): void
+    {
+        $userId = $_SESSION['user_id'];
+        $status = $_GET['status'] ?? null;
+        $filters = [];
+        if ($status) {
+            $filters['status'] = $status;
+        }
+
+        $orders = $this->orderModel->getByUserId($userId, $filters);
+        $statistics = $this->orderModel->getBuyerStatistics($userId);
+        $user = $this->userModel->find($userId);
+
+        if ($this->isAjax()) {
+            $this->json([
+                'success' => true,
+                'orders' => $orders,
+                'statistics' => $statistics
+            ]);
+            return;
+        }
+
+        $this->view('buyer/orders', [
+            'orders' => $orders,
+            'statistics' => $statistics,
+            'user' => $user,
+            'currentStatus' => $status
+        ]);
+    }
+
+    public function detail($orderId): void
+    {
+        $userId = $_SESSION['user_id'];
+        $orderId = (int)$orderId;
+
+        if (!$this->orderModel->belongsToUser($orderId, $userId)) {
+            http_response_code(403);
+            $this->view('errors/403', ['message' => 'Unauthorized access to order']);
+            return;
+        }
+        $order = $this->orderModel->getById($orderId);
+        if (!$order) {
+            http_response_code(404);
+            $this->view('errors/404', ['message' => 'Order not found']);
+            return;
+        }
+
+        $orderItems = $this->orderItemModel->getByOrderId($orderId);
+        $user = $this->userModel->find($userId);
+
+        if ($this->isAjax()) {
+            $this->json([
+                'success' => true,
+                'order' => $order,
+                'items' => $orderItems
+            ]);
+            return;
+        }
+        $this->view('buyer/order-detail', [
+            'order' => $order,
+            'orderItems' => $orderItems,
+            'user' => $user
+        ]);
+    }
+
+    public function checkout(): void
+    {
+        $userId = $_SESSION['user_id'];
+        $user = $this->userModel->find($userId);
+        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId);
+
+        if (empty($cartItemsGrouped)) {
+            $this->redirect('/cart');
+            return;
+        }
+        $grandTotal = 0;
+        foreach ($cartItemsGrouped as $group) {
+            $grandTotal += $group['subtotal'];
+        }
+        $this->view('buyer/checkout', [
+            'cartItemsGrouped' => $cartItemsGrouped,
+            'grandTotal' => $grandTotal,
+            'user' => $user
+        ]);
+    }
+
+    public function processCheckout(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $user = $this->userModel->find($userId);
+        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId);
+        if (empty($cartItemsGrouped)) {
+            $this->json(['success' => false, 'error' => 'Cart is empty'], 400);
+            return;
+        }
+
+        $grandTotal = 0;
+        foreach ($cartItemsGrouped as $group) {
+            $grandTotal += $group['subtotal'];
+        }
+
+        if ($user['balance'] < $grandTotal) {
+            $this->json([
+                'success' => false,
+                'error' => 'Insufficient balance. Please top up your account.',
+                'required' => $grandTotal,
+                'current' => $user['balance']
+            ], 400);
+            return;
+        }
+
+        try {
+            $createdOrders = [];
+            foreach ($cartItemsGrouped as $storeGroup) {
+                $storeId = $storeGroup['store_id'];
+                $storeTotal = $storeGroup['subtotal'];
+                $orderId = $this->orderModel->createOrder($userId, $storeId, $storeTotal);
+                if (!$orderId) {
+                    throw new Exception("Failed to create order for store {$storeId}");
+                }
+
+                $orderItems = [];
+                foreach ($storeGroup['items'] as $item) {
+                    $orderItems[] = [
+                        'product_id' => $item['product_id'],
+                        'quantity' => $item['quantity'],
+                        'price' => $item['price']
+                    ];
+
+                    $product = $this->productModel->getById($item['product_id']);
+                    if (!$product) {
+                        throw new Exception("Product {$item['product_id']} not found");
+                    }
+
+                    $newStock = $product['stock'] - $item['quantity'];
+                    if ($newStock < 0) {
+                        throw new Exception("Insufficient stock for product: {$product['name']}");
+                    }
+
+                    $this->productModel->update($item['product_id'], [
+                        'stock' => $newStock,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
+                }
+
+                $this->orderItemModel->createMultipleItems($orderId, $orderItems);
+
+                $createdOrders[] = $orderId;
+            }
+            $newBalance = $user['balance'] - $grandTotal;
+            $this->userModel->update($userId, [
+                'balance' => $newBalance,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+
+            $this->cartModel->clearByUserId($userId);
+            $this->json([
+                'success' => true,
+                'message' => 'Orders created successfully',
+                'orderIds' => $createdOrders,
+                'totalAmount' => $grandTotal,
+                'newBalance' => $newBalance
+            ]);
+
+        } catch (Exception $e) {
+            error_log("Checkout error: " . $e->getMessage());
+            $this->json([
+                'success' => false,
+                'error' => 'Failed to process checkout: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function confirmReceived($orderId): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $orderId = (int)$orderId;
+        if (!$this->orderModel->belongsToUser($orderId, $userId)) {
+            http_response_code(403);
+            $this->json(['success' => false, 'error' => 'Unauthorized'], 403);
+            return;
+        }
+
+        $order = $this->orderModel->find($orderId);
+        if (!$order) {
+            $this->json(['success' => false, 'error' => 'Order not found'], 404);
+            return;
+        }
+        if ($order['status'] !== 'on_delivery') {
+            $this->json([
+                'success' => false,
+                'error' => 'Only orders on delivery can be confirmed'
+            ], 400);
+            return;
+        }
+
+        $success = $this->orderModel->updateStatus($orderId, 'received');
+
+        if ($success) {
+            $store = $this->storeModel->find($order['store_id']);
+            if ($store) {
+                $newStoreBalance = $store['balance'] + $order['total_amount'];
+                $this->storeModel->update($order['store_id'], [
+                    'balance' => $newStoreBalance,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+            }
+
+            $this->json([
+                'success' => true,
+                'message' => 'Order confirmed as received'
+            ]);
+        } else {
+            $this->json(['success' => false, 'error' => 'Failed to update order status'], 500);
+        }
+    }
+
+    public function cancel($orderId): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $orderId = (int)$orderId;
+        if (!$this->orderModel->belongsToUser($orderId, $userId)) {
+            http_response_code(403);
+            $this->json(['success' => false, 'error' => 'Unauthorized'], 403);
+            return;
+        }
+
+        $order = $this->orderModel->find($orderId);
+        if (!$order) {
+            $this->json(['success' => false, 'error' => 'Order not found'], 404);
+            return;
+        }
+
+        if (!in_array($order['status'], ['waiting_approval', 'approved'])) {
+            $this->json([
+                'success' => false,
+                'error' => 'Order cannot be cancelled at this stage'
+            ], 400);
+            return;
+        }
+
+        try {
+            $orderItems = $this->orderItemModel->getByOrderId($orderId);
+            foreach ($orderItems as $item) {
+                $product = $this->productModel->getById($item['product_id']);
+                if ($product) {
+                    $newStock = $product['stock'] + $item['quantity'];
+                    $this->productModel->update($item['product_id'], [
+                        'stock' => $newStock,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]);
+                }
+            }
+
+            $user = $this->userModel->find($userId);
+            $newBalance = $user['balance'] + $order['total_amount'];
+            $this->userModel->update($userId, [
+                'balance' => $newBalance,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
+            $this->orderModel->updateStatus($orderId, 'rejected');
+            $this->json([
+                'success' => true,
+                'message' => 'Order cancelled and refunded',
+                'refundAmount' => $order['total_amount'],
+                'newBalance' => $newBalance
+            ]);
+
+        } catch (Exception $e) {
+            error_log("Cancel order error: " . $e->getMessage());
+            $this->json([
+                'success' => false,
+                'error' => 'Failed to cancel order'
+            ], 500);
+        }
+    }
+}

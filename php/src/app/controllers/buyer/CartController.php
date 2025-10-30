@@ -1,0 +1,250 @@
+<?php
+
+class CartController extends Controller
+{
+    private Cart $cartModel;
+    private Product $productModel;
+    private User $userModel;
+
+    public function __construct()
+    {
+        $this->cartModel = new Cart();
+        $this->productModel = new Product();
+        $this->userModel = new User();
+    }
+
+    public function index(): void
+    {
+        $userId = $_SESSION['user_id'];
+        $cartItems = $this->cartModel->getByUserId($userId);
+        $total = $this->cartModel->getTotal($userId);
+        $itemCount = $this->cartModel->getItemCount($userId);
+        $user = $this->userModel->find($userId);
+
+        if ($this->isAjax()) {
+            $this->json([
+                'success' => true,
+                'items' => $cartItems,
+                'total' => $total,
+                'itemCount' => $itemCount
+            ]);
+            return;
+        }
+
+        $this->view('buyer/cart', [
+            'cartItems' => $cartItems,
+            'total' => $total,
+            'itemCount' => $itemCount,
+            'user' => $user
+        ]);
+    }
+
+    public function add(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $productId = (int)($_POST['product_id'] ?? 0);
+        $quantity = (int)($_POST['quantity'] ?? 1);
+
+        if ($productId <= 0) {
+            $this->json(['success' => false, 'error' => 'Invalid product ID'], 400);
+            return;
+        }
+
+        if ($quantity <= 0) {
+            $this->json(['success' => false, 'error' => 'Quantity must be greater than 0'], 400);
+            return;
+        }
+
+        $product = $this->productModel->getById($productId);
+        if (!$product) {
+            $this->json(['success' => false, 'error' => 'Product not found'], 404);
+            return;
+        }
+
+        $existingCartItem = $this->cartModel->getByUserAndProduct($userId, $productId);
+        $totalQuantity = $existingCartItem ? $existingCartItem['quantity'] + $quantity : $quantity;
+
+        if ($product['stock'] < $totalQuantity) {
+            $this->json([
+                'success' => false,
+                'error' => 'Insufficient stock. Available: ' . $product['stock']
+            ], 400);
+            return;
+        }
+
+        $success = $this->cartModel->addItem($userId, $productId, $quantity);
+        $productCount = $this->cartModel->getDistinctProductCount($userId);
+        if ($success) {
+            $total = $this->cartModel->getTotal($userId);
+            $itemCount = $this->cartModel->getItemCount($userId);
+            $this->json([
+                'success' => true,
+                'message' => 'Item added to cart',
+                'total' => $total,
+                'itemCount' => $itemCount,
+                'productCount' => $productCount
+            ]);
+        } else {
+            $this->json(['success' => false, 'error' => 'Failed to add item to cart'], 500);
+        }
+    }
+
+    public function update($id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $cartId = (int)$id;
+        $quantity = (int)($_POST['quantity'] ?? 0);
+
+        if ($cartId <= 0) {
+            $this->json(['success' => false, 'error' => 'Invalid cart item ID'], 400);
+            return;
+        }
+
+        if ($quantity < 0) {
+            $this->json(['success' => false, 'error' => 'Invalid quantity'], 400);
+            return;
+        }
+
+        if (!$this->cartModel->belongsToUser($cartId, $userId)) {
+            http_response_code(403);
+            $this->json(['success' => false, 'error' => 'Unauthorized'], 403);
+            return;
+        }
+
+        $cartItem = $this->cartModel->find($cartId);
+        if (!$cartItem) {
+            $this->json(['success' => false, 'error' => 'Cart item not found'], 404);
+            return;
+        }
+
+        if ($quantity > 0) {
+            $product = $this->productModel->getById($cartItem['product_id']);
+            if (!$product) {
+                $this->json(['success' => false, 'error' => 'Product not found'], 404);
+                return;
+            }
+
+            if ($product['stock'] < $quantity) {
+                $this->json([
+                    'success' => false,
+                    'error' => 'Insufficient stock. Available: ' . $product['stock']
+                ], 400);
+                return;
+            }
+        }
+
+        $success = $this->cartModel->updateQuantity($cartId, $quantity);
+        $productCount = $this->cartModel->getDistinctProductCount($userId);
+        if ($success) {
+            $total = $this->cartModel->getTotal($userId);
+            $itemCount = $this->cartModel->getItemCount($userId);
+            $message = $quantity > 0 ? 'Quantity updated' : 'Item removed from cart';
+            $this->json([
+                'success' => true,
+                'message' => $message,
+                'total' => $total,
+                'itemCount' => $itemCount,
+                'productCount' => $productCount
+            ]);
+        } else {
+            $this->json(['success' => false, 'error' => 'Failed to update quantity'], 500);
+        }
+    }
+
+    public function remove($id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $cartId = (int)$id;
+
+        if ($cartId <= 0) {
+            $this->json(['success' => false, 'error' => 'Invalid cart item ID'], 400);
+            return;
+        }
+
+        if (!$this->cartModel->belongsToUser($cartId, $userId)) {
+            http_response_code(403);
+            $this->json(['success' => false, 'error' => 'Unauthorized'], 403);
+            return;
+        }
+
+        $success = $this->cartModel->delete($cartId);
+        $productCount = $this->cartModel->getDistinctProductCount($userId);
+        if ($success) {
+            $total = $this->cartModel->getTotal($userId);
+            $itemCount = $this->cartModel->getItemCount($userId);
+            $this->json([
+                'success' => true,
+                'message' => 'Item removed from cart',
+                'total' => $total,
+                'itemCount' => $itemCount,
+                'productCount' => $productCount
+            ]);
+        } else {
+            $this->json(['success' => false, 'error' => 'Failed to remove item'], 500);
+        }
+    }
+
+    public function clear(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+
+        $success = $this->cartModel->clearByUserId($userId);
+
+        if ($success) {
+            $this->json([
+                'success' => true,
+                'message' => 'Cart cleared',
+                'total' => 0,
+                'itemCount' => 0
+            ]);
+        } else {
+            $this->json(['success' => false, 'error' => 'Failed to clear cart'], 500);
+        }
+    }
+
+    public function count(): void
+    {
+        $userId = $_SESSION['user_id'];
+        $itemCount = $this->cartModel->getItemCount($userId);
+
+        $this->json([
+            'success' => true,
+            'count' => $itemCount
+        ]);
+    }
+
+    public function productCount(): void
+    {
+        $userId = $_SESSION['user_id'];
+        $distinctCount = $this->cartModel->getDistinctProductCount($userId);
+
+        $this->json([
+            'success' => true,
+            'count' => $distinctCount
+        ]);
+    }
+}
