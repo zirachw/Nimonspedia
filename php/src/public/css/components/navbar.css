@@ -136,6 +136,13 @@
     font-size: 18px;
 }
 
+.navbar-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
 .navbar-dropdown {
     display: none;
     position: absolute;

@@ -3,6 +3,17 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
+
+// Always fetch the logged-in seller's own store data for navbar display
+$navbarStore = null;
+if ($isSeller) {
+    require_once __DIR__ . '/../../app/models/Store.php';
+    require_once __DIR__ . '/../../app/core/Model.php';
+    require_once __DIR__ . '/../../app/core/Database.php';
+    
+    $storeModel = new Store();
+    $navbarStore = $storeModel->findByUserId($_SESSION['user_id']);
+}
 ?>
 
 <nav class="navbar">
@@ -48,13 +59,30 @@ $isSeller = $userRole === 'SELLER';
                 <a href="/seller/dashboard" class="navbar-link">Dashboard</a>
                 <a href="/seller/products" class="navbar-link">Products</a>
                 <a href="/seller/orders" class="navbar-link">Orders</a>
-                <div class="navbar-balance">
+                <div class="navbar-balance clickable" onclick="openTopupModal()">
                     <span class="balance-icon">💰</span>
-                    <span id="store-balance">Rp 0</span>
+                    <span id="user-balance">Rp 0</span>
                 </div>
-                <form action="/logout" method="POST" style="display: inline; margin: 0;">
-                    <button type="submit" class="navbar-link" style="background: none; border: none; cursor: pointer; font-size: inherit; font-family: inherit; color: inherit; padding: 0;">Logout</button>
-                </form>
+                <div class="navbar-user">
+                    <button class="navbar-user-toggle" id="seller-toggle">
+                        <?php 
+                        if ($navbarStore && !empty($navbarStore['logo'])):
+                        ?>
+                            <img src="<?= htmlspecialchars($navbarStore['logo']) ?>" alt="<?= htmlspecialchars($navbarStore['name'] ?? 'Store') ?>" class="navbar-avatar">
+                        <?php else: ?>
+                            <span class="user-icon">🏪</span>
+                        <?php endif; ?>
+                        <span><?= htmlspecialchars($navbarStore['name'] ?? $_SESSION['full_name'] ?? 'My Store') ?></span>
+                    </button>
+                    <div class="navbar-dropdown" id="seller-dropdown">
+                        <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>
+                        <a href="/seller/profile#store" class="navbar-dropdown-item">Store Settings</a>
+                        <div class="navbar-dropdown-divider"></div>
+                        <form action="/logout" method="POST" style="margin: 0;">
+                            <button type="submit" class="navbar-dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0.75rem 1rem; font-size: inherit; font-family: inherit; color: inherit;">Logout</button>
+                        </form>
+                    </div>
+                </div>
             <?php endif; ?>
         </div>
     </div>

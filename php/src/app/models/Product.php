@@ -173,6 +173,27 @@ class Product extends Model
         return $stmt->fetch()['total'];
     }
 
+    public function findByStore(int $storeId, bool $includeDeleted = false): array
+    {
+        $query = "SELECT p.*, s.name as store_name, s.id as store_id,
+                  STRING_AGG(c.name, ', ') as categories
+                  FROM products p
+                  LEFT JOIN stores s ON p.store_id = s.id
+                  LEFT JOIN category_items ci ON p.id = ci.product_id
+                  LEFT JOIN categories c ON ci.category_id = c.id
+                  WHERE p.store_id = :store_id";
+        
+        if (!$includeDeleted) {
+            $query .= " AND p.deleted_at IS NULL";
+        }
+        
+        $query .= " GROUP BY p.id, s.name, s.id ORDER BY p.deleted_at IS NULL DESC, p.created_at DESC";
+        
+        $stmt = $this->db->prepare($query);
+        $stmt->execute([':store_id' => $storeId]);
+        return $stmt->fetchAll();
+    }
+
     public function getById($id)
     {
         $stmt = $this->db->prepare("
@@ -188,4 +209,72 @@ class Product extends Model
         $stmt->execute([':id' => $id]);
         return $stmt->fetch();
     }
+
+    public function find(int $id): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT * FROM products
+            WHERE id = :id AND deleted_at IS NULL
+        ");
+        $stmt->execute([':id' => $id]);
+        $result = $stmt->fetch();
+        return $result ?: null;
+    }
+
+    public function create($data)
+    {
+        $stmt = $this->db->prepare("
+            INSERT INTO products (store_id, name, description, price, stock, image_path)
+            VALUES (:store_id, :name, :description, :price, :stock, :image_path)
+            RETURNING id
+        ");
+        $stmt->execute([
+            ':store_id' => $data['store_id'],
+            ':name' => $data['name'],
+            ':description' => $data['description'],
+            ':price' => $data['price'],
+            ':stock' => $data['stock'],
+            ':image_path' => $data['image_path']
+        ]);
+        return $stmt->fetch()['id'];
+    }
+
+    public function updateProduct($id, $data)
+    {
+        $fields = [];
+        $params = [':id' => $id];
+
+        foreach ($data as $key => $value) {
+            $fields[] = "$key = :$key";
+            $params[":$key"] = $value;
+        }
+
+        $query = "UPDATE products SET " . implode(', ', $fields) . ", updated_at = CURRENT_TIMESTAMP WHERE id = :id";
+        $stmt = $this->db->prepare($query);
+        return $stmt->execute($params);
+    }
+
+    public function delete(int $id): bool
+    {
+        // Soft delete - override parent method
+        $stmt = $this->db->prepare("
+            UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id
+        ");
+        return $stmt->execute([':id' => $id]);
+    }
+
+    public function getLowStockProducts($storeId, $threshold = 10)
+    {
+        $stmt = $this->db->prepare("
+            SELECT * FROM products
+            WHERE store_id = :store_id AND stock < :threshold AND deleted_at IS NULL
+            ORDER BY stock ASC
+        ");
+        $stmt->execute([
+            ':store_id' => $storeId,
+            ':threshold' => $threshold
+        ]);
+        return $stmt->fetchAll();
+    }
 }
+
