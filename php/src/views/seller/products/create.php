@@ -8,8 +8,9 @@
     <link rel="stylesheet" href="/css/base/variables.css">
     <link rel="stylesheet" href="/css/base/typography.css">
     <link rel="stylesheet" href="/css/components/navbar.css">
+    <link rel="stylesheet" href="/css/components/category-selector.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/pages/seller-common.css">
+    <link rel="stylesheet" href="/css/utilities/common.css">
     <link rel="stylesheet" href="/css/pages/seller-products.css">
     <link rel="stylesheet" href="/css/utilities/image-crop.css">
 </head>
@@ -47,6 +48,11 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="categorySelector">Categories</label>
+                    <div id="categorySelector"></div>
+                </div>
+
+                <div class="form-group">
                     <label for="image">Product Image</label>
                     <input type="file" id="image" name="image" accept="image/*" style="display: none;">
                     <div class="image-upload-wrapper">
@@ -70,7 +76,23 @@
     <script src="/js/ajax.js"></script>
     <script src="/js/toast.js"></script>
     <script src="/js/image-crop.js"></script>
+    <script src="/js/category-selector.js"></script>
     <script>
+        // Initialize category selector with available categories
+        const availableCategories = <?= json_encode($data['categories']) ?>;
+        
+        window.categorySelector = new CategorySelector('#categorySelector', {
+            apiEndpoint: '/seller/api/categories',
+            createEndpoint: '/seller/api/categories/create',
+            allowCreate: true,
+            maxSelections: null, // unlimited
+            placeholder: 'Type to search or add categories...'
+        });
+
+        // Set available categories
+        if (availableCategories && availableCategories.length > 0) {
+            categorySelector.availableCategories = availableCategories;
+        }
 
         // Initialize image cropper
         let croppedImageFile = null;
@@ -153,6 +175,5 @@
             }
         });
     </script>
-
 </body>
 </html>

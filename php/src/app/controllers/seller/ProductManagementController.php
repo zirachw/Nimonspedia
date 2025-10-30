@@ -4,11 +4,13 @@ class ProductManagementController extends Controller
 {
     private Product $productModel;
     private Store $storeModel;
+    private Category $categoryModel;
 
     public function __construct()
     {
         $this->productModel = new Product();
         $this->storeModel = new Store();
+        $this->categoryModel = new Category();
     }
 
     private function getSellerStore(): ?array
@@ -47,8 +49,11 @@ class ProductManagementController extends Controller
             return;
         }
 
+        $categories = $this->categoryModel->getAll();
+
         $this->view('seller/products/create', [
             'store' => $store,
+            'categories' => $categories,
             'user' => $_SESSION
         ]);
     }
@@ -120,7 +125,20 @@ class ProductManagementController extends Controller
             'image_path' => $imagePath
         ];
 
-        $productId = $this->productModel->insert($productData);
+        $productId = $this->productModel->create($productData);
+
+        // Handle multiple categories
+        $categoryIds = [];
+        
+        // Get category IDs from form (array of IDs)
+        if (!empty($_POST['category_ids']) && is_array($_POST['category_ids'])) {
+            $categoryIds = array_map('intval', $_POST['category_ids']);
+        }
+
+        // Attach categories to product
+        if (!empty($categoryIds)) {
+            $this->categoryModel->syncProductCategories($productId, $categoryIds);
+        }
 
         if ($this->isAjax()) {
             $this->json([
@@ -158,9 +176,14 @@ class ProductManagementController extends Controller
             return;
         }
 
+        $categories = $this->categoryModel->getAll();
+        $productCategories = $this->categoryModel->getCategoriesForProduct((int)$productId);
+
         $this->view('seller/products/edit', [
             'product' => $product,
             'store' => $store,
+            'categories' => $categories,
+            'productCategories' => $productCategories,
             'user' => $_SESSION
         ]);
     }
@@ -244,7 +267,18 @@ class ProductManagementController extends Controller
             }
         }
 
-        $success = $this->productModel->update((int)$productId, $updateData);
+        $success = $this->productModel->updateProduct((int)$productId, $updateData);
+
+        // Handle multiple categories
+        $categoryIds = [];
+        
+        // Get category IDs from form (array of IDs)
+        if (!empty($_POST['category_ids']) && is_array($_POST['category_ids'])) {
+            $categoryIds = array_map('intval', $_POST['category_ids']);
+        }
+
+        // Update categories
+        $this->categoryModel->syncProductCategories((int)$productId, $categoryIds);
 
         if ($this->isAjax()) {
             $this->json([
@@ -298,6 +332,57 @@ class ProductManagementController extends Controller
         $this->json([
             'success' => $success,
             'message' => $success ? 'Product deleted successfully' : 'Failed to delete product'
+        ]);
+    }
+
+    public function createCategory(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Invalid request method'], 405);
+            return;
+        }
+
+        $data = json_decode(file_get_contents('php://input'), true);
+        $categoryName = trim($data['name'] ?? '');
+
+        if (empty($categoryName)) {
+            $this->json(['success' => false, 'message' => 'Category name is required'], 400);
+            return;
+        }
+
+        // Check for existing category
+        $existing = $this->categoryModel->findByName($categoryName);
+        
+        if ($existing) {
+            $this->json([
+                'success' => true,
+                'id' => $existing['id'],
+                'name' => $existing['name'],
+                'message' => 'Category already exists'
+            ]);
+            return;
+        }
+
+        // Create new category
+        try {
+            $newId = $this->categoryModel->createCategory($categoryName);
+            $this->json([
+                'success' => true,
+                'id' => $newId,
+                'name' => $categoryName,
+                'message' => 'Category created successfully'
+            ]);
+        } catch (Exception $e) {
+            $this->json(['success' => false, 'message' => 'Failed to create category'], 500);
+        }
+    }
+
+    public function getCategories(): void
+    {
+        $categories = $this->categoryModel->getAll();
+        $this->json([
+            'success' => true,
+            'categories' => $categories
         ]);
     }
 }
