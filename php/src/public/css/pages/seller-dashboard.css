@@ -18,35 +18,22 @@
     padding: 2rem;
     margin-bottom: 2rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
 }
 
-.store-profile-card>* {
-    display: block;
-}
-
-.store-profile-card>.store-header,
-.store-profile-card>.store-info {
-    display: inline-block;
-}
-
-.store-profile-card>.store-header {
-    vertical-align: top;
-    margin-right: 2rem;
-}
-
-.store-profile-card>.store-info {
-    vertical-align: top;
-    width: calc(100% - 140px - 2rem);
+.store-header {
+    flex-shrink: 0;
 }
 
 .store-logo {
-    width: 120px !important;
-    height: 120px !important;
+    width: 120px;
+    height: 120px;
     border-radius: 12px;
     object-fit: cover;
     border: 3px solid #00aa5b;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    display: block;
 }
 
 .store-logo-placeholder {
@@ -65,7 +52,7 @@
 }
 
 .store-info {
-    width: 100%;
+    flex: 1;
 }
 
 .store-info h1 {
@@ -75,25 +62,28 @@
 }
 
 .store-description {
-    margin-bottom: 1.5rem;
+    margin-bottom: 0;
     color: #6c757d;
     line-height: 1.5;
 }
 
-/* Performance Section inside Store Profile Card */
-.performance-section {
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 2px solid #f8f9fa;
+/* Shop Performance Card - Separated Section */
+.performance-card {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .performance-header {
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
 }
 
 .performance-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     color: #333;
     display: flex;
     align-items: center;
@@ -103,7 +93,7 @@
 .performance-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
+    gap: 1.5rem;
 }
 
 @media (max-width: 1024px) {

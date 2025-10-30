@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/css/pages/seller-profile.css">
     <link rel="stylesheet" href="/css/pages/register.css">
     <link rel="stylesheet" href="/css/utilities/image-crop.css">
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 </head>
 <body>
     <?php include __DIR__ . '/../components/navbar.php'; ?>
@@ -69,8 +70,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="store_description">Store Description</label>
-                        <textarea id="store_description" name="store_description" rows="4"><?= htmlspecialchars($data['store']['description'] ?? '') ?></textarea>
+                        <label for="store-description-editor">Store Description</label>
+                        <div id="store-description-editor"></div>
+                        <textarea name="store_description" style="display: none;"><?= htmlspecialchars($data['store']['description'] ?? '') ?></textarea>
                     </div>
 
                     <div class="form-group">
@@ -152,9 +154,11 @@
         </div>
     </div>
 
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
     <script src="/js/ajax.js"></script>
     <script src="/js/toast.js"></script>
     <script src="/js/validation.js"></script>
+    <script src="/js/rich-text.js"></script>
     <script src="/js/image-crop.js"></script>
     <script>
         // Initialize validator
@@ -518,6 +522,29 @@
                 element.style.display = 'none';
             });
         }
+    </script>
+
+    <script>
+        // Initialize rich text editor for store description
+        document.addEventListener('DOMContentLoaded', function() {
+            const storeDescriptionTextarea = document.querySelector('textarea[name="store_description"]');
+            if (storeDescriptionTextarea) {
+                const quill = initRichTextEditor('store-description-editor', {
+                    placeholder: 'Enter your store description...'
+                });
+
+                // Set initial content from textarea
+                const initialContent = storeDescriptionTextarea.value;
+                if (initialContent) {
+                    quill.root.innerHTML = initialContent;
+                }
+
+                // Sync Quill content to hidden textarea
+                quill.on('text-change', function() {
+                    storeDescriptionTextarea.value = quill.root.innerHTML;
+                });
+            }
+        });
     </script>
 </body>
 </html>

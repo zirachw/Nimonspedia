@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/css/layouts/container.css">
     <link rel="stylesheet" href="/css/pages/seller-common.css">
     <link rel="stylesheet" href="/css/pages/seller-dashboard.css">
+    <link rel="stylesheet" href="/css/pages/store-detail.css">
 </head>
 <body>
     <?php include __DIR__ . '/../components/navbar.php'; ?>
@@ -20,34 +21,36 @@
             <h1>Dashboard</h1>
         </div>
 
-        <div class="store-profile-card">
-            <div class="store-header">
-                <?php if (!empty($data['store']['logo'])): ?>
-                    <img
-                        src="<?= htmlspecialchars($data['store']['logo']) ?>"
-                        alt="<?= htmlspecialchars($data['store']['name']) ?>"
-                        class="store-logo"
-                    >
-                <?php else: ?>
-                    <div class="store-logo-placeholder">
-                        <?= strtoupper(substr($data['store']['name'], 0, 1)) ?>
-                    </div>
-                <?php endif; ?>
-            </div>
-            
+        <!-- Store Profile Card -->
+        <div class="store-card">
+            <?php if (!empty($data['store']['logo'])): ?>
+                <img
+                    src="<?= htmlspecialchars($data['store']['logo']) ?>"
+                    alt="<?= htmlspecialchars($data['store']['name']) ?>"
+                    class="store-logo"
+                >
+            <?php endif; ?>
             <div class="store-info">
                 <h1><?= htmlspecialchars($data['store']['name']) ?></h1>
-                <?php if (!empty($data['store']['description'])): ?>
-                    <div class="store-description">
-                        <?= $data['store']['description'] ?>
-                    </div>
-                <?php endif; ?>
             </div>
-            
-            <div class="performance-section">
-                <div class="performance-header">
-                    <h2>🏪 Shop Performance</h2>
+        </div>
+
+        <?php if (!empty($data['store']['description'])): ?>
+            <div class="store-description-section">
+                <h3 class="store-description-title">Store Description</h3>
+                <div class="store-description-content">
+                    <?= $data['store']['description'] ?>
                 </div>
+            </div>
+        <?php endif; ?>
+
+        <!-- Statistics Section -->
+        <div class="statistics-section">
+            <!-- Shop Performance Card -->
+            <div class="performance-header">
+                <h2>🏪 Shop Performance</h2>
+                </div>
+            <div class="performance-card">
                 <div class="performance-grid">
                     <div class="performance-item">
                         <div class="performance-icon">💵</div>
@@ -79,10 +82,7 @@
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Statistics Section -->
-        <div class="statistics-section">
             <!-- Orders Summary -->
             <div class="orders-summary">
                 <h2>📊 Orders Summary</h2>
