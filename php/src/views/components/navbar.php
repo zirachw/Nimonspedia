@@ -65,11 +65,6 @@ $isSeller = $userRole === 'SELLER';
                         <span><?= htmlspecialchars($store['name'] ?? 'My Store') ?></span>
                     </button>
                     <div class="navbar-dropdown" id="seller-dropdown">
-                        <div class="navbar-dropdown-header">
-                            <strong><?= htmlspecialchars($_SESSION['full_name'] ?? 'Seller') ?></strong>
-                            <small><?= htmlspecialchars($_SESSION['email'] ?? '') ?></small>
-                        </div>
-                        <div class="navbar-dropdown-divider"></div>
                         <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>
                         <a href="/seller/profile#store" class="navbar-dropdown-item">Store Settings</a>
                         <div class="navbar-dropdown-divider"></div>

@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="/css/base/typography.css">
     <link rel="stylesheet" href="/css/components/navbar.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
+    <link rel="stylesheet" href="/css/utilities/common.css">
     <link rel="stylesheet" href="/css/pages/seller-common.css">
     <link rel="stylesheet" href="/css/pages/seller-profile.css">
+    <link rel="stylesheet" href="/css/pages/register.css">
     <link rel="stylesheet" href="/css/utilities/image-crop.css">
 </head>
 <body>
@@ -30,13 +32,9 @@
             <div class="profile-card">
                 <h2>Personal Information</h2>
                 <div class="info-note">
-                    <strong>Note:</strong> User ID and email address cannot be changed for security reasons.
+                    <strong>Note:</strong> Email address cannot be changed for security reasons.
                 </div>
                 <form id="personalForm">
-                    <div class="form-group">
-                        <label for="user_id">User ID</label>
-                        <input type="text" id="user_id" value="<?= htmlspecialchars($data['user']['id']) ?>" disabled>
-                    </div>
 
                     <div class="form-group">
                         <label for="email">Email Address</label>
@@ -76,31 +74,26 @@
                     </div>
 
                     <div class="form-group">
-                        <label class="center-label">Store Logo</label>
-                        <div class="logo-upload-section">
-                            <div class="logo-display" id="logoDisplay">
+                        <label for="store_logo">Store Logo</label>
+                        <div class="logo-upload-container">
+                            <div class="logo-preview">
                                 <?php if (!empty($data['store']['logo'])): ?>
-                                    <img src="<?= htmlspecialchars($data['store']['logo']) ?>" alt="Store Logo" class="current-logo-img" id="currentLogoImg">
+                                    <img src="<?= htmlspecialchars($data['store']['logo']) ?>" alt="Store logo preview" id="logoPreviewImg">
                                 <?php else: ?>
-                                    <div class="logo-placeholder-large" id="logoPlaceholder">
-                                        <?= strtoupper(substr($data['store']['name'] ?? 'S', 0, 1)) ?>
-                                    </div>
+                                    <img src="/assets/placeholder.png" alt="Store logo preview" id="logoPreviewImg">
                                 <?php endif; ?>
                             </div>
                             <div class="logo-actions">
-                                <input type="file" id="store_logo" name="store_logo" accept="image/*" style="display: none;">
-                                <button type="button" class="btn btn-secondary" id="btnSelectLogo">
+                                <button type="button" class="btn-edit-logo" id="btnEditLogo">
                                     <?php if (!empty($data['store']['logo'])): ?>
                                         Change Logo
                                     <?php else: ?>
-                                        Upload Logo
+                                        Edit Logo
                                     <?php endif; ?>
                                 </button>
-                                <?php if (!empty($data['store']['logo'])): ?>
-                                    <button type="button" class="btn btn-danger" id="btnRemoveLogo">Remove Logo</button>
-                                <?php endif; ?>
                             </div>
                         </div>
+                        <input type="file" id="store_logo" name="store_logo" accept="image/jpeg,image/png,image/jpg,image/gif" style="display: none;">
                         <input type="hidden" id="croppedLogoData" name="cropped_logo">
                         <input type="hidden" id="removeLogo" name="remove_logo" value="0">
                     </div>
@@ -117,22 +110,38 @@
             <div class="profile-card">
                 <h2>Change Password</h2>
                 <div class="info-note">
-                    <strong>Security Tip:</strong> Use a strong password with at least 6 characters.
+                    <strong>Security Tip:</strong> New password must contain 8 characters with uppercase, lowercase, number, and symbol.
                 </div>
                 <form id="passwordForm">
                     <div class="form-group">
                         <label for="current_password">Current Password *</label>
-                        <input type="password" id="current_password" name="current_password" required>
+                        <div class="password-wrapper">
+                            <input type="password" id="current_password" name="current_password" required>
+                            <button type="button" class="toggle-password">👁️‍🗨️</button>
+                        </div>
+                        <span class="error-message" id="current_password-error"></span>
                     </div>
 
                     <div class="form-group">
                         <label for="new_password">New Password *</label>
-                        <input type="password" id="new_password" name="new_password" minlength="6" required>
+                        <div class="password-wrapper">
+                            <input type="password" id="new_password" name="new_password">
+                            <button type="button" class="toggle-password">👁️‍🗨️</button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar"></div>
+                            <span class="strength-text"></span>
+                        </div>
+                        <span class="error-message" id="new_password-error"></span>
                     </div>
 
                     <div class="form-group">
                         <label for="confirm_password">Confirm New Password *</label>
-                        <input type="password" id="confirm_password" name="confirm_password" minlength="6" required>
+                        <div class="password-wrapper">
+                            <input type="password" id="confirm_password" name="confirm_password" required>
+                            <button type="button" class="toggle-password">👁️‍🗨️</button>
+                        </div>
+                        <span class="error-message" id="confirm_password-error"></span>
                     </div>
 
                     <div class="btn-group">
@@ -145,8 +154,11 @@
 
     <script src="/js/ajax.js"></script>
     <script src="/js/toast.js"></script>
+    <script src="/js/validation.js"></script>
     <script src="/js/image-crop.js"></script>
     <script>
+        // Initialize validator
+        const validator = new Validator();
         // Image Cropper instance
         let logoCropper = null;
         let croppedLogoFile = null;
@@ -161,39 +173,37 @@
                     croppedLogoFile = file;
                     document.getElementById('croppedLogoData').value = dataUrl;
                     
-                    // Update logo display
-                    const logoDisplay = document.getElementById('logoDisplay');
-                    const existingImg = document.getElementById('currentLogoImg');
-                    const placeholder = document.getElementById('logoPlaceholder');
-                    
-                    if (existingImg) {
-                        existingImg.src = dataUrl;
-                    } else if (placeholder) {
-                        logoDisplay.innerHTML = `<img src="${dataUrl}" alt="Store Logo" class="current-logo-img" id="currentLogoImg">`;
-                    } else {
-                        logoDisplay.innerHTML = `<img src="${dataUrl}" alt="Store Logo" class="current-logo-img" id="currentLogoImg">`;
+                    // Update logo preview
+                    const logoPreviewImg = document.getElementById('logoPreviewImg');
+                    if (logoPreviewImg) {
+                        logoPreviewImg.src = dataUrl;
                     }
                     
-                    // Update button text and show remove button if hidden
-                    document.getElementById('btnSelectLogo').textContent = 'Change Logo';
-                    const removeBtn = document.getElementById('btnRemoveLogo');
-                    if (!removeBtn) {
-                        const actionsDiv = document.querySelector('.logo-actions');
-                        const newRemoveBtn = document.createElement('button');
-                        newRemoveBtn.type = 'button';
-                        newRemoveBtn.className = 'btn btn-danger';
-                        newRemoveBtn.id = 'btnRemoveLogo';
-                        newRemoveBtn.textContent = 'Remove Logo';
-                        newRemoveBtn.onclick = removeLogo;
-                        actionsDiv.insertBefore(newRemoveBtn, actionsDiv.querySelector('.form-text'));
+                    // Update button text
+                    const editBtn = document.getElementById('btnEditLogo');
+                    if (editBtn) {
+                        editBtn.textContent = 'Change Logo';
                     }
                     
                     document.getElementById('removeLogo').value = '0';
                     showToast('Logo cropped successfully. Click "Update Store" to save.', 'success');
                 },
                 onCancel: () => {
-                    // Remove logo action
-                    removeLogo();
+                    // Remove logo - reset to placeholder
+                    const logoPreviewImg = document.getElementById('logoPreviewImg');
+                    if (logoPreviewImg) {
+                        logoPreviewImg.src = '/assets/placeholder.png';
+                    }
+                    document.getElementById('croppedLogoData').value = '';
+                    document.getElementById('removeLogo').value = '1';
+                    croppedLogoFile = null;
+                    
+                    const editBtn = document.getElementById('btnEditLogo');
+                    if (editBtn) {
+                        editBtn.textContent = 'Edit Logo';
+                    }
+                    
+                    showToast('Logo will be removed. Click "Update Store" to save changes.', 'info');
                 },
                 onClose: () => {
                     // Just close without doing anything
@@ -201,8 +211,8 @@
             });
         });
 
-        // Select logo button
-        document.getElementById('btnSelectLogo')?.addEventListener('click', function() {
+        // Edit logo button
+        document.getElementById('btnEditLogo')?.addEventListener('click', function() {
             document.getElementById('store_logo').click();
         });
 
@@ -215,34 +225,6 @@
             // Reset the input so the same file can be selected again
             e.target.value = '';
         });
-
-        // Remove logo function
-        function removeLogo() {
-            const storeName = document.getElementById('store_name').value || 'S';
-            const firstLetter = storeName.charAt(0).toUpperCase();
-            
-            document.getElementById('logoDisplay').innerHTML = `
-                <div class="logo-placeholder-large" id="logoPlaceholder">
-                    ${firstLetter}
-                </div>
-            `;
-            
-            document.getElementById('croppedLogoData').value = '';
-            document.getElementById('removeLogo').value = '1';
-            croppedLogoFile = null;
-            
-            // Update button
-            document.getElementById('btnSelectLogo').textContent = 'Upload Logo';
-            const removeBtn = document.getElementById('btnRemoveLogo');
-            if (removeBtn) {
-                removeBtn.remove();
-            }
-            
-            showToast('Logo removed. Click "Update Store" to save changes.', 'info');
-        }
-
-        // Attach remove logo event if button exists
-        document.getElementById('btnRemoveLogo')?.addEventListener('click', removeLogo);
 
         // Tab functionality
         document.querySelectorAll('.tab-button').forEach(button => {
@@ -287,7 +269,17 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    showToast('Profile updated successfully!', 'success');
+                    showToast('✓ Personal information updated successfully!', 'success');
+                    
+                    // Add temporary success border to form
+                    const personalCard = this.closest('.profile-card');
+                    if (personalCard) {
+                        personalCard.style.border = '2px solid #28a745';
+                        personalCard.style.transition = 'border 0.3s ease';
+                        setTimeout(() => {
+                            personalCard.style.border = '';
+                        }, 3000);
+                    }
                 } else {
                     const errors = result.errors || [result.message];
                     showToast(errors.join(', '), 'error');
@@ -321,11 +313,19 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    showToast('Store updated successfully!', 'success');
+                    showToast('✓ Store settings updated successfully! Page will reload...', 'success');
                     croppedLogoFile = null;
                     document.getElementById('croppedLogoData').value = '';
                     document.getElementById('removeLogo').value = '0';
-                    setTimeout(() => window.location.reload(), 1000);
+                    
+                    // Add temporary success border before reload
+                    const storeCard = this.closest('.profile-card');
+                    if (storeCard) {
+                        storeCard.style.border = '2px solid #28a745';
+                        storeCard.style.transition = 'border 0.3s ease';
+                    }
+                    
+                    setTimeout(() => window.location.reload(), 1500);
                 } else {
                     const errors = result.errors || [result.message];
                     showToast(errors.join(', '), 'error');
@@ -335,10 +335,108 @@
             }
         });
 
+        // Password toggle functionality
+        const passwordToggles = document.querySelectorAll('.toggle-password');
+        passwordToggles.forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const input = this.previousElementSibling;
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    this.textContent = '👁️';
+                } else {
+                    input.type = 'password';
+                    this.textContent = '👁️‍🗨️';
+                }
+            });
+        });
+
+        // Password strength indicator
+        const newPasswordField = document.getElementById('new_password');
+        if (newPasswordField) {
+            newPasswordField.addEventListener('input', function() {
+                updatePasswordStrength(this.value);
+            });
+        }
+
+        function updatePasswordStrength(password) {
+            const strengthBar = document.querySelector('.strength-bar');
+            const strengthText = document.querySelector('.strength-text');
+
+            if (!strengthBar || !strengthText) return;
+
+            if (!password) {
+                strengthBar.className = 'strength-bar';
+                strengthText.textContent = '';
+                return;
+            }
+
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            strengthBar.className = 'strength-bar';
+            strengthText.className = 'strength-text';
+
+            if (strength < 3) {
+                strengthBar.classList.add('weak');
+                strengthText.classList.add('weak');
+                strengthText.textContent = 'Weak password';
+            } else if (strength < 5) {
+                strengthBar.classList.add('medium');
+                strengthText.classList.add('medium');
+                strengthText.textContent = 'Medium password';
+            } else {
+                strengthBar.classList.add('strong');
+                strengthText.classList.add('strong');
+                strengthText.textContent = 'Strong password';
+            }
+        }
+
         // Password Form
         document.getElementById('passwordForm').addEventListener('submit', async function(e) {
             e.preventDefault();
+            
+            // Clear previous errors
+            clearPasswordErrors();
+            
+            // Get form data
             const formData = new FormData(this);
+            const data = {
+                current_password: formData.get('current_password'),
+                new_password: formData.get('new_password'),
+                confirm_password: formData.get('confirm_password')
+            };
+            
+            // Validation rules using validation.js
+            const validationRules = {
+                current_password: 'required',
+                new_password: 'required|strongPassword',
+            };
+            
+            // Validate the form
+            const validation = validator.validate(data, validationRules);
+            
+            if (!validation.valid) {
+                // Display validation errors
+                displayPasswordErrors(validation.errors);
+                return;
+            }
+            
+            // Manual check for password confirmation match
+            if (data.new_password !== data.confirm_password) {
+                displayPasswordErrors({
+                    confirm_password: ['New password confirmation does not match']
+                });
+                return;
+            }
+            
+            // Add required fields from personal info tab (controller requires them)
+            const personalForm = document.getElementById('personalForm');
+            formData.append('full_name', personalForm.querySelector('[name="full_name"]').value);
+            formData.append('address', personalForm.querySelector('[name="address"]').value);
             
             try {
                 const response = await fetch('/seller/profile/update', {
@@ -352,16 +450,74 @@
                 const result = await response.json();
 
                 if (result.success) {
-                    showToast('Password changed successfully!', 'success');
+                    // Show success toast
+                    showToast('✓ Password changed successfully! Your new password is now active.', 'success');
+                    
+                    // Reset form
                     this.reset();
+                    
+                    // Clear strength indicator
+                    const strengthBar = document.querySelector('.strength-bar');
+                    const strengthText = document.querySelector('.strength-text');
+                    if (strengthBar) strengthBar.className = 'strength-bar';
+                    if (strengthText) strengthText.textContent = '';
+                    
+                    // Add temporary success border to form
+                    const passwordCard = this.closest('.profile-card');
+                    if (passwordCard) {
+                        passwordCard.style.border = '2px solid #28a745';
+                        passwordCard.style.transition = 'border 0.3s ease';
+                        setTimeout(() => {
+                            passwordCard.style.border = '';
+                        }, 3000);
+                    }
                 } else {
+                    // Display server-side errors inline
                     const errors = result.errors || [result.message];
-                    showToast(errors.join(', '), 'error');
+                    
+                    // Check if it's a current password error
+                    if (errors.some(err => err.toLowerCase().includes('current password'))) {
+                        displayPasswordErrors({
+                            current_password: errors.filter(err => err.toLowerCase().includes('current password'))
+                        });
+                    } else if (errors.some(err => err.toLowerCase().includes('confirmation'))) {
+                        displayPasswordErrors({
+                            confirm_password: errors.filter(err => err.toLowerCase().includes('confirmation'))
+                        });
+                    } else {
+                        // For other errors, display under new_password field
+                        displayPasswordErrors({
+                            new_password: errors
+                        });
+                    }
                 }
             } catch (error) {
-                showToast('An error occurred. Please try again.', 'error');
+                displayPasswordErrors({
+                    new_password: ['An error occurred. Please try again.']
+                });
             }
         });
+
+        // Helper function to display password validation errors
+        function displayPasswordErrors(errors) {
+            for (const field in errors) {
+                const errorElement = document.getElementById(field + '-error');
+                if (errorElement) {
+                    const errorMessages = Array.isArray(errors[field]) ? errors[field] : [errors[field]];
+                    errorElement.textContent = errorMessages.join('. ');
+                    errorElement.style.display = 'block';
+                }
+            }
+        }
+
+        // Helper function to clear password errors
+        function clearPasswordErrors() {
+            const errorElements = document.querySelectorAll('#passwordForm .error-message');
+            errorElements.forEach(element => {
+                element.textContent = '';
+                element.style.display = 'none';
+            });
+        }
     </script>
 </body>
 </html>
