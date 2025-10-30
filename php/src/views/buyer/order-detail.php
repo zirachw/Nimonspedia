@@ -108,10 +108,6 @@ require_once __DIR__ . '/../components/navbar.php';
                     <button class="btn btn-primary btn-large confirm-btn" data-order-id="<?= $order['id'] ?>">
                         Konfirmasi Diterima
                     </button>
-                <?php elseif (in_array($order['status'], ['waiting_approval', 'approved'])): ?>
-                    <button class="btn btn-danger btn-large cancel-btn" data-order-id="<?= $order['id'] ?>">
-                        Batalkan Pesanan
-                    </button>
                 <?php endif; ?>
                 <a href="/orders" class="btn btn-secondary btn-large">Kembali ke Daftar Transaksi</a>
             </div>
@@ -132,23 +128,6 @@ require_once __DIR__ . '/../components/navbar.php';
         <div class="modal-footer">
             <button class="btn btn-secondary" id="cancel-confirm">Batal</button>
             <button class="btn btn-primary" id="confirm-received">Ya, Sudah Diterima</button>
-        </div>
-    </div>
-</div>
-
-<div class="modal" id="cancel-modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>Batalkan Pesanan</h3>
-            <button class="modal-close" id="close-cancel-modal">&times;</button>
-        </div>
-        <div class="modal-body">
-            <p>Apakah Anda yakin ingin membatalkan pesanan ini?</p>
-            <p class="modal-note">Dana akan dikembalikan ke saldo Anda.</p>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" id="cancel-cancel">Batal</button>
-            <button class="btn btn-danger" id="confirm-cancel">Ya, Batalkan</button>
         </div>
     </div>
 </div>

@@ -9,23 +9,6 @@ require_once __DIR__ . '/../components/navbar.php';
 <main class="main-content">
     <div class="container">
         <h1 class="page-title">Daftar Transaksi</h1>
-        <div class="order-filters">
-            <div class="search-box">
-                <span class="search-icon">🔍</span>
-                <input type="text" id="order-search" placeholder="Cari transaksimu di sini" class="search-input">
-            </div>
-            <div class="filter-dropdown">
-                <select id="status-filter" class="filter-select">
-                    <option value="">Semua Produk</option>
-                    <option value="waiting_approval" <?= ($currentStatus === 'waiting_approval') ? 'selected' : '' ?>>Waiting Approval</option>
-                    <option value="approved" <?= ($currentStatus === 'approved') ? 'selected' : '' ?>>Approved</option>
-                    <option value="on_delivery" <?= ($currentStatus === 'on_delivery') ? 'selected' : '' ?>>On Delivery</option>
-                    <option value="received" <?= ($currentStatus === 'received') ? 'selected' : '' ?>>Received</option>
-                    <option value="rejected" <?= ($currentStatus === 'rejected') ? 'selected' : '' ?>>Rejected</option>
-                </select>
-            </div>
-            <button class="btn-reset-filter" id="reset-filter">Reset Filter</button>
-        </div>
         <div class="status-tabs">
             <button class="status-tab <?= empty($currentStatus) ? 'active' : '' ?>" data-status="">
                 Semua
@@ -87,10 +70,6 @@ require_once __DIR__ . '/../components/navbar.php';
                                 <?php if ($order['status'] === 'on_delivery'): ?>
                                     <button class="btn btn-primary confirm-btn" data-order-id="<?= $order['id'] ?>">
                                         Konfirmasi Diterima
-                                    </button>
-                                <?php elseif (in_array($order['status'], ['waiting_approval', 'approved'])): ?>
-                                    <button class="btn btn-secondary cancel-btn" data-order-id="<?= $order['id'] ?>">
-                                        Batalkan Pesanan
                                     </button>
                                 <?php endif; ?>
                             </div>

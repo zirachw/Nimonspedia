@@ -164,6 +164,10 @@ function processTopup() {
         if (data.success) {
             showToast(data.message || 'Top-up berhasil!', 'success');
             updateAllBalanceDisplays(data.newBalance);
+            const topUpEvent = new CustomEvent('topUpSuccess', {
+                detail: { newBalance: data.newBalance }
+            });
+            document.dispatchEvent(topUpEvent);
             closeTopupModal();
             document.getElementById('topup-form').reset();
         } else {

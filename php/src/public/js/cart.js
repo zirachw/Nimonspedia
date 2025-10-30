@@ -227,7 +227,17 @@ function updateCartCount(count) {
         cartCountElement.textContent = count;
     }
 }
-
 function formatNumber(num) {
     return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
+document.addEventListener('topUpSuccess', function(event) {
+    console.log("HIT")
+    const { newBalance } = event.detail;
+    console.log("New Balance:", newBalance);
+    const userBalance = document.getElementsByClassName('balance-value');
+
+    if (userBalance) {
+        console.log("Updating balance display")
+        userBalance[0].textContent = `Rp${newBalance.toLocaleString('id-ID')}`;
+    }
+});

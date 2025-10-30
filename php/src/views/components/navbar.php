@@ -31,7 +31,9 @@ if ($isLoggedIn && $isBuyer) {
                 <a href="/" class="navbar-link">Home</a>
                 <a href="/cart" class="navbar-link navbar-cart">
                     <span class="cart-icon">🛒</span>
-                    <span class="cart-badge" id="cart-count">0</span>
+                    <span class="cart-badge" id="cart-count">
+                        0
+                    </span>
                 </a>
                 <div class="navbar-balance clickable" onclick="openTopupModal()">
                     <span class="balance-icon">💰</span>

@@ -1,6 +1,6 @@
 <?php
 $title = htmlspecialchars($store['name']) . ' - Nimonspedia';
-$styles = ['layouts/container', 'layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail', 'pages/home'];
+$styles = ['layouts/container', 'layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail', 'pages/home', 'components/modal'];
 $additionalJS = ['/js/ajax.js', '/js/store-filter.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';

@@ -1,6 +1,6 @@
 <?php
 $title = htmlspecialchars($product['name']) . ' - Nimonspedia';
-$styles = ['layouts/container', 'components/breadcrumb', 'pages/product-detail'];
+$styles = ['layouts/container', 'components/breadcrumb', 'pages/product-detail', 'components/modal'];
 $additionalJS = ['/js/toast.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';

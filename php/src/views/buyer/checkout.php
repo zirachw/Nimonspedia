@@ -65,11 +65,6 @@ require_once __DIR__ . '/../components/navbar.php';
                         </div>
                     </div>
                 <?php endforeach; ?>
-                <div class="checkout-section">
-                    <div class="note-info">
-                        📝 Kasih Catatan
-                    </div>
-                </div>
             </div>
             <div class="checkout-sidebar">
                 <div class="payment-summary">

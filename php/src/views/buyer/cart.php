@@ -1,7 +1,7 @@
 <?php
 $title = 'Keranjang - Nimonspedia';
 $styles = ['layouts/container', 'pages/cart', 'components/modal'];
-$additionalJS = ['/js/cart.js'];
+$additionalJS = ['/js/cart.js', '/js/toast.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>

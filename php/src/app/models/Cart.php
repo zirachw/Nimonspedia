@@ -78,7 +78,15 @@ class Cart extends Model
         $result = $this->queryOne($sql, [$userId]);
         return (float)($result['total'] ?? 0);
     }
-
+    public function getDistinctProductCount(int $userId): int
+    {
+        $sql = "SELECT COUNT(DISTINCT c.product_id) as distinct_count
+                FROM {$this->table} c
+                JOIN products p ON c.product_id = p.id
+                WHERE c.user_id = ? AND p.deleted_at IS NULL";
+        $result = $this->queryOne($sql, [$userId]);
+        return (int)($result['distinct_count'] ?? 0);
+    }
     public function getItemCount(int $userId): int
     {
         $sql = "SELECT COALESCE(SUM(c.quantity), 0) as count

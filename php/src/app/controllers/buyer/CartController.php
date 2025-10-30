@@ -233,4 +233,15 @@ class CartController extends Controller
             'count' => $itemCount
         ]);
     }
+
+    public function productCount(): void
+    {
+        $userId = $_SESSION['user_id'];
+        $distinctCount = $this->cartModel->getDistinctProductCount($userId);
+
+        $this->json([
+            'success' => true,
+            'count' => $distinctCount
+        ]);
+    }
 }
