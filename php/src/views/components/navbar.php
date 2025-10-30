@@ -3,6 +3,20 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
+
+// Fetch store data for sellers if not already available
+if ($isSeller && !isset($data['store'])) {
+    require_once __DIR__ . '/../../app/models/Store.php';
+    require_once __DIR__ . '/../../app/core/Model.php';
+    require_once __DIR__ . '/../../app/core/Database.php';
+    
+    $storeModel = new Store();
+    $store = $storeModel->findByUserId($_SESSION['user_id']);
+    if (!isset($data)) {
+        $data = [];
+    }
+    $data['store'] = $store;
+}
 ?>
 
 <nav class="navbar">
@@ -56,13 +70,13 @@ $isSeller = $userRole === 'SELLER';
                     <button class="navbar-user-toggle" id="seller-toggle">
                         <?php 
                         $store = $data['store'] ?? null;
-                        if ($store && !empty($store['logo'])): 
+                        if ($store && !empty($store['logo'])):
                         ?>
-                            <img src="<?= htmlspecialchars($store['logo']) ?>" alt="Store Logo" class="navbar-avatar">
+                            <img src="<?= htmlspecialchars($store['logo']) ?>" alt="<?= htmlspecialchars($store['name'] ?? 'Store') ?>" class="navbar-avatar">
                         <?php else: ?>
                             <span class="user-icon">🏪</span>
                         <?php endif; ?>
-                        <span><?= htmlspecialchars($store['name'] ?? 'My Store') ?></span>
+                        <span><?= htmlspecialchars($store['name'] ?? $_SESSION['full_name'] ?? 'My Store') ?></span>
                     </button>
                     <div class="navbar-dropdown" id="seller-dropdown">
                         <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>

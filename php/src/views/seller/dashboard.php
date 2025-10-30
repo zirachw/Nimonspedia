@@ -20,7 +20,6 @@
             <h1>Dashboard</h1>
         </div>
 
-        <!-- Store Profile Card -->
         <div class="store-profile-card">
             <div class="store-header">
                 <?php if (!empty($data['store']['logo'])): ?>
@@ -35,6 +34,7 @@
                     </div>
                 <?php endif; ?>
             </div>
+            
             <div class="store-info">
                 <h1><?= htmlspecialchars($data['store']['name']) ?></h1>
                 <?php if (!empty($data['store']['description'])): ?>
@@ -42,26 +42,25 @@
                         <?= nl2br(htmlspecialchars($data['store']['description'])) ?>
                     </div>
                 <?php endif; ?>
-                <div class="store-balance">
-                    <span class="balance-label">Store Balance:</span>
-                    <span class="balance-amount">Rp <?= number_format($data['store']['balance'], 0, ',', '.') ?></span>
-                </div>
             </div>
-        </div>
-
-        <!-- Statistics Section -->
-        <div class="statistics-section">
-            <!-- Shop Performance Card -->
-            <div class="performance-header">
-                <h2>🏪 Shop Performance</h2>
+            
+            <div class="performance-section">
+                <div class="performance-header">
+                    <h2>🏪 Shop Performance</h2>
                 </div>
-            <div class="performance-card">
                 <div class="performance-grid">
                     <div class="performance-item">
                         <div class="performance-icon">💵</div>
                         <div class="performance-details">
                             <p class="performance-label">Total Income</p>
                             <h3 class="performance-value">Rp <?= number_format($data['orderStats']['received']['total_amount'], 0, ',', '.') ?></h3>
+                        </div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">✅</div>
+                        <div class="performance-details">
+                            <p class="performance-label">Total Products Sold</p>
+                            <h3 class="performance-value success-text"><?= $data['totalProductsSold'] ?></h3>
                         </div>
                     </div>
                     <div class="performance-item">
@@ -78,16 +77,12 @@
                             <h3 class="performance-value warning-text"><?= $data['lowStockProducts'] ?></h3>
                         </div>
                     </div>
-                    <div class="performance-item">
-                        <div class="performance-icon">✅</div>
-                        <div class="performance-details">
-                            <p class="performance-label">Products Sold</p>
-                            <h3 class="performance-value success-text"><?= $data['totalProductsSold'] ?></h3>
-                        </div>
-                    </div>
                 </div>
             </div>
+        </div>
 
+        <!-- Statistics Section -->
+        <div class="statistics-section">
             <!-- Orders Summary -->
             <div class="orders-summary">
                 <h2>📊 Orders Summary</h2>
