@@ -120,7 +120,7 @@ class ProductManagementController extends Controller
             'image_path' => $imagePath
         ];
 
-        $productId = $this->productModel->create($productData);
+        $productId = $this->productModel->insert($productData);
 
         if ($this->isAjax()) {
             $this->json([
@@ -244,7 +244,7 @@ class ProductManagementController extends Controller
             }
         }
 
-        $success = $this->productModel->updateProduct((int)$productId, $updateData);
+        $success = $this->productModel->update((int)$productId, $updateData);
 
         if ($this->isAjax()) {
             $this->json([
