@@ -6,17 +6,16 @@ INSERT INTO categories (name) VALUES
 ('Home & Living'),
 ('Sports & Outdoors');
 
--- Seed Users (password: Password123!)
+-- Seed Users (password: <user>@ITB1920)
 INSERT INTO users (email, password, full_name, address, role, balance) VALUES
-('seller1@test.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Tech Store Owner', 'Jl. Asia Afrika No. 5, Bandung', 'SELLER', 0),
-('seller2@test.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Fashion House Owner', 'Jl. Thamrin No. 15, Jakarta', 'SELLER', 0),
-('buyer1@test.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'John Doe', 'Jl. Ganesha No. 10, Bandung', 'BUYER', 5000000),
-('buyer2@test.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Jane Smith', 'Jl. Sudirman No. 20, Jakarta', 'BUYER', 3000000);
+('salman@wbd.com', '$2y$10$hJafe7PQAuz.v9gICtwOt.utP23vQYch0l3pkWoxCfyUfDWc6UYlS', 'salman', 'Jl. Asia Afrika No. 5, Bandung', 'SELLER', 0),
+('razi@wbd.com', '$2y$10$hJafe7PQAuz.v9gICtwOt.utP23vQYch0l3pkWoxCfyUfDWc6UYlS', 'razi', 'Jl. Sekeloa Tengah, Bandung', 'SELLER', 0),
+('aram@wbd.com', '$2y$10$XPVgacZDj7PZwEK6pYrb6.Pfyy4PPYlrenBdeepXO520YHOmnRUSa', 'aram', 'Jl. Thamrin No. 15, Jakarta', 'BUYER', 100000000);
 
 -- Seed Stores
 INSERT INTO stores (user_id, name, description, logo, balance) VALUES
-(1, 'TechMart', '<p>Your one-stop shop for all electronic needs. We sell laptops, smartphones, and accessories.</p>', '/uploads/logos/store_68fe10312f270_1761480753.jpg', 10000000),
-(2, 'StyleHub', '<p>Premium fashion store offering trendy clothing and accessories for men and women.</p>', '/uploads/logos/store_68fe1449236dc_1761481801.jpg', 5000000);
+(1, 'TechMart', '<p>Your one-stop shop for all electronic needs. We sell laptops, smartphones, and accessories.</p>', '/uploads/logos/store_6903a1ff1249e_1761845759.jpg', 10000000),
+(2, 'StyleHub', '<p>Premium fashion store offering trendy <b>clothing and accessories</b> for men and women.</p>', '/uploads/logos/store_6903a1ff1249e_1761845759.jpg', 5000000);
 
 -- Seed Products
 INSERT INTO products (store_id, name, description, price, stock, image_path) VALUES
@@ -32,25 +31,26 @@ INSERT INTO products (store_id, name, description, price, stock, image_path) VAL
 
 -- StyleHub Products (Fashion)
 (2, 'Premium Cotton T-Shirt', '<p>Comfortable cotton t-shirt available in multiple colors. Perfect for casual wear.</p>', 150000, 50, '/uploads/products/9.jpg'),
-(2, 'Denim Jacket', '<p>Classic denim jacket with modern fit. A wardrobe essential.</p>', 450000, 20, '/uploads/products/10.jpg'),
+(2, 'Denim Jacket', '<p>Classic denim jacket with modern fit. <b>A wardrobe</b> essential.</p>', 450000, 20, '/uploads/products/10.jpg'),
 (2, 'Leather Sneakers', '<p>Genuine leather sneakers for men and women. Stylish and comfortable.</p>', 800000, 15, '/uploads/products/11.jpg'),
 (2, 'Backpack Canvas', '<p>Durable canvas backpack for daily commute or travel.</p>', 350000, 30, '/uploads/products/12.jpg');
 
 -- Link Products to Categories
 INSERT INTO category_items (product_id, category_id) VALUES
 -- Electronics products
-(1, 1), -- Macbook Pro: Electronics
-(2, 1), (2, 5), -- ASUS ROG: Electronics, Sports & Outdoors (gaming)
-(3, 1), -- ThinkPad: Electronics
-(4, 1), (4, 2), -- iPhone: Electronics, Fashion (accessory)
-(5, 1), (5, 2), -- Galaxy: Electronics, Fashion (accessory)
-(6, 1), -- Dell XPS: Electronics
-(7, 1), (7, 3), -- Acer Swift: Electronics, Books (student)
-(8, 1), (8, 2), -- Sony Headphones: Electronics, Fashion (accessory)
+(1, 1),                    -- Macbook Pro: Electronics
+(2, 1), (2, 5),            -- ASUS ROG: Electronics, Sports & Outdoors (gaming)
+(3, 1),                    -- ThinkPad: Electronics
+(4, 1), (4, 2),            -- iPhone: Electronics, Fashion (accessory)
+(5, 1), (5, 2),            -- Galaxy: Electronics, Fashion (accessory)
+(6, 1),                    -- Dell XPS: Electronics
+(7, 1), (7, 3),            -- Acer Swift: Electronics, Books (student)
+(8, 1), (8, 2),            -- Sony Headphones: Electronics, Fashion (accessory)
+
 -- Fashion products
-(9, 2), -- T-Shirt: Fashion
-(10, 2), (10, 5), -- Denim Jacket: Fashion, Sports & Outdoors
-(11, 2), (11, 5), -- Leather Sneakers: Fashion, Sports & Outdoors
+(9, 2),                    -- T-Shirt: Fashion
+(10, 2), (10, 5),          -- Denim Jacket: Fashion, Sports & Outdoors
+(11, 2), (11, 5),          -- Leather Sneakers: Fashion, Sports & Outdoors
 (12, 2), (12, 3), (12, 5); -- Backpack: Fashion, Books (student), Sports & Outdoors
 
 -- Seed Product Synonyms for Advanced Search
