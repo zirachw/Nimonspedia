@@ -7,11 +7,7 @@ $isSeller = $userRole === 'SELLER';
 
 <nav class="navbar">
     <div class="navbar-container">
-        <?php if ($isSeller): ?>
-            <span class="navbar-logo">Seller Panel</span>
-        <?php else: ?>
-            <a href="/" class="navbar-logo">Nimonspedia</a>
-        <?php endif; ?>
+        <a href="/" class="navbar-logo">Nimonspedia</a>
 
         <button class="navbar-toggle" id="navbar-toggle">☰</button>
 
@@ -52,6 +48,10 @@ $isSeller = $userRole === 'SELLER';
                 <a href="/seller/dashboard" class="navbar-link">Dashboard</a>
                 <a href="/seller/products" class="navbar-link">Products</a>
                 <a href="/seller/orders" class="navbar-link">Orders</a>
+                <div class="navbar-balance clickable" onclick="openTopupModal()">
+                    <span class="balance-icon">💰</span>
+                    <span id="user-balance">Rp 0</span>
+                </div>
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="seller-toggle">
                         <?php 
