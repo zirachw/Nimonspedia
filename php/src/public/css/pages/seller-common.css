@@ -1,8 +1,3 @@
-/* ============================================
-   SELLER COMMON STYLES
-   Common styles for all seller pages
-   ============================================ */
-
 * {
     margin: 0;
     padding: 0;
@@ -89,7 +84,7 @@ body {
     cursor: pointer;
     padding: 0.25rem;
     border-radius: 8px;
-    transition: background 0.2s;
+    transition: 0.2s;
 }
 
 .profile-button:hover {
