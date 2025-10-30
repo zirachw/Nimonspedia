@@ -45,7 +45,10 @@ class OrderItem extends Model
             return true;
         } catch (Exception $e) {
             error_log("Error creating order items: " . $e->getMessage());
+            return false;
+        }
     }
+
     public function create(array $data): int
     {
         if (!isset($data['subtotal'])) {
@@ -110,6 +113,8 @@ class OrderItem extends Model
         $sql = "DELETE FROM {$this->table} WHERE order_id = ?";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([$orderId]);
+    }
+
     public function getByOrder(int $orderId): array
     {
         return $this->where(['order_id' => $orderId]);

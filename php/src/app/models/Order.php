@@ -91,18 +91,6 @@ class Order extends Model
         ]);
     }
 
-    public function updateStatus(int $orderId, string $status): bool
-    {
-        $validStatuses = ['waiting_approval', 'approved', 'rejected', 'on_delivery', 'received'];
-        if (!in_array($status, $validStatuses)) {
-            return false;
-        }
-        return $this->update($orderId, [
-            'status' => $status,
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
-    }
-
     public function belongsToUser(int $orderId, int $userId): bool
     {
         $order = $this->find($orderId);
