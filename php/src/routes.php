@@ -44,18 +44,26 @@ $router->post('/profile/update-password', 'ProfileController', 'updatePassword')
 $router->post('/profile/topup', 'ProfileController', 'topup');
 
 // Seller Routes (protected with SELLER role)
-// $router->addMiddleware('/seller', 'SELLER');
-// $router->get('/seller/dashboard', 'DashboardController', 'index');
+$router->addMiddleware('/seller', 'SELLER');
+$router->get('/seller/dashboard', 'DashboardController', 'index');
 
-// $router->get('/seller/products', 'ProductManagementController', 'index');
-// $router->get('/seller/products/create', 'ProductManagementController', 'create');
-// $router->post('/seller/products/create', 'ProductManagementController', 'store');
-// $router->get('/seller/products/[id]/edit', 'ProductManagementController', 'edit');
-// $router->post('/seller/products/[id]/update', 'ProductManagementController', 'update');
-// $router->post('/seller/products/[id]/delete', 'ProductManagementController', 'destroy');
+$router->get('/seller/profile', 'SellerProfileController', 'index');
+$router->post('/seller/profile/update', 'SellerProfileController', 'update');
+$router->post('/seller/profile/update-store', 'SellerProfileController', 'updateStore');
 
-// $router->get('/seller/orders', 'OrderManagementController', 'index');
-// $router->get('/seller/orders/[id]', 'OrderManagementController', 'show');
-// $router->post('/seller/orders/[id]/approve', 'OrderManagementController', 'approve');
-// $router->post('/seller/orders/[id]/reject', 'OrderManagementController', 'reject');
-// $router->post('/seller/orders/[id]/ship', 'OrderManagementController', 'ship');
+$router->get('/seller/products', 'ProductManagementController', 'index');
+$router->get('/seller/products/create', 'ProductManagementController', 'create');
+$router->post('/seller/products/create', 'ProductManagementController', 'store');
+$router->get('/seller/products/[id]/edit', 'ProductManagementController', 'edit');
+$router->post('/seller/products/[id]/update', 'ProductManagementController', 'update');
+$router->post('/seller/products/[id]/delete', 'ProductManagementController', 'destroy');
+
+// Category API Routes
+$router->get('/seller/api/categories', 'ProductManagementController', 'getCategories');
+$router->post('/seller/api/categories/create', 'ProductManagementController', 'createCategory');
+
+$router->get('/seller/orders', 'OrderManagementController', 'index');
+$router->get('/seller/orders/[id]', 'OrderManagementController', 'show');
+$router->post('/seller/orders/[id]/approve', 'OrderManagementController', 'approve');
+$router->post('/seller/orders/[id]/reject', 'OrderManagementController', 'reject');
+$router->post('/seller/orders/[id]/ship', 'OrderManagementController', 'ship');
