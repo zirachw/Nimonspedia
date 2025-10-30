@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/css/base/typography.css">
     <link rel="stylesheet" href="/css/components/navbar.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/pages/seller-common.css">
     <link rel="stylesheet" href="/css/pages/seller-orders.css">
 </head>
 <body>
