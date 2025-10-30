@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="/css/components/navbar.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
     <link rel="stylesheet" href="/css/pages/seller-orders.css">
+    <link rel="stylesheet" href="/css/pages/seller-common.css">
+    <link rel="stylesheet" href="/css/components/modal.css">
 </head>
 <body>
     <?php include __DIR__ . '/../../components/navbar.php'; ?>

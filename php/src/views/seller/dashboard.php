@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/css/pages/seller-common.css">
     <link rel="stylesheet" href="/css/pages/seller-dashboard.css">
     <link rel="stylesheet" href="/css/pages/store-detail.css">
+    <link rel="stylesheet" href="/css/components/modal.css">
 </head>
 <body>
     <?php include __DIR__ . '/../components/navbar.php'; ?>
