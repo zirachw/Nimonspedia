@@ -1,22 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Orders - <?= htmlspecialchars($data['store']['name']) ?></title>
-    <link rel="stylesheet" href="/css/base/reset.css">
-    <link rel="stylesheet" href="/css/base/variables.css">
-    <link rel="stylesheet" href="/css/base/typography.css">
-    <link rel="stylesheet" href="/css/components/navbar.css">
-    <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/pages/seller-common.css">
-    <link rel="stylesheet" href="/css/pages/seller-orders.css">
-    <link rel="stylesheet" href="/css/components/modal.css">
-</head>
-<body>
-    <?php include __DIR__ . '/../../components/navbar.php'; ?>
+<?php
+$title = 'Orders - ' . htmlspecialchars($data['store']['name']);
+$styles = ['base/typography', 'pages/seller-common', 'pages/seller-orders', 'components/modal'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/seller-orders.js'];
+require_once __DIR__ . '/../../components/head.php';
+require_once __DIR__ . '/../../components/navbar.php';
+?>
 
-    <div class="container">
+<main class="main-content">
         <div class="page-header">
             <h1>Order Management</h1>
         </div>
@@ -96,10 +86,7 @@
                 </table>
             </div>
         <?php endif; ?>
-    </div>
+</main>
 
-    <script src="/js/ajax.js"></script>
-    <script src="/js/toast.js"></script>
-    <script src="/js/seller-orders.js"></script>
 </body>
 </html>

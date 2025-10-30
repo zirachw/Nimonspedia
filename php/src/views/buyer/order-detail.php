@@ -1,17 +1,19 @@
 <?php
 $title = 'Detail Transaksi - Nimonspedia';
-$styles = ['layouts/container', 'pages/orders', 'components/modal', 'components/breadcrumb'];
+$styles = ['pages/orders', 'components/modal', 'components/breadcrumb'];
 $additionalJS = ['/js/toast.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-    <div class="container">
-        <div class="breadcrumb">
-            <a href="/orders">Daftar Transaksi</a> &gt;
-            <span>Detail Transaksi</span>
-        </div>
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Daftar Transaksi', 'url' => '/orders'],
+        ['label' => 'Detail Transaksi']
+    ];
+    require_once __DIR__ . '/../components/breadcrumb.php';
+    ?>
 
         <div class="order-detail-layout">
             
@@ -124,7 +126,7 @@ require_once __DIR__ . '/../components/navbar.php';
                 </div>
             </div>
 
-        </div> </div>
+        </div>
 </main>
 
 <div class="modal" id="confirm-modal">

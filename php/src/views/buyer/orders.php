@@ -1,13 +1,12 @@
 <?php
 $title = 'Daftar Transaksi - Nimonspedia';
-$styles = ['layouts/container', 'pages/orders', 'components/modal'];
+$styles = ['pages/orders', 'components/modal'];
 $additionalJS = ['/js/toast.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-    <div class="container">
         <h1 class="page-title">Daftar Transaksi</h1>
         <div class="status-tabs">
             <button class="status-tab <?= empty($currentStatus) ? 'active' : '' ?>" data-status="">
@@ -89,7 +88,6 @@ require_once __DIR__ . '/../components/navbar.php';
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
-    </div>
 </main>
 
 <div class="modal" id="order-detail-modal">

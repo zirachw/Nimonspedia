@@ -75,4 +75,3 @@ $buildUrl = function($page) {
         </a>
     </div>
 </div>
-

@@ -1,25 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Product - <?= htmlspecialchars($data['product']['name']) ?></title>
-    <link rel="stylesheet" href="/css/base/reset.css">
-    <link rel="stylesheet" href="/css/base/variables.css">
-    <link rel="stylesheet" href="/css/base/typography.css">
-    <link rel="stylesheet" href="/css/components/navbar.css">
-    <link rel="stylesheet" href="/css/components/buttons.css">
-    <link rel="stylesheet" href="/css/components/category-selector.css">
-    <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/pages/seller-common.css">
-    <link rel="stylesheet" href="/css/pages/seller-products.css">
-    <link rel="stylesheet" href="/css/utilities/image-crop.css">
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-</head>
-<body>
-    <?php include __DIR__ . '/../../components/navbar.php'; ?>
+<?php
+$title = 'Edit Product - ' . htmlspecialchars($data['product']['name']);
+$styles = ['base/typography', 'components/buttons', 'components/category-selector', 'pages/seller-common', 'pages/seller-products', 'utilities/image-crop'];
+$externalStyles = ['https://cdn.quilljs.com/1.3.6/quill.snow.css'];
+$externalScripts = ['https://cdn.quilljs.com/1.3.6/quill.min.js'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/rich-text.js', '/js/image-crop.js', '/js/category-selector.js'];
+require_once __DIR__ . '/../../components/head.php';
+require_once __DIR__ . '/../../components/navbar.php';
+?>
 
-    <div class="container">
+<main class="main-content">
         <div class="page-header">
             <h1>Edit Product</h1>
             <a href="/seller/products" class="btn btn-secondary">← Back to Products</a>
@@ -82,14 +71,7 @@
                 </div>
             </form>
         </div>
-    </div>
 
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
-    <script src="/js/ajax.js"></script>
-    <script src="/js/toast.js"></script>
-    <script src="/js/rich-text.js"></script>
-    <script src="/js/image-crop.js"></script>
-    <script src="/js/category-selector.js"></script>
     <script>
         // Initialize rich text editor for product description
         const productDescriptionTextarea = document.querySelector('textarea[name="description"]');
@@ -209,5 +191,7 @@
             }
         });
     </script>
+</main>
+
 </body>
 </html>

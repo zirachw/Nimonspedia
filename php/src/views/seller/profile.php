@@ -1,25 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - <?= htmlspecialchars($data['store']['name'] ?? 'Seller') ?></title>
-    <link rel="stylesheet" href="/css/base/reset.css">
-    <link rel="stylesheet" href="/css/base/variables.css">
-    <link rel="stylesheet" href="/css/base/typography.css">
-    <link rel="stylesheet" href="/css/components/navbar.css">
-    <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/utilities/common.css">
-    <link rel="stylesheet" href="/css/pages/seller-common.css">
-    <link rel="stylesheet" href="/css/pages/seller-profile.css">
-    <link rel="stylesheet" href="/css/pages/register.css">
-    <link rel="stylesheet" href="/css/utilities/image-crop.css">
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-</head>
-<body>
-    <?php include __DIR__ . '/../components/navbar.php'; ?>
+<?php
+$title = 'Profile - ' . htmlspecialchars($data['store']['name'] ?? 'Seller');
+$styles = ['base/typography', 'utilities/common', 'pages/seller-common', 'pages/seller-profile', 'pages/register', 'utilities/image-crop'];
+$externalStyles = ['https://cdn.quilljs.com/1.3.6/quill.snow.css'];
+$externalScripts = ['https://cdn.quilljs.com/1.3.6/quill.min.js'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/validation.js', '/js/rich-text.js', '/js/image-crop.js'];
+require_once __DIR__ . '/../components/head.php';
+require_once __DIR__ . '/../components/navbar.php';
+?>
 
-    <div class="container profile-container">
+<main class="main-content profile-container">
         <h1>Account Settings</h1>
 
         <div class="profile-tabs">
@@ -152,14 +141,7 @@
                 </form>
             </div>
         </div>
-    </div>
 
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
-    <script src="/js/ajax.js"></script>
-    <script src="/js/toast.js"></script>
-    <script src="/js/validation.js"></script>
-    <script src="/js/rich-text.js"></script>
-    <script src="/js/image-crop.js"></script>
     <script>
         // Initialize validator
         const validator = new Validator();
@@ -547,5 +529,7 @@
             }
         });
     </script>
+</main>
+
 </body>
 </html>

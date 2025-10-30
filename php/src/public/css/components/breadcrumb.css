@@ -2,7 +2,6 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-  margin-top: var(--spacing-lg);
   margin-bottom: var(--spacing-xl);
   font-size: 14px;
 }
@@ -13,7 +12,7 @@
 }
 
 .breadcrumb a:hover {
-  color: #155724;
+  color: var(--color-primary);
 }
 
 .breadcrumb span {

@@ -1,13 +1,12 @@
 <?php
 $title = 'Keranjang - Nimonspedia';
-$styles = ['layouts/container', 'pages/cart', 'components/modal'];
+$styles = ['pages/cart', 'components/modal'];
 $additionalJS = ['/js/cart.js', '/js/toast.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-    <div class="container">
         <h1 class="page-title">Keranjang</h1>
 
         <div class="cart-layout">
@@ -92,7 +91,6 @@ require_once __DIR__ . '/../components/navbar.php';
                 </div>
             <?php endif; ?>
         </div>
-    </div>
 </main>
 
 <?php require_once __DIR__ . '/../components/topup-modal.php'; ?>

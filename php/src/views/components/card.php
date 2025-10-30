@@ -1,16 +1,7 @@
 <?php
-/**
- * Product Card Component
- * 
- * Required variables:
- * - $product: array with product data (id, name, price, stock, image_path, etc.)
- * 
- * Optional variables:
- * - $showStore: bool - Show store link (default: false)
- */
-
 $showStore = $showStore ?? false;
 $outOfStockClass = $product['stock'] == 0 ? ' out-of-stock' : '';
+
 $imagePath = htmlspecialchars($product['image_path'] ?? '/assets/placeholder.png');
 $productName = htmlspecialchars($product['name']);
 $productPrice = number_format($product['price'], 0, ',', '.');

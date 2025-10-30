@@ -1,13 +1,12 @@
 <?php
 $title = 'Checkout - Nimonspedia';
-$styles = ['layouts/container', 'pages/checkout'];
+$styles = ['pages/checkout'];
 $additionalJS = ['/js/toast.js', '/js/checkout.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-    <div class="container">
         <h1 class="page-title">Checkout</h1>
         <div class="checkout-layout">
             <div class="checkout-main">
@@ -128,7 +127,6 @@ require_once __DIR__ . '/../components/navbar.php';
                 </div>
             </div>
         </div>
-    </div>
 </main>
 
 <div class="modal" id="checkout-modal">

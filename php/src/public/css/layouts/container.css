@@ -1,23 +1,24 @@
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  margin-top: var(--spacing-xl);
-}
-
 .main-content {
   max-width: 1280px;
+  width: 100%;
   margin: 0 auto;
-  padding: 20px;
+  flex: 1;
 }
 
 @media (max-width: 768px) {
   .main-content {
-    padding: 15px;
+    padding: 48px 12px 20px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .main-content {
+    padding: 80px 20px 24px;
   }
 }
 
 @media (min-width: 1024px) {
   .main-content {
-    padding: 30px;
+    padding: 64px;
   }
 }

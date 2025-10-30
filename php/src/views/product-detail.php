@@ -1,18 +1,20 @@
 <?php
 $title = htmlspecialchars($product['name']) . ' - Nimonspedia';
-$styles = ['layouts/container', 'components/breadcrumb', 'pages/product-detail', 'components/modal'];
+$styles = ['components/breadcrumb', 'pages/product-detail', 'components/modal'];
 $additionalJS = ['/js/toast.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';
 ?>
 
 <main class="main-content">
-    <div class="container product-detail-container">
-        <div class="breadcrumb">
-            <a href="/">Home</a> &gt;
-            <a href="/stores/<?= $product['store_id'] ?>"><?= htmlspecialchars($product['store_name']) ?></a> &gt;
-            <span><?= htmlspecialchars($product['name']) ?></span>
-        </div>
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Home', 'url' => '/'],
+        ['label' => $product['store_name'], 'url' => '/stores/' . $product['store_id']],
+        ['label' => $product['name']]
+    ];
+    require_once __DIR__ . '/components/breadcrumb.php';
+    ?>
 
         <div class="product-detail-wrapper">
             <div class="product-detail">
@@ -101,7 +103,6 @@ require_once __DIR__ . '/components/navbar.php';
                 <?= $product['description'] ?? '<p>No description available.</p>' ?>
             </div>
         </div>
-    </div>
 </main>
 
 <script>

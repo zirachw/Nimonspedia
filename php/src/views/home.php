@@ -1,6 +1,8 @@
 <?php
 $title = 'Home - Nimonspedia';
-$styles = ['layouts/container', 'layouts/grid', 'components/card', 'components/breadcrumb', 'components/pagination', 'components/empty-state', 'pages/home', 'components/modal'];
+$styles = ['layouts/grid', 'components/card', 'components/breadcrumb', 
+           'components/pagination', 'components/empty-state', 'pages/home', 
+           'components/modal'];
 $additionalJS = ['/js/ajax.js', '/js/product-filter.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';
@@ -8,7 +10,6 @@ require_once __DIR__ . '/components/topup-modal.php';
 ?>
 
 <main class="main-content">
-    <div class="container">
         <h1 class="page-title-centered">Find products for your needs</h1>
 
         <div class="search-box-centered">
@@ -92,7 +93,6 @@ require_once __DIR__ . '/components/topup-modal.php';
         </div>
 
         <?php require_once __DIR__ . '/components/pagination.php'; ?>
-    </div>
 </main>
 
 <?php require_once __DIR__ . '/components/footer.php'; ?>

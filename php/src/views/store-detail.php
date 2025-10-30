@@ -1,17 +1,19 @@
 <?php
 $title = htmlspecialchars($store['name']) . ' - Nimonspedia';
-$styles = ['layouts/container', 'layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail', 'pages/home', 'components/modal'];
+$styles = ['layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail', 'pages/home', 'components/modal'];
 $additionalJS = ['/js/ajax.js', '/js/store-filter.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';
 ?>
 
 <main class="main-content">
-    <div class="container">
-        <div class="breadcrumb">
-            <a href="/">Home</a> &gt;
-            <span><?= htmlspecialchars($store['name']) ?></span>
-        </div>
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Home', 'url' => '/'],
+        ['label' => $store['name']]
+    ];
+    require_once __DIR__ . '/components/breadcrumb.php';
+    ?>
 
         <div class="store-card">
             <?php if (!empty($store['logo'])): ?>
@@ -120,7 +122,6 @@ require_once __DIR__ . '/components/navbar.php';
                 </div>
             </aside>
         </div>
-    </div>
 </main>
 
 <?php require_once __DIR__ . '/components/footer.php'; ?>

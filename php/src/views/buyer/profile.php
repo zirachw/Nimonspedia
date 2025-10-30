@@ -1,13 +1,12 @@
 <?php
 $title = 'Profil - Nimonspedia';
-$styles = ['layouts/container', 'pages/profile', 'components/modal'];
+$styles = ['pages/profile', 'components/modal'];
 $additionalJS = ['/js/toast.js', '/js/profile.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-    <div class="container">
         <h1 class="page-title"><?= htmlspecialchars($user['full_name']) ?></h1>
         
         <div class="profile-layout">
@@ -172,9 +171,8 @@ require_once __DIR__ . '/../components/navbar.php';
                 </div>
                 <button class="btn btn-primary" onclick="openTopupModal()">Top-up Saldo</button>
             </div>
-            
+
         </div>
-    </div>
 </main>
 
 <div class="modal" id="profile-confirm-modal">

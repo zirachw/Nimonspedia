@@ -1,24 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Products - <?= htmlspecialchars($data['store']['name']) ?></title>
-    <link rel="stylesheet" href="/css/base/reset.css">
-    <link rel="stylesheet" href="/css/base/variables.css">
-    <link rel="stylesheet" href="/css/base/typography.css">
-    <link rel="stylesheet" href="/css/components/navbar.css">
-    <link rel="stylesheet" href="/css/components/buttons.css">
-    <link rel="stylesheet" href="/css/components/card.css">
-    <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/layouts/grid.css">
-    <link rel="stylesheet" href="/css/pages/seller-common.css">
-    <link rel="stylesheet" href="/css/pages/seller-products.css">
-</head>
-<body>
-    <?php include __DIR__ . '/../../components/navbar.php'; ?>
+<?php
+$title = 'Products - ' . htmlspecialchars($data['store']['name']);
+$styles = ['base/typography', 'components/buttons', 'components/card', 'layouts/grid', 'pages/seller-common', 'pages/seller-products'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/seller-products.js'];
+require_once __DIR__ . '/../../components/head.php';
+require_once __DIR__ . '/../../components/navbar.php';
+?>
 
-    <div class="container">
+<main class="main-content">
         <div class="page-header">
             <h1>Product Management</h1>
             <a href="/seller/products/create" class="btn btn-primary">+ Add New Product</a>
@@ -66,9 +54,7 @@
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-    </div>
 
-    <!-- Delete Confirmation Modal -->
     <div id="deleteModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -83,9 +69,7 @@
             </div>
         </div>
     </div>
+</main>
 
-    <script src="/js/ajax.js"></script>
-    <script src="/js/toast.js"></script>
-    <script src="/js/seller-products.js"></script>
 </body>
 </html>

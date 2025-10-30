@@ -250,7 +250,7 @@
 }
 
 .stat-card.pending {
-    border-left: 4px solid #00aa5b;
+    border-left: 4px solid #ffc107;
 }
 
 .stat-card.success {
@@ -258,11 +258,11 @@
 }
 
 .stat-card.info {
-    border-left: 4px solid #00aa5b;
+    border-left: 4px solid #ca7103;
 }
 
 .stat-card.completed {
-    border-left: 4px solid #00aa5b;
+    border-left: 4px solid #00aaa4;
 }
 
 .stat-card.rejected {

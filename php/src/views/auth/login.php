@@ -1,16 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Nimonspedia</title>
-    <link rel="stylesheet" href="/css/base/variables.css">
-    <link rel="stylesheet" href="/css/base/reset.css">
-    <link rel="stylesheet" href="/css/utilities/common.css">
-    <link rel="stylesheet" href="/css/components/buttons.css">
-    <link rel="stylesheet" href="/css/pages/login.css">
-
-</head>
+<?php
+$title = 'Login - Nimonspedia';
+$styles = ['utilities/common', 'components/buttons', 'pages/login'];
+$additionalJS = ['/js/validation.js', '/js/ajax.js', '/js/toast.js', '/js/auth-shared.js', '/js/login.js'];
+require_once __DIR__ . '/../components/head.php';
+?>
 <body>
     <div class="auth-container">
         <div class="auth-card">
@@ -72,10 +65,10 @@
         </div>
     </div>
 
-    <script src="/js/validation.js"></script>
-    <script src="/js/ajax.js"></script>
-    <script src="/js/toast.js"></script>
-    <script src="/js/auth-shared.js"></script>
-    <script src="/js/login.js"></script>
+    <?php if (isset($additionalJS)): ?>
+        <?php foreach ($additionalJS as $js): ?>
+            <script src="<?= $js ?>"></script>
+        <?php endforeach; ?>
+    <?php endif; ?>
 </body>
 </html>

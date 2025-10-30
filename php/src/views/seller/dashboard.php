@@ -1,28 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seller Dashboard - <?= htmlspecialchars($data['store']['name']) ?></title>
-    <link rel="stylesheet" href="/css/base/reset.css">
-    <link rel="stylesheet" href="/css/base/variables.css">
-    <link rel="stylesheet" href="/css/base/typography.css">
-    <link rel="stylesheet" href="/css/components/navbar.css">
-    <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/pages/seller-common.css">
-    <link rel="stylesheet" href="/css/pages/seller-dashboard.css">
-    <link rel="stylesheet" href="/css/pages/store-detail.css">
-    <link rel="stylesheet" href="/css/components/modal.css">
-</head>
-<body>
-    <?php include __DIR__ . '/../components/navbar.php'; ?>
+<?php
+$title = 'Seller Dashboard - ' . htmlspecialchars($data['store']['name']);
+$styles = ['base/typography', 'pages/seller-common', 'pages/seller-dashboard', 'pages/store-detail', 'components/modal'];
+$additionalJS = ['/js/toast.js'];
+require_once __DIR__ . '/../components/head.php';
+require_once __DIR__ . '/../components/navbar.php';
+?>
 
-    <div class="container">
+<main class="main-content">
         <div class="dashboard-header">
             <h1>Dashboard</h1>
         </div>
 
-        <!-- Store Profile Card -->
+
         <div class="store-card">
             <?php if (!empty($data['store']['logo'])): ?>
                 <img
@@ -45,11 +34,10 @@
             </div>
         <?php endif; ?>
 
-        <!-- Statistics Section -->
+
         <div class="statistics-section">
-            <!-- Shop Performance Card -->
             <div class="performance-header">
-                <h2>🏪 Shop Performance</h2>
+                <h2>Shop Performance</h2>
                 </div>
             <div class="performance-card">
                 <div class="performance-grid">
@@ -84,9 +72,9 @@
                 </div>
             </div>
 
-            <!-- Orders Summary -->
+
             <div class="orders-summary">
-                <h2>📊 Orders Summary</h2>
+                <h2>Orders Summary</h2>
                 <div class="stats-grid">
                     <div class="stat-card pending">
                         <div class="stat-icon">⏳</div>
@@ -131,7 +119,7 @@
             </div>
         </div>
 
-        <!-- Quick Action Buttons -->
+
         <div class="quick-actions">
             <h2>Quick Actions</h2>
             <div class="action-buttons-grid">
@@ -159,7 +147,7 @@
             </div>
         </div>
 
-        <!-- Recent Orders -->
+        
         <div class="recent-orders">
             <div class="section-header">
                 <h2>Recent Orders</h2>
@@ -209,8 +197,7 @@
                 </div>
             <?php endif; ?>
         </div>
-    </div>
+</main>
 
-    <script src="/js/toast.js"></script>
 </body>
 </html>

@@ -98,4 +98,6 @@ if ($isSeller) {
 </nav>
 <script src="/js/navbar.js"></script>
 
-<?php require_once __DIR__ . '/../components/topup-modal.php'; ?>
+<?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'BUYER'): ?>
+    <?php require_once __DIR__ . '/../components/topup-modal.php'; ?>
+<?php endif; ?>
