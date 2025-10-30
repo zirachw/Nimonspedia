@@ -4,18 +4,15 @@ $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
 
-// Fetch store data for sellers if not already available
-if ($isSeller && !isset($data['store'])) {
+// Always fetch the logged-in seller's own store data for navbar display
+$navbarStore = null;
+if ($isSeller) {
     require_once __DIR__ . '/../../app/models/Store.php';
     require_once __DIR__ . '/../../app/core/Model.php';
     require_once __DIR__ . '/../../app/core/Database.php';
     
     $storeModel = new Store();
-    $store = $storeModel->findByUserId($_SESSION['user_id']);
-    if (!isset($data)) {
-        $data = [];
-    }
-    $data['store'] = $store;
+    $navbarStore = $storeModel->findByUserId($_SESSION['user_id']);
 }
 ?>
 
@@ -69,14 +66,13 @@ if ($isSeller && !isset($data['store'])) {
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="seller-toggle">
                         <?php 
-                        $store = $data['store'] ?? null;
-                        if ($store && !empty($store['logo'])):
+                        if ($navbarStore && !empty($navbarStore['logo'])):
                         ?>
-                            <img src="<?= htmlspecialchars($store['logo']) ?>" alt="<?= htmlspecialchars($store['name'] ?? 'Store') ?>" class="navbar-avatar">
+                            <img src="<?= htmlspecialchars($navbarStore['logo']) ?>" alt="<?= htmlspecialchars($navbarStore['name'] ?? 'Store') ?>" class="navbar-avatar">
                         <?php else: ?>
                             <span class="user-icon">🏪</span>
                         <?php endif; ?>
-                        <span><?= htmlspecialchars($store['name'] ?? $_SESSION['full_name'] ?? 'My Store') ?></span>
+                        <span><?= htmlspecialchars($navbarStore['name'] ?? $_SESSION['full_name'] ?? 'My Store') ?></span>
                     </button>
                     <div class="navbar-dropdown" id="seller-dropdown">
                         <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>
