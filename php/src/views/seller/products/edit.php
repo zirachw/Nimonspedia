@@ -8,9 +8,8 @@
     <link rel="stylesheet" href="/css/base/variables.css">
     <link rel="stylesheet" href="/css/base/typography.css">
     <link rel="stylesheet" href="/css/components/navbar.css">
-    <link rel="stylesheet" href="/css/components/category-selector.css">
     <link rel="stylesheet" href="/css/layouts/container.css">
-    <link rel="stylesheet" href="/css/utilities/common.css">
+    <link rel="stylesheet" href="/css/pages/seller-common.css">
     <link rel="stylesheet" href="/css/pages/seller-products.css">
     <link rel="stylesheet" href="/css/utilities/image-crop.css">
 </head>
