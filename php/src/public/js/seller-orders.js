@@ -359,13 +359,26 @@ async function loadOrders(queryString) {
                 }
             } else {
                 if (ordersTable) ordersTable.style.display = 'none';
+
+                // Get status-specific empty message
+                const emptyMessages = {
+                    'waiting_approval': 'No orders waiting for approval',
+                    'approved': 'No approved orders yet',
+                    'on_delivery': 'No orders currently on delivery',
+                    'received': 'No completed orders yet',
+                    'rejected': 'No rejected orders'
+                };
+                const currentStatus = data.currentStatus || null;
+                const message = emptyMessages[currentStatus] || 'No orders found';
+
                 if (emptyState) {
                     emptyState.style.display = 'block';
+                    emptyState.innerHTML = `<p>${message}</p>`;
                 } else {
                     const container = document.querySelector('.main-content');
                     const emptyDiv = document.createElement('div');
                     emptyDiv.className = 'empty-state';
-                    emptyDiv.innerHTML = '<p>No orders found</p>';
+                    emptyDiv.innerHTML = `<p>${message}</p>`;
                     if (ordersTable) {
                         ordersTable.style.display = 'none';
                     }

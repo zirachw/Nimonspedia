@@ -48,7 +48,18 @@ require_once __DIR__ . '/../../components/navbar.php';
 
         <?php if (empty($data['orders'])): ?>
             <div class="empty-state">
-                <p>No orders found</p>
+                <?php
+                $emptyMessages = [
+                    'waiting_approval' => 'No orders waiting for approval',
+                    'approved' => 'No approved orders yet',
+                    'on_delivery' => 'No orders currently on delivery',
+                    'received' => 'No completed orders yet',
+                    'rejected' => 'No rejected orders'
+                ];
+                $currentStatus = $data['currentStatus'] ?? null;
+                $message = $emptyMessages[$currentStatus] ?? 'No orders found';
+                ?>
+                <p><?= $message ?></p>
             </div>
         <?php else: ?>
             <div class="orders-table">
