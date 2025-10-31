@@ -31,11 +31,72 @@ class ProductManagementController extends Controller
             return;
         }
 
-        $products = $this->productModel->findByStore($store['id'], true); // Include deleted products
+        // Get filter parameters
+        $search = $_GET['search'] ?? '';
+        $categoryIds = $_GET['category'] ?? [];
+        $sortBy = $_GET['sort'] ?? 'created_at';
+        $sortOrder = $_GET['order'] ?? 'desc';
+        $includeDeleted = isset($_GET['include_deleted']) ? filter_var($_GET['include_deleted'], FILTER_VALIDATE_BOOLEAN) : true;
+
+        // Ensure categoryIds is an array
+        if (!is_array($categoryIds)) {
+            $categoryIds = $categoryIds ? [$categoryIds] : [];
+        }
+
+        // Convert to integers and filter out invalid values
+        $categoryIds = array_filter(array_map('intval', $categoryIds));
+
+        // Validate sort parameters
+        $validSortFields = ['product_name', 'price', 'stock', 'created_at'];
+        $validSortOrders = ['asc', 'desc'];
+        
+        if (!in_array($sortBy, $validSortFields)) {
+            $sortBy = 'created_at';
+        }
+        if (!in_array($sortOrder, $validSortOrders)) {
+            $sortOrder = 'desc';
+        }
+
+        // Build filters
+        $filters = [
+            'store_id' => $store['id'],
+            'include_deleted' => $includeDeleted
+        ];
+
+        if (!empty($search)) {
+            $filters['search'] = $search;
+        }
+
+        if (!empty($categoryIds)) {
+            $filters['category_ids'] = $categoryIds;
+        }
+
+        $filters['sort_by'] = $sortBy;
+        $filters['sort_order'] = $sortOrder;
+
+        $products = $this->productModel->findByStoreWithFilters($filters);
+
+        // Get all categories for dropdown
+        $categories = $this->categoryModel->getAll();
+
+        // Handle AJAX request
+        if ($this->isAjax()) {
+            $this->json([
+                'success' => true,
+                'products' => $products
+            ]);
+            return;
+        }
 
         $this->view('seller/products/index', [
             'products' => $products,
             'store' => $store,
+            'categories' => $categories,
+            'search' => $search,
+            'categoryIds' => $categoryIds,
+            'sortBy' => $sortBy,
+            'sortOrder' => $sortOrder,
+            'includeDeleted' => $includeDeleted,
             'user' => $_SESSION
         ]);
     }

@@ -194,6 +194,76 @@ class Product extends Model
         return $stmt->fetchAll();
     }
 
+    public function findByStoreWithFilters(array $filters): array
+    {
+        $query = "SELECT p.*, s.name as store_name, s.id as store_id,
+                  STRING_AGG(DISTINCT c.name, ', ') as categories
+                  FROM products p
+                  LEFT JOIN stores s ON p.store_id = s.id
+                  LEFT JOIN category_items ci ON p.id = ci.product_id
+                  LEFT JOIN categories c ON ci.category_id = c.id
+                  WHERE p.store_id = :store_id";
+        
+        $params = [':store_id' => $filters['store_id']];
+
+        // Include deleted products if specified
+        if (empty($filters['include_deleted'])) {
+            $query .= " AND p.deleted_at IS NULL";
+        }
+
+        // Search filter (case-insensitive, substring)
+        if (!empty($filters['search'])) {
+            $query .= " AND LOWER(p.name) LIKE LOWER(:search)";
+            $params[':search'] = '%' . $filters['search'] . '%';
+        }
+
+        // Category filter - multiple categories
+        if (!empty($filters['category_ids']) && is_array($filters['category_ids'])) {
+            $placeholders = [];
+            foreach ($filters['category_ids'] as $index => $categoryId) {
+                $paramKey = ":category_id_{$index}";
+                $placeholders[] = $paramKey;
+                $params[$paramKey] = $categoryId;
+            }
+            $query .= " AND ci.category_id IN (" . implode(', ', $placeholders) . ")";
+        }
+
+        $query .= " GROUP BY p.id, s.name, s.id";
+
+        // Sorting
+        $sortBy = $filters['sort_by'] ?? 'created_at';
+        $sortOrder = strtoupper($filters['sort_order'] ?? 'DESC');
+
+        // Map sort field names
+        $sortField = match($sortBy) {
+            'product_name' => 'p.name',
+            'price' => 'p.price',
+            'stock' => 'p.stock',
+            default => 'p.created_at'
+        };
+
+        // Ensure deleted products appear last if included
+        if (!empty($filters['include_deleted'])) {
+            $query .= " ORDER BY p.deleted_at IS NULL DESC, {$sortField} {$sortOrder}";
+        } else {
+            $query .= " ORDER BY {$sortField} {$sortOrder}";
+        }
+
+        $stmt = $this->db->prepare($query);
+        
+        // Bind parameters
+        foreach ($params as $key => $value) {
+            if (str_starts_with($key, ':category_id_') || $key === ':store_id') {
+                $stmt->bindValue($key, $value, PDO::PARAM_INT);
+            } else {
+                $stmt->bindValue($key, $value);
+            }
+        }
+        
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     public function getById($id)
     {
         $stmt = $this->db->prepare("
