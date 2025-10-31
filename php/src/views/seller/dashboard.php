@@ -19,6 +19,8 @@ require_once __DIR__ . '/../components/navbar.php';
                     alt="<?= htmlspecialchars($data['store']['name']) ?>"
                     class="store-logo"
                 >
+            <?php else: ?>
+                <div class="store-logo-placeholder">🏪</div>
             <?php endif; ?>
             <div class="store-info">
                 <h1><?= htmlspecialchars($data['store']['name']) ?></h1>
