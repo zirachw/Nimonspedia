@@ -84,8 +84,12 @@ CREATE TABLE orders (
     total_amount DECIMAL(15, 2) NOT NULL CHECK (total_amount >= 0),
     status VARCHAR(20) NOT NULL DEFAULT 'waiting_approval'
         CHECK (status IN ('waiting_approval', 'approved', 'rejected', 'on_delivery', 'received')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    reject_reason TEXT DEFAULT NULL,
+    shipping_address TEXT DEFAULT NULL,
+    delivery_time TIMESTAMP DEFAULT NULL,
+    confirmed_at TIMESTAMP DEFAULT NULL,
+    received_at TIMESTAMP DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE order_items (

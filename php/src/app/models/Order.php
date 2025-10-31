@@ -86,8 +86,7 @@ class Order extends Model
             'store_id' => $storeId,
             'total_amount' => $totalAmount,
             'status' => 'waiting_approval',
-            'created_at' => date('Y-m-d H:i:s'),
-            'updated_at' => date('Y-m-d H:i:s')
+            'created_at' => date('Y-m-d H:i:s')
         ]);
     }
 
@@ -147,7 +146,6 @@ class Order extends Model
         }
 
         $data['created_at'] = date('Y-m-d H:i:s');
-        $data['updated_at'] = date('Y-m-d H:i:s');
 
         return $this->insert($data);
     }
@@ -155,8 +153,7 @@ class Order extends Model
     public function updateStatus(int $orderId, string $status): bool
     {
         return $this->update($orderId, [
-            'status' => $status,
-            'updated_at' => date('Y-m-d H:i:s')
+            'status' => $status
         ]);
     }
 

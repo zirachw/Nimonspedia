@@ -20,12 +20,7 @@ function initializeOrderActions() {
     rejectButtons.forEach(button => {
         button.addEventListener('click', function () {
             const orderId = this.getAttribute('data-id');
-            showConfirmModal(
-                'Reject Order',
-                'Are you sure you want to reject this order? The buyer will be refunded.',
-                () => handleOrderAction(orderId, 'reject', this),
-                true
-            );
+            showRejectModal(orderId, this);
         });
     });
 
@@ -33,11 +28,7 @@ function initializeOrderActions() {
     shipButtons.forEach(button => {
         button.addEventListener('click', function () {
             const orderId = this.getAttribute('data-id');
-            showConfirmModal(
-                'Ship Order',
-                'Mark this order as shipped?',
-                () => handleOrderAction(orderId, 'ship', this)
-            );
+            showShipModal(orderId, this);
         });
     });
 }
@@ -101,6 +92,157 @@ document.addEventListener('click', function (e) {
         closeConfirmModal();
     }
 });
+
+function showRejectModal(orderId, button) {
+    let modal = document.getElementById('rejectModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'rejectModal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Reject Order</h3>
+                    <button class="modal-close" onclick="closeRejectModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Please provide a reason for rejecting this order. The buyer will be refunded.</p>
+                    <div style="margin-top: 1rem;">
+                        <label for="rejectReason" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Reject Reason *</label>
+                        <textarea 
+                            id="rejectReason" 
+                            rows="4" 
+                            style="width: 100%; padding: 0.5rem; border: 2px solid #dee2e6; border-radius: 4px; font-family: var(--font-family); resize: vertical;"
+                            placeholder="Enter reason for rejection..."
+                            required
+                        ></textarea>
+                        <div id="rejectReasonError" style="color: #dc3545; font-size: 0.875rem; margin-top: 0.25rem; display: none;"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeRejectModal()">Cancel</button>
+                    <button class="btn btn-danger" id="rejectConfirmBtn">Reject Order</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    // Clear previous input
+    document.getElementById('rejectReason').value = '';
+    document.getElementById('rejectReasonError').style.display = 'none';
+
+    const confirmBtn = document.getElementById('rejectConfirmBtn');
+    const newConfirmBtn = confirmBtn.cloneNode(true);
+    confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+    newConfirmBtn.addEventListener('click', function () {
+        const reason = document.getElementById('rejectReason').value.trim();
+        const errorDiv = document.getElementById('rejectReasonError');
+
+        if (!reason) {
+            errorDiv.textContent = 'Please provide a reason for rejection';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        if (reason.length < 10) {
+            errorDiv.textContent = 'Reason must be at least 10 characters';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        closeRejectModal();
+        handleOrderAction(orderId, 'reject', button, { reject_reason: reason });
+    });
+
+    modal.classList.add('show');
+}
+
+function closeRejectModal() {
+    const modal = document.getElementById('rejectModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+}
+
+function showShipModal(orderId, button) {
+    let modal = document.getElementById('shipModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'shipModal';
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Ship Order</h3>
+                    <button class="modal-close" onclick="closeShipModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Please provide the estimated delivery date for this order.</p>
+                    <div style="margin-top: 1rem;">
+                        <label for="deliveryDate" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Estimated Delivery Date *</label>
+                        <input 
+                            type="date" 
+                            id="deliveryDate" 
+                            style="width: 100%; padding: 0.5rem; border: 2px solid #dee2e6; border-radius: 4px; font-family: var(--font-family);"
+                            required
+                        />
+                        <div id="deliveryDateError" style="color: #dc3545; font-size: 0.875rem; margin-top: 0.25rem; display: none;"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeShipModal()">Cancel</button>
+                    <button class="btn btn-primary" id="shipConfirmBtn">Ship Order</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('deliveryDate');
+    dateInput.min = today;
+    dateInput.value = '';
+    document.getElementById('deliveryDateError').style.display = 'none';
+
+    const confirmBtn = document.getElementById('shipConfirmBtn');
+    const newConfirmBtn = confirmBtn.cloneNode(true);
+    confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+
+    newConfirmBtn.addEventListener('click', function () {
+        const deliveryDate = document.getElementById('deliveryDate').value;
+        const errorDiv = document.getElementById('deliveryDateError');
+
+        if (!deliveryDate) {
+            errorDiv.textContent = 'Please select an estimated delivery date';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        const selectedDate = new Date(deliveryDate);
+        const todayDate = new Date(today);
+
+        if (selectedDate < todayDate) {
+            errorDiv.textContent = 'Delivery date cannot be in the past';
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        closeShipModal();
+        handleOrderAction(orderId, 'ship', button, { delivery_time: deliveryDate });
+    });
+
+    modal.classList.add('show');
+}
+
+function closeShipModal() {
+    const modal = document.getElementById('shipModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
+}
 
 function initializeAjaxFiltering() {
     // Handle search input
@@ -350,19 +492,28 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-async function handleOrderAction(orderId, action, button) {
+async function handleOrderAction(orderId, action, button, additionalData = {}) {
     const originalText = button.textContent;
     button.disabled = true;
     button.textContent = 'Processing...';
 
     try {
+        // Build form data
+        const formData = new URLSearchParams();
+        formData.append('id', orderId);
+
+        // Add additional data (reject_reason or estimated_delivery_date)
+        for (const [key, value] of Object.entries(additionalData)) {
+            formData.append(key, value);
+        }
+
         const response = await fetch('/seller/orders/' + orderId + '/' + action, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: 'id=' + orderId
+            body: formData.toString()
         });
 
         const result = await response.json();
