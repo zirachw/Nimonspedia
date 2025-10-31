@@ -79,13 +79,14 @@ class Order extends Model
         return $this->queryOne($sql, [$orderId]);
     }
 
-    public function createOrder(int $userId, int $storeId, float $totalAmount): int
+    public function createOrder(int $userId, int $storeId, float $totalAmount, ?string $shippingAddress = null): int
     {
         return $this->insert([
             'user_id' => $userId,
             'store_id' => $storeId,
             'total_amount' => $totalAmount,
             'status' => 'waiting_approval',
+            'shipping_address' => $shippingAddress,
             'created_at' => date('Y-m-d H:i:s')
         ]);
     }
@@ -198,7 +199,7 @@ class Order extends Model
     public function getWithDetails(int $orderId): ?array
     {
         $sql = "SELECT o.*, u.full_name as buyer_name, u.email as buyer_email,
-                       u.address as buyer_address, s.name as store_name
+                       COALESCE(o.shipping_address, u.address) as buyer_address, s.name as store_name
                 FROM {$this->table} o
                 JOIN users u ON o.user_id = u.id
                 JOIN stores s ON o.store_id = s.id

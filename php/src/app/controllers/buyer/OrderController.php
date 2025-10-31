@@ -141,7 +141,7 @@ class OrderController extends Controller
             foreach ($cartItemsGrouped as $storeGroup) {
                 $storeId = $storeGroup['store_id'];
                 $storeTotal = $storeGroup['subtotal'];
-                $orderId = $this->orderModel->createOrder($userId, $storeId, $storeTotal);
+                $orderId = $this->orderModel->createOrder($userId, $storeId, $storeTotal, $user['address']);
                 if (!$orderId) {
                     throw new Exception("Failed to create order for store {$storeId}");
                 }
