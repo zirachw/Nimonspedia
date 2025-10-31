@@ -1,6 +1,6 @@
 <?php
 $title = 'Orders - ' . htmlspecialchars($data['store']['name']);
-$styles = ['base/typography', 'pages/seller-common', 'pages/seller-orders', 'components/modal'];
+$styles = ['base/typography', 'components/buttons', 'components/pagination', 'components/modal', 'pages/seller-common', 'pages/seller-orders'];
 $additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/seller-orders.js'];
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar.php';
@@ -11,26 +11,39 @@ require_once __DIR__ . '/../../components/navbar.php';
             <h1>Order Management</h1>
         </div>
 
-        <!-- Filter tabs -->
-        <div class="order-filters">
-            <a href="/seller/orders" class="filter-tab <?= !isset($data['currentStatus']) ? 'active' : '' ?>">
-                All Orders
-            </a>
-            <a href="/seller/orders?status=waiting_approval" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'waiting_approval' ? 'active' : '' ?>">
-                Waiting Approval
-            </a>
-            <a href="/seller/orders?status=approved" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'approved' ? 'active' : '' ?>">
-                Approved
-            </a>
-            <a href="/seller/orders?status=on_delivery" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'on_delivery' ? 'active' : '' ?>">
-                On Delivery
-            </a>
-            <a href="/seller/orders?status=received" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'received' ? 'active' : '' ?>">
-                Completed
-            </a>
-            <a href="/seller/orders?status=rejected" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'rejected' ? 'active' : '' ?>">
-                Rejected
-            </a>
+        <!-- Filter and Search Container -->
+        <div class="filter-search-container">
+            <!-- Filter tabs -->
+            <div class="order-filters">
+                <a href="/seller/orders" class="filter-tab <?= !isset($data['currentStatus']) ? 'active' : '' ?>">
+                    All Orders
+                </a>
+                <a href="/seller/orders?status=waiting_approval" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'waiting_approval' ? 'active' : '' ?>">
+                    Waiting Approval
+                </a>
+                <a href="/seller/orders?status=approved" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'approved' ? 'active' : '' ?>">
+                    Approved
+                </a>
+                <a href="/seller/orders?status=on_delivery" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'on_delivery' ? 'active' : '' ?>">
+                    On Delivery
+                </a>
+                <a href="/seller/orders?status=received" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'received' ? 'active' : '' ?>">
+                    Completed
+                </a>
+                <a href="/seller/orders?status=rejected" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'rejected' ? 'active' : '' ?>">
+                    Rejected
+                </a>
+            </div>
+
+            <!-- Search filter -->
+            <div class="order-search">
+                <input
+                    type="text"
+                    id="order-search-input"
+                    placeholder="Search by Order ID or Buyer Name..."
+                    value=""
+                >
+            </div>
         </div>
 
         <?php if (empty($data['orders'])): ?>
@@ -43,10 +56,11 @@ require_once __DIR__ . '/../../components/navbar.php';
                     <thead>
                         <tr>
                             <th>Order ID</th>
-                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Buyer</th>
+                            <th>Product List</th>
                             <th>Amount</th>
                             <th>Status</th>
-                            <th>Date</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -54,14 +68,32 @@ require_once __DIR__ . '/../../components/navbar.php';
                         <?php foreach ($data['orders'] as $order): ?>
                             <tr>
                                 <td>#<?= $order['id'] ?></td>
+                                <td><?= date('d M Y', strtotime($order['created_at'])) ?></td>
                                 <td><?= htmlspecialchars($order['buyer_name']) ?></td>
+                                <td>
+                                    <div class="product-list">
+                                        <?php if (!empty($order['items'])): ?>
+                                            <?php foreach ($order['items'] as $index => $item): ?>
+                                                <?php if ($index < 2): ?>
+                                                    <div class="product-item-small">
+                                                        <?= htmlspecialchars($item['product_name']) ?> (×<?= $item['quantity'] ?>)
+                                                    </div>
+                                                <?php endif; ?>
+                                            <?php endforeach; ?>
+                                            <?php if (count($order['items']) > 2): ?>
+                                                <div class="product-more">
+                                                    +<?= count($order['items']) - 2 ?> more
+                                                </div>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
                                 <td>Rp <?= number_format($order['total_amount'], 0, ',', '.') ?></td>
                                 <td>
                                     <span class="status-badge status-<?= $order['status'] ?>">
                                         <?= ucwords(str_replace('_', ' ', $order['status'])) ?>
                                     </span>
                                 </td>
-                                <td><?= date('d M Y', strtotime($order['created_at'])) ?></td>
                                 <td>
                                     <div class="action-buttons">
                                         <a href="/seller/orders/<?= $order['id'] ?>" class="btn-sm">View</a>
@@ -86,6 +118,12 @@ require_once __DIR__ . '/../../components/navbar.php';
                 </table>
             </div>
         <?php endif; ?>
+
+        <!-- Pagination - Always visible -->
+        <?php
+        $pagination = $data['pagination'];
+        require_once __DIR__ . '/../../components/pagination.php';
+        ?>
 </main>
 
 </body>

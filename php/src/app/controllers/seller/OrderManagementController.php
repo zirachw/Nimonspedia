@@ -32,12 +32,55 @@ class OrderManagementController extends Controller
         }
 
         $status = $_GET['status'] ?? null;
-        $orders = $this->orderModel->getByStore($store['id'], $status);
+        $search = $_GET['search'] ?? null;
+        $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+        $perPage = 10;
+        $offset = ($page - 1) * $perPage;
+
+        // Get total count for pagination
+        $totalOrders = $this->orderModel->countByStore($store['id'], $status, $search);
+        $totalPages = ceil($totalOrders / $perPage);
+
+        // Get orders with pagination
+        $orders = $this->orderModel->getByStoreWithPagination($store['id'], $status, $perPage, $offset, $search);
+
+        // Get order items for each order
+        foreach ($orders as &$order) {
+            $order['items'] = $this->orderModel->getOrderItems($order['id']);
+        }
+
+        // Handle AJAX request
+        if ($this->isAjax()) {
+            // Capture pagination HTML
+            ob_start();
+            $pagination = [
+                'page' => $page,
+                'totalPages' => $totalPages,
+                'total' => $totalOrders,
+                'perPage' => $perPage
+            ];
+            require __DIR__ . '/../../../views/components/pagination.php';
+            $paginationHTML = ob_get_clean();
+
+            $this->json([
+                'success' => true,
+                'orders' => $orders,
+                'paginationHTML' => $paginationHTML,
+                'currentStatus' => $status
+            ]);
+            return;
+        }
 
         $this->view('seller/orders/index', [
             'orders' => $orders,
             'store' => $store,
             'currentStatus' => $status,
+            'pagination' => [
+                'page' => $page,
+                'totalPages' => $totalPages,
+                'total' => $totalOrders,
+                'perPage' => $perPage
+            ],
             'user' => $_SESSION
         ]);
     }
