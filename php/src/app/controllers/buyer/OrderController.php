@@ -165,8 +165,7 @@ class OrderController extends Controller
                     }
 
                     $this->productModel->update($item['product_id'], [
-                        'stock' => $newStock,
-                        'updated_at' => date('Y-m-d H:i:s')
+                        'stock' => $newStock
                     ]);
                 }
 
@@ -176,8 +175,7 @@ class OrderController extends Controller
             }
             $newBalance = $user['balance'] - $grandTotal;
             $this->userModel->update($userId, [
-                'balance' => $newBalance,
-                'updated_at' => date('Y-m-d H:i:s')
+                'balance' => $newBalance
             ]);
 
             $this->cartModel->clearByUserId($userId);
@@ -227,7 +225,11 @@ class OrderController extends Controller
             return;
         }
 
-        $success = $this->orderModel->updateStatus($orderId, 'received');
+        // Update order status to received and set received_at timestamp
+        $success = $this->orderModel->update($orderId, [
+            'status' => 'received',
+            'received_at' => date('Y-m-d H:i:s')
+        ]);
 
         if ($success) {
             $store = $this->storeModel->find($order['store_id']);
@@ -286,8 +288,7 @@ class OrderController extends Controller
                 if ($product) {
                     $newStock = $product['stock'] + $item['quantity'];
                     $this->productModel->update($item['product_id'], [
-                        'stock' => $newStock,
-                        'updated_at' => date('Y-m-d H:i:s')
+                        'stock' => $newStock
                     ]);
                 }
             }
@@ -295,8 +296,7 @@ class OrderController extends Controller
             $user = $this->userModel->find($userId);
             $newBalance = $user['balance'] + $order['total_amount'];
             $this->userModel->update($userId, [
-                'balance' => $newBalance,
-                'updated_at' => date('Y-m-d H:i:s')
+                'balance' => $newBalance
             ]);
             $this->orderModel->updateStatus($orderId, 'rejected');
             $this->json([
