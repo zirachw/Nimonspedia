@@ -32,12 +32,55 @@ class OrderManagementController extends Controller
         }
 
         $status = $_GET['status'] ?? null;
-        $orders = $this->orderModel->getByStore($store['id'], $status);
+        $search = $_GET['search'] ?? null;
+        $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+        $perPage = 10;
+        $offset = ($page - 1) * $perPage;
+
+        // Get total count for pagination
+        $totalOrders = $this->orderModel->countByStore($store['id'], $status, $search);
+        $totalPages = ceil($totalOrders / $perPage);
+
+        // Get orders with pagination
+        $orders = $this->orderModel->getByStoreWithPagination($store['id'], $status, $perPage, $offset, $search);
+
+        // Get order items for each order
+        foreach ($orders as &$order) {
+            $order['items'] = $this->orderModel->getOrderItems($order['id']);
+        }
+
+        // Handle AJAX request
+        if ($this->isAjax()) {
+            // Capture pagination HTML
+            ob_start();
+            $pagination = [
+                'page' => $page,
+                'totalPages' => $totalPages,
+                'total' => $totalOrders,
+                'perPage' => $perPage
+            ];
+            require __DIR__ . '/../../../views/components/pagination.php';
+            $paginationHTML = ob_get_clean();
+
+            $this->json([
+                'success' => true,
+                'orders' => $orders,
+                'paginationHTML' => $paginationHTML,
+                'currentStatus' => $status
+            ]);
+            return;
+        }
 
         $this->view('seller/orders/index', [
             'orders' => $orders,
             'store' => $store,
             'currentStatus' => $status,
+            'pagination' => [
+                'page' => $page,
+                'totalPages' => $totalPages,
+                'total' => $totalOrders,
+                'perPage' => $perPage
+            ],
             'user' => $_SESSION
         ]);
     }
@@ -120,9 +163,20 @@ class OrderManagementController extends Controller
         }
 
         $orderId = $id ?? $_POST['id'] ?? null;
+        $rejectReason = $_POST['reject_reason'] ?? null;
 
         if (!$orderId) {
             $this->json(['success' => false, 'message' => 'Order ID required'], 400);
+            return;
+        }
+
+        if (!$rejectReason || trim($rejectReason) === '') {
+            $this->json(['success' => false, 'message' => 'Reject reason is required'], 400);
+            return;
+        }
+
+        if (strlen(trim($rejectReason)) < 10) {
+            $this->json(['success' => false, 'message' => 'Reject reason must be at least 10 characters'], 400);
             return;
         }
 
@@ -148,8 +202,11 @@ class OrderManagementController extends Controller
             // Begin transaction
             $this->orderModel->beginTransaction();
 
-            // Update order status
-            $this->orderModel->updateStatus((int)$orderId, 'rejected');
+            // Update order status with reject reason
+            $this->orderModel->update((int)$orderId, [
+                'status' => 'rejected',
+                'reject_reason' => trim($rejectReason)
+            ]);
 
             // Refund buyer
             $this->userModel->updateBalance($order['user_id'], $order['total_amount']);
@@ -177,9 +234,27 @@ class OrderManagementController extends Controller
         }
 
         $orderId = $id ?? $_POST['id'] ?? null;
+        $deliveryTime = $_POST['delivery_time'] ?? null;
 
         if (!$orderId) {
             $this->json(['success' => false, 'message' => 'Order ID required'], 400);
+            return;
+        }
+
+        if (!$deliveryTime) {
+            $this->json(['success' => false, 'message' => 'Delivery time is required'], 400);
+            return;
+        }
+
+        // Validate date format and that it's not in the past
+        $deliveryDate = strtotime($deliveryTime);
+        if (!$deliveryDate) {
+            $this->json(['success' => false, 'message' => 'Invalid date format'], 400);
+            return;
+        }
+
+        if ($deliveryDate < strtotime('today')) {
+            $this->json(['success' => false, 'message' => 'Delivery date cannot be in the past'], 400);
             return;
         }
 
@@ -205,8 +280,14 @@ class OrderManagementController extends Controller
             // Begin transaction
             $this->orderModel->beginTransaction();
 
-            // Update order status
-            $this->orderModel->updateStatus((int)$orderId, 'on_delivery');
+            // Convert delivery date to timestamp format
+            $deliveryTimestamp = date('Y-m-d H:i:s', strtotime($deliveryTime));
+
+            // Update order status with delivery time
+            $this->orderModel->update((int)$orderId, [
+                'status' => 'on_delivery',
+                'delivery_time' => $deliveryTimestamp
+            ]);
 
             // Transfer amount to store balance
             $this->storeModel->updateBalance($store['id'], $order['total_amount']);

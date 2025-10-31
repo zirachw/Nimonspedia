@@ -2,10 +2,6 @@
 $currentPage = $pagination['page'] ?? 1;
 $totalPages = $pagination['totalPages'] ?? 1;
 
-if ($totalPages <= 1) {
-    echo '<div class="pagination" id="pagination"></div>';
-    return;
-}
 $buildUrl = function($page) {
     $params = $_GET;
     $params['page'] = $page;

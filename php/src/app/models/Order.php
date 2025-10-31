@@ -79,15 +79,15 @@ class Order extends Model
         return $this->queryOne($sql, [$orderId]);
     }
 
-    public function createOrder(int $userId, int $storeId, float $totalAmount): int
+    public function createOrder(int $userId, int $storeId, float $totalAmount, ?string $shippingAddress = null): int
     {
         return $this->insert([
             'user_id' => $userId,
             'store_id' => $storeId,
             'total_amount' => $totalAmount,
             'status' => 'waiting_approval',
-            'created_at' => date('Y-m-d H:i:s'),
-            'updated_at' => date('Y-m-d H:i:s')
+            'shipping_address' => $shippingAddress,
+            'created_at' => date('Y-m-d H:i:s')
         ]);
     }
 
@@ -147,7 +147,6 @@ class Order extends Model
         }
 
         $data['created_at'] = date('Y-m-d H:i:s');
-        $data['updated_at'] = date('Y-m-d H:i:s');
 
         return $this->insert($data);
     }
@@ -155,8 +154,7 @@ class Order extends Model
     public function updateStatus(int $orderId, string $status): bool
     {
         return $this->update($orderId, [
-            'status' => $status,
-            'updated_at' => date('Y-m-d H:i:s')
+            'status' => $status
         ]);
     }
 
@@ -201,7 +199,7 @@ class Order extends Model
     public function getWithDetails(int $orderId): ?array
     {
         $sql = "SELECT o.*, u.full_name as buyer_name, u.email as buyer_email,
-                       u.address as buyer_address, s.name as store_name
+                       COALESCE(o.shipping_address, u.address) as buyer_address, s.name as store_name
                 FROM {$this->table} o
                 JOIN users u ON o.user_id = u.id
                 JOIN stores s ON o.store_id = s.id
@@ -262,5 +260,66 @@ class Order extends Model
         
         $result = $this->queryOne($sql, [$storeId]);
         return (int) ($result['total_quantity'] ?? 0);
+    }
+
+    public function countByStore(int $storeId, ?string $status = null, ?string $search = null): int
+    {
+        $sql = "SELECT COUNT(*) as count FROM {$this->table} o
+                JOIN users u ON o.user_id = u.id
+                WHERE o.store_id = ?";
+        $params = [$storeId];
+
+        if ($status !== null) {
+            $sql .= " AND o.status = ?";
+            $params[] = $status;
+        }
+
+        if ($search !== null && $search !== '') {
+            $sql .= " AND (CAST(o.id AS TEXT) ILIKE ? OR u.full_name ILIKE ?)";
+            $searchParam = '%' . $search . '%';
+            $params[] = $searchParam;
+            $params[] = $searchParam;
+        }
+
+        $result = $this->queryOne($sql, $params);
+        return (int) ($result['count'] ?? 0);
+    }
+
+    public function getByStoreWithPagination(int $storeId, ?string $status = null, int $limit = 10, int $offset = 0, ?string $search = null): array
+    {
+        $sql = "SELECT o.*, u.full_name as buyer_name, u.email as buyer_email
+                FROM {$this->table} o
+                JOIN users u ON o.user_id = u.id
+                WHERE o.store_id = ?";
+        
+        $params = [$storeId];
+
+        if ($status !== null) {
+            $sql .= " AND o.status = ?";
+            $params[] = $status;
+        }
+
+        if ($search !== null && $search !== '') {
+            $sql .= " AND (CAST(o.id AS TEXT) ILIKE ? OR u.full_name ILIKE ?)";
+            $searchParam = '%' . $search . '%';
+            $params[] = $searchParam;
+            $params[] = $searchParam;
+        }
+
+        $sql .= " ORDER BY o.created_at DESC LIMIT ? OFFSET ?";
+        $params[] = $limit;
+        $params[] = $offset;
+
+        return $this->query($sql, $params);
+    }
+
+    public function getOrderItems(int $orderId): array
+    {
+        $sql = "SELECT oi.*, p.name as product_name, p.image_path
+                FROM order_items oi
+                JOIN products p ON oi.product_id = p.id
+                WHERE oi.order_id = ?";
+        
+        return $this->query($sql, [$orderId]);
     }
 }

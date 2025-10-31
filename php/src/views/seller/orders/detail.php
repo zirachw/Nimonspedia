@@ -15,27 +15,6 @@ require_once __DIR__ . '/../../components/navbar.php';
     require_once __DIR__ . '/../../components/breadcrumb.php';
     ?>
         <div class="order-detail-grid">
-            <div class="order-status-card">
-                <h2>Order Status</h2>
-                <span class="status-badge-large status-<?= $data['order']['status'] ?>">
-                    <?= ucwords(str_replace('_', ' ', $data['order']['status'])) ?>
-                </span>
-                <div class="order-actions">
-                    <?php if ($data['order']['status'] === 'waiting_approval'): ?>
-                        <button class="btn btn-success approve-btn" data-id="<?= $data['order']['id'] ?>">
-                            Approve Order
-                        </button>
-                        <button class="btn btn-danger reject-btn" data-id="<?= $data['order']['id'] ?>">
-                            Reject Order
-                        </button>
-                    <?php elseif ($data['order']['status'] === 'approved'): ?>
-                        <button class="btn btn-primary ship-btn" data-id="<?= $data['order']['id'] ?>">
-                            Mark as Shipped
-                        </button>
-                    <?php endif; ?>
-                </div>
-            </div>
-
             <!-- Customer Information -->
             <div class="info-card">
                 <h2>Customer Information</h2>
@@ -57,16 +36,52 @@ require_once __DIR__ . '/../../components/navbar.php';
             <div class="info-card">
                 <h2>Order Information</h2>
                 <div class="info-row">
+                    <span class="label">Status:</span>
+                    <span class="value">
+                        <span class="status-badge status-<?= $data['order']['status'] ?>">
+                            <?= ucwords(str_replace('_', ' ', $data['order']['status'])) ?>
+                        </span>
+                    </span>
+                </div>
+                <div class="info-row">
                     <span class="label">Order Date:</span>
                     <span class="value"><?= date('d M Y H:i', strtotime($data['order']['created_at'])) ?></span>
                 </div>
-                <div class="info-row">
-                    <span class="label">Last Update:</span>
-                    <span class="value"><?= date('d M Y H:i', strtotime($data['order']['updated_at'])) ?></span>
-                </div>
+                <?php if ($data['order']['confirmed_at']): ?>
+                    <div class="info-row">
+                        <span class="label">Confirmed At:</span>
+                        <span class="value"><?= date('d M Y H:i', strtotime($data['order']['confirmed_at'])) ?></span>
+                    </div>
+                <?php endif; ?>
+                <?php if ($data['order']['delivery_time']): ?>
+                    <div class="info-row">
+                        <span class="label">Delivery Time:</span>
+                        <span class="value"><?= date('d M Y H:i', strtotime($data['order']['delivery_time'])) ?></span>
+                    </div>
+                <?php endif; ?>
+                <?php if ($data['order']['received_at']): ?>
+                    <div class="info-row">
+                        <span class="label">Received At:</span>
+                        <span class="value"><?= date('d M Y H:i', strtotime($data['order']['received_at'])) ?></span>
+                    </div>
+                <?php endif; ?>
                 <div class="info-row">
                     <span class="label">Total Amount:</span>
                     <span class="value price">Rp <?= number_format($data['order']['total_amount'], 0, ',', '.') ?></span>
+                </div>
+                <div class="order-actions">
+                    <?php if ($data['order']['status'] === 'waiting_approval'): ?>
+                        <button class="btn btn-success approve-btn" data-id="<?= $data['order']['id'] ?>">
+                            Approve Order
+                        </button>
+                        <button class="btn btn-danger reject-btn" data-id="<?= $data['order']['id'] ?>">
+                            Reject Order
+                        </button>
+                    <?php elseif ($data['order']['status'] === 'approved'): ?>
+                        <button class="btn btn-primary ship-btn" data-id="<?= $data['order']['id'] ?>">
+                            Mark as Shipped
+                        </button>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
