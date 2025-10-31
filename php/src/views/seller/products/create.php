@@ -3,7 +3,7 @@ $title = 'Add New Product - ' . htmlspecialchars($data['store']['name']);
 $styles = ['base/typography', 'components/buttons', 'components/category-selector', 'utilities/common', 'pages/seller-products', 'utilities/image-crop'];
 $externalStyles = ['https://cdn.quilljs.com/1.3.6/quill.snow.css'];
 $externalScripts = ['https://cdn.quilljs.com/1.3.6/quill.min.js'];
-$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/rich-text.js', '/js/image-crop.js', '/js/category-selector.js'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/validation.js', '/js/rich-text.js', '/js/image-crop.js', '/js/category-selector.js'];
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar.php';
 ?>
@@ -18,24 +18,26 @@ require_once __DIR__ . '/../../components/navbar.php';
             <form id="productForm" method="POST" action="/seller/products/create" enctype="multipart/form-data">
                 <div class="form-group">
                     <label for="name">Product Name *</label>
-                    <input type="text" id="name" name="name" required>
+                    <input type="text" id="name" name="name" required maxlength="200">
                 </div>
 
                 <div class="form-group">
                     <label for="product-description-editor">Description</label>
                     <div id="product-description-editor"></div>
                     <textarea name="description" style="display: none;"></textarea>
+                    <div id="description-counter" style="text-align: right; font-size: 0.9em; color: #666; margin-top: 4px;">0 / 1000</div>
+                    <div id="description-error" style="color: #dc3545; font-size: 0.9em; margin-top: 4px; display: none;"></div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label for="price">Price (Rp) *</label>
-                        <input type="number" id="price" name="price" min="0" step="100" required>
+                        <input type="number" id="price" name="price" min="1000" step="100" required>
                     </div>
 
                     <div class="form-group">
                         <label for="stock">Stock *</label>
-                        <input type="number" id="stock" name="stock" min="0" value="1" required>
+                        <input type="number" id="stock" name="stock" min="0" value="0" required>
                     </div>
                 </div>
 
@@ -45,8 +47,8 @@ require_once __DIR__ . '/../../components/navbar.php';
                 </div>
 
                 <div class="form-group">
-                    <label for="image">Product Image</label>
-                    <input type="file" id="image" name="image" accept="image/*" style="display: none;">
+                    <label for="image">Product Image (max 2 MB)</label>
+                    <input type="file" id="image" name="image" accept="image/jpeg,image/jpg,image/png,image/webp" style="display: none;">
                     <div class="image-upload-wrapper">
                         <div id="imagePreview" class="image-preview">
                             <button type="button" class="btn btn-secondary" onclick="document.getElementById('image').click()">
@@ -65,16 +67,45 @@ require_once __DIR__ . '/../../components/navbar.php';
         </div>
 
     <script>
+        // Initialize validator
+        const validator = new Validator();
+
         // Initialize rich text editor for product description
         const productDescriptionTextarea = document.querySelector('textarea[name="description"]');
+        const descriptionCounter = document.getElementById('description-counter');
+        const descriptionError = document.getElementById('description-error');
+        const MAX_DESCRIPTION_LENGTH = 1000;
+        let productQuill = null;
+        
         if (productDescriptionTextarea) {
-            const quill = initRichTextEditor('product-description-editor', {
+            productQuill = initRichTextEditor('product-description-editor', {
                 placeholder: 'Enter product description...'
             });
 
-            // Sync Quill content to hidden textarea
-            quill.on('text-change', function() {
-                productDescriptionTextarea.value = quill.root.innerHTML;
+            // Character counter and limit enforcement
+            productQuill.on('text-change', function() {
+                const text = productQuill.getText();
+                const length = text.trim().length;
+                
+                // Update counter
+                descriptionCounter.textContent = `${length} / ${MAX_DESCRIPTION_LENGTH}`;
+                descriptionCounter.style.color = length > MAX_DESCRIPTION_LENGTH ? '#dc3545' : '#666';
+                
+                // Show/hide error message
+                if (length > MAX_DESCRIPTION_LENGTH) {
+                    descriptionError.textContent = `Description exceeds ${MAX_DESCRIPTION_LENGTH} characters`;
+                    descriptionError.style.display = 'block';
+                } else {
+                    descriptionError.style.display = 'none';
+                }
+                
+                // Prevent exceeding limit
+                if (length > MAX_DESCRIPTION_LENGTH) {
+                    productQuill.deleteText(MAX_DESCRIPTION_LENGTH, length);
+                }
+                
+                // Sync to hidden textarea
+                productDescriptionTextarea.value = productQuill.root.innerHTML;
             });
         }
 
@@ -135,6 +166,22 @@ require_once __DIR__ . '/../../components/navbar.php';
         document.getElementById('image').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
+                // Validate file size (2 MB = 2 * 1024 * 1024 bytes)
+                const maxSize = 2 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    showToast('Image size must not exceed 2 MB', 'error');
+                    this.value = '';
+                    return;
+                }
+                
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    showToast('Only JPG, JPEG, PNG, and WEBP images are allowed', 'error');
+                    this.value = '';
+                    return;
+                }
+                
                 imageCropper.open(file);
             }
         });
@@ -142,7 +189,62 @@ require_once __DIR__ . '/../../components/navbar.php';
         document.getElementById('productForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
+            // Client-side validation
             const formData = new FormData(this);
+            const name = formData.get('name');
+            const price = parseFloat(formData.get('price'));
+            const stock = parseInt(formData.get('stock'));
+            const description = formData.get('description');
+            
+            // Validate required fields
+            const errors = [];
+            
+            if (!name || name.trim() === '') {
+                errors.push('Product name is required');
+            }
+            
+            if (!price || price < 1000) {
+                errors.push('Price must be at least Rp 1,000');
+            }
+            
+            if (isNaN(stock) || stock < 0) {
+                errors.push('Stock must be a non-negative number');
+            }
+            
+            // Validate description length using Quill's getText() to get plain text
+            if (productQuill) {
+                const textLength = productQuill.getText().trim().length;
+                if (textLength > MAX_DESCRIPTION_LENGTH) {
+                    descriptionError.textContent = `Description must not exceed ${MAX_DESCRIPTION_LENGTH} characters`;
+                    descriptionError.style.display = 'block';
+                    // Scroll to description field
+                    document.getElementById('product-description-editor').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+            
+            // Validate image if selected
+            const imageInput = document.getElementById('image');
+            if (imageInput.files.length > 0) {
+                const imageFile = imageInput.files[0];
+                
+                // Validate file size
+                const validationResult = validator.validate(
+                    { image: imageFile },
+                    { image: 'fileSize:2|fileType:jpg,jpeg,png,webp' }
+                );
+                
+                if (!validationResult.valid) {
+                    Object.values(validationResult.errors).forEach(errorArray => {
+                        errors.push(...errorArray);
+                    });
+                }
+            }
+            
+            if (errors.length > 0) {
+                showToast(errors.join('<br>'), 'error');
+                return;
+            }
             
             // Replace the original image with the cropped one if available
             if (croppedImageFile) {

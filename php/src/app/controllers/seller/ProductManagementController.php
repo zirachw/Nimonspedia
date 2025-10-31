@@ -79,14 +79,78 @@ class ProductManagementController extends Controller
 
         // Validate input
         $errors = [];
+        
+        // Required field validation
         if (empty($name)) {
             $errors[] = 'Product name is required';
         }
-        if ($price <= 0) {
-            $errors[] = 'Price must be greater than 0';
+        
+        // Numeric validation
+        if ($price < 1000) {
+            $errors[] = 'Price must be at least Rp 1,000';
         }
+        
         if ($stock < 0) {
             $errors[] = 'Stock cannot be negative';
+        }
+        
+        if (!is_numeric($price)) {
+            $errors[] = 'Price must be a valid number';
+        }
+        
+        if (!is_numeric($stock)) {
+            $errors[] = 'Stock must be a valid number';
+        }
+        
+        // Description length validation (max 1000 characters)
+        if (!empty($description)) {
+            $textDescription = strip_tags($description);
+            if (strlen($textDescription) > 1000) {
+                $errors[] = 'Description must not exceed 1000 characters';
+            }
+        }
+
+        // Handle image upload with validation
+        $imagePath = null;
+        if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
+            // Validate file size (2 MB max)
+            $maxSize = 2 * 1024 * 1024; // 2 MB in bytes
+            if ($_FILES['image']['size'] > $maxSize) {
+                $errors[] = 'Image size must not exceed 2 MB';
+            }
+            
+            // Validate file type
+            $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mimeType = finfo_file($finfo, $_FILES['image']['tmp_name']);
+            finfo_close($finfo);
+            
+            if (!in_array($mimeType, $allowedTypes)) {
+                $errors[] = 'Only JPG, JPEG, PNG, and WEBP images are allowed';
+            }
+            
+            // Validate file extension
+            $extension = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+            if (!in_array($extension, $allowedExtensions)) {
+                $errors[] = 'Only JPG, JPEG, PNG, and WEBP file extensions are allowed';
+            }
+            
+            if (empty($errors)) {
+                $uploadDir = __DIR__ . '/../../../public/uploads/products/';
+                if (!file_exists($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
+                }
+
+                $filename = uniqid('product_') . '.' . $extension;
+                $targetPath = $uploadDir . $filename;
+
+                if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
+                    $imagePath = '/uploads/products/' . $filename;
+                } else {
+                    $errors[] = 'Failed to upload image';
+                }
+            }
         }
 
         if (!empty($errors)) {
@@ -97,23 +161,6 @@ class ProductManagementController extends Controller
             $_SESSION['errors'] = $errors;
             $this->redirect('/seller/products/create');
             return;
-        }
-
-        // Handle image upload
-        $imagePath = null;
-        if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $uploadDir = __DIR__ . '/../../../public/uploads/products/';
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
-            }
-
-            $extension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-            $filename = uniqid('product_') . '.' . $extension;
-            $targetPath = $uploadDir . $filename;
-
-            if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
-                $imagePath = '/uploads/products/' . $filename;
-            }
         }
 
         $productData = [
@@ -222,19 +269,35 @@ class ProductManagementController extends Controller
 
         // Validate input
         $errors = [];
+        
+        // Required field validation
         if (empty($name)) {
             $errors[] = 'Product name is required';
         }
-        if ($price <= 0) {
-            $errors[] = 'Price must be greater than 0';
+        
+        // Numeric validation
+        if ($price < 1000) {
+            $errors[] = 'Price must be at least Rp 1,000';
         }
+        
         if ($stock < 0) {
             $errors[] = 'Stock cannot be negative';
         }
-
-        if (!empty($errors)) {
-            $this->json(['success' => false, 'errors' => $errors], 400);
-            return;
+        
+        if (!is_numeric($price)) {
+            $errors[] = 'Price must be a valid number';
+        }
+        
+        if (!is_numeric($stock)) {
+            $errors[] = 'Stock must be a valid number';
+        }
+        
+        // Description length validation (max 1000 characters)
+        if (!empty($description)) {
+            $textDescription = strip_tags($description);
+            if (strlen($textDescription) > 1000) {
+                $errors[] = 'Description must not exceed 1000 characters';
+            }
         }
 
         $updateData = [
@@ -244,27 +307,58 @@ class ProductManagementController extends Controller
             'stock' => $stock
         ];
 
-        // Handle image upload
+        // Handle image upload with validation
         if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $uploadDir = __DIR__ . '/../../../public/uploads/products/';
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
+            // Validate file size (2 MB max)
+            $maxSize = 2 * 1024 * 1024; // 2 MB in bytes
+            if ($_FILES['image']['size'] > $maxSize) {
+                $errors[] = 'Image size must not exceed 2 MB';
             }
-
-            $extension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-            $filename = uniqid('product_') . '.' . $extension;
-            $targetPath = $uploadDir . $filename;
-
-            if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
-                // Delete old image if exists
-                if (!empty($product['image_path'])) {
-                    $oldImagePath = __DIR__ . '/../../../public' . $product['image_path'];
-                    if (file_exists($oldImagePath)) {
-                        unlink($oldImagePath);
-                    }
+            
+            // Validate file type
+            $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mimeType = finfo_file($finfo, $_FILES['image']['tmp_name']);
+            finfo_close($finfo);
+            
+            if (!in_array($mimeType, $allowedTypes)) {
+                $errors[] = 'Only JPG, JPEG, PNG, and WEBP images are allowed';
+            }
+            
+            // Validate file extension
+            $extension = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+            if (!in_array($extension, $allowedExtensions)) {
+                $errors[] = 'Only JPG, JPEG, PNG, and WEBP file extensions are allowed';
+            }
+            
+            if (empty($errors)) {
+                $uploadDir = __DIR__ . '/../../../public/uploads/products/';
+                if (!file_exists($uploadDir)) {
+                    mkdir($uploadDir, 0777, true);
                 }
-                $updateData['image_path'] = '/uploads/products/' . $filename;
+
+                $filename = uniqid('product_') . '.' . $extension;
+                $targetPath = $uploadDir . $filename;
+
+                if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
+                    // Delete old image if exists
+                    if (!empty($product['image_path'])) {
+                        $oldImagePath = __DIR__ . '/../../../public' . $product['image_path'];
+                        if (file_exists($oldImagePath)) {
+                            unlink($oldImagePath);
+                        }
+                    }
+                    $updateData['image_path'] = '/uploads/products/' . $filename;
+                } else {
+                    $errors[] = 'Failed to upload image';
+                }
             }
+        }
+
+        if (!empty($errors)) {
+            $this->json(['success' => false, 'errors' => $errors], 400);
+            return;
         }
 
         $success = $this->productModel->updateProduct((int)$productId, $updateData);
