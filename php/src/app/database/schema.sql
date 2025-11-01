@@ -117,10 +117,10 @@ BEGIN
     -- Check if order status changed to 'received' and was not 'received' before
     IF NEW.status = 'received' AND (OLD.status IS NULL OR OLD.status != 'received') THEN
         -- Add total_amount to store's balance
-        UPDATE users
-        SET balance = balance + NEW.total_amount,
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = NEW.user_id;
+        -- UPDATE users
+        -- SET balance = balance + NEW.total_amount,
+        --     updated_at = CURRENT_TIMESTAMP
+        -- WHERE id = NEW.user_id;
         
         -- Add total_amount to store's balance
         UPDATE stores

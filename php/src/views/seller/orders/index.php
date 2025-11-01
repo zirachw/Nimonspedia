@@ -1,6 +1,6 @@
 <?php
 $title = 'Orders - ' . htmlspecialchars($data['store']['name']);
-$styles = ['base/typography', 'components/buttons', 'components/pagination', 'components/modal', 'pages/seller-common', 'pages/seller-orders'];
+$styles = ['base/typography', 'components/buttons', 'components/card', 'components/empty-state', 'components/pagination', 'components/modal', 'pages/seller-common', 'pages/seller-orders'];
 $additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/seller-orders.js'];
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar.php';
@@ -46,8 +46,19 @@ require_once __DIR__ . '/../../components/navbar.php';
             </div>
         </div>
 
+        <?php if (!empty($data['orders'])): ?>
+            <?php
+            $currentLimit = $data['limit'] ?? 10;
+            $orders = $data['orders'] ?? [];
+            $pagination = $data['pagination'];
+            $totalOrders = $pagination['total'] ?? count($orders);
+            require_once __DIR__ . '/../../components/results-info.php';
+            ?>
+        <?php endif; ?>
+
         <?php if (empty($data['orders'])): ?>
             <div class="empty-state">
+                <div class="empty-state-icon">📦</div>
                 <?php
                 $emptyMessages = [
                     'waiting_approval' => 'No orders waiting for approval',
@@ -59,7 +70,8 @@ require_once __DIR__ . '/../../components/navbar.php';
                 $currentStatus = $data['currentStatus'] ?? null;
                 $message = $emptyMessages[$currentStatus] ?? 'No orders found';
                 ?>
-                <p><?= $message ?></p>
+                <h3><?= $message ?></h3>
+                <p>Orders will appear here when customers make purchases</p>
             </div>
         <?php else: ?>
             <div class="orders-table">
@@ -130,11 +142,10 @@ require_once __DIR__ . '/../../components/navbar.php';
             </div>
         <?php endif; ?>
 
-        <!-- Pagination - Always visible -->
-        <?php
-        $pagination = $data['pagination'];
-        require_once __DIR__ . '/../../components/pagination.php';
-        ?>
+        <!-- Pagination - Only visible when more than 1 page -->
+        <?php if (($pagination['totalPages'] ?? 1) > 1): ?>
+            <?php require_once __DIR__ . '/../../components/pagination.php'; ?>
+        <?php endif; ?>
 </main>
 <?php require_once __DIR__ . '/../../components/footer.php'; ?>
 </body>
