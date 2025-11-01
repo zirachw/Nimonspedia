@@ -3,7 +3,13 @@
     display: flex;
     gap: 1.5rem;
     align-items: flex-start;
-    margin-bottom: 2rem;
+    margin-bottom: 0rem;
+}
+
+/* Results Info */
+.results-info {
+    margin-top: 0.6rem;
+    margin-bottom: 0.6rem;
 }
 
 /* Search Box */
@@ -199,6 +205,8 @@
     text-align: center;
     padding: 3rem;
     color: #6c757d;
+    background: white;
+    border-radius: 8px;
 }
 
 /* Order Detail Page */
@@ -338,8 +346,9 @@
     .order-search {
         width: 100%;
         min-width: unset;
-        max-height: 10px;
-        /* margin-top: 1rem; */
+        /* max-height: 10px; */
+        margin-top: 0.5rem;
+        margin-bottom: 1rem;
     }
 
     .order-row {

@@ -19,6 +19,7 @@ if ($isLoggedIn && $isBuyer) {
 
 // Always fetch the logged-in seller's own store data for navbar display
 $navbarStore = null;
+$storeBalance = 0;
 if ($isSeller) {
     require_once __DIR__ . '/../../app/models/Store.php';
     require_once __DIR__ . '/../../app/core/Model.php';
@@ -26,6 +27,9 @@ if ($isSeller) {
     
     $storeModel = new Store();
     $navbarStore = $storeModel->findByUserId($_SESSION['user_id']);
+    if ($navbarStore) {
+        $storeBalance = $navbarStore['balance'] ?? 0;
+    }
 }
 ?>
 
@@ -55,7 +59,7 @@ if ($isSeller) {
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="user-toggle">
                         <span class="user-icon">👤</span>
-                        <span><?= htmlspecialchars($_SESSION['full_name'] ?? 'User') ?></span>
+                        <span>User</span>
                     </button>
                     <div class="navbar-dropdown" id="user-dropdown">
                         <a href="/profile" class="navbar-dropdown-item">Profile</a>
@@ -71,9 +75,9 @@ if ($isSeller) {
                 <a href="/seller/dashboard" class="navbar-link">Dashboard</a>
                 <a href="/seller/products" class="navbar-link">Products</a>
                 <a href="/seller/orders" class="navbar-link">Orders</a>
-                <div class="navbar-balance clickable" onclick="openTopupModal()">
+                <div class="navbar-balance">
                     <span class="balance-icon">💰</span>
-                    <span id="user-balance">Rp 0</span>
+                    <span id="store-balance">Rp<?= number_format($storeBalance, 0, ',', '.') ?></span>
                 </div>
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="seller-toggle">
@@ -84,7 +88,7 @@ if ($isSeller) {
                         <?php else: ?>
                             <span class="user-icon">🏪</span>
                         <?php endif; ?>
-                        <span><?= htmlspecialchars($navbarStore['name'] ?? $_SESSION['full_name'] ?? 'My Store') ?></span>
+                        <span><?= htmlspecialchars('My Store') ?></span>
                     </button>
                     <div class="navbar-dropdown" id="seller-dropdown">
                         <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>

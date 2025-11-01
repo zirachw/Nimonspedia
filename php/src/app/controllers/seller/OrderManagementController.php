@@ -34,15 +34,15 @@ class OrderManagementController extends Controller
         $status = $_GET['status'] ?? null;
         $search = $_GET['search'] ?? null;
         $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-        $perPage = 10;
-        $offset = ($page - 1) * $perPage;
+        $limit = isset($_GET['limit']) ? max(5, min(20, (int)$_GET['limit'])) : 10;
+        $offset = ($page - 1) * $limit;
 
         // Get total count for pagination
         $totalOrders = $this->orderModel->countByStore($store['id'], $status, $search);
-        $totalPages = ceil($totalOrders / $perPage);
+        $totalPages = ceil($totalOrders / $limit);
 
         // Get orders with pagination
-        $orders = $this->orderModel->getByStoreWithPagination($store['id'], $status, $perPage, $offset, $search);
+        $orders = $this->orderModel->getByStoreWithPagination($store['id'], $status, $limit, $offset, $search);
 
         // Get order items for each order
         foreach ($orders as &$order) {
@@ -57,7 +57,7 @@ class OrderManagementController extends Controller
                 'page' => $page,
                 'totalPages' => $totalPages,
                 'total' => $totalOrders,
-                'perPage' => $perPage
+                'perPage' => $limit
             ];
             require __DIR__ . '/../../../views/components/pagination.php';
             $paginationHTML = ob_get_clean();
@@ -66,7 +66,13 @@ class OrderManagementController extends Controller
                 'success' => true,
                 'orders' => $orders,
                 'paginationHTML' => $paginationHTML,
-                'currentStatus' => $status
+                'currentStatus' => $status,
+                'limit' => $limit,
+                'pagination' => [
+                    'page' => $page,
+                    'totalPages' => $totalPages,
+                    'total' => $totalOrders
+                ]
             ]);
             return;
         }
@@ -75,11 +81,12 @@ class OrderManagementController extends Controller
             'orders' => $orders,
             'store' => $store,
             'currentStatus' => $status,
+            'limit' => $limit,
             'pagination' => [
                 'page' => $page,
                 'totalPages' => $totalPages,
                 'total' => $totalOrders,
-                'perPage' => $perPage
+                'perPage' => $limit
             ],
             'user' => $_SESSION
         ]);

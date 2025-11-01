@@ -110,3 +110,36 @@ CREATE INDEX idx_order_items_order_id ON order_items(order_id);
 CREATE INDEX idx_category_items_product_id ON category_items(product_id);
 CREATE INDEX idx_category_items_category_id ON category_items(category_id);
 CREATE INDEX idx_product_synonyms_keyword ON product_synonyms(keyword);
+-- Trigger function to update user and store balance when order is received
+CREATE OR REPLACE FUNCTION update_balance_on_order_received()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Check if order status changed to 'received' and was not 'received' before
+    IF NEW.status = 'received' AND (OLD.status IS NULL OR OLD.status != 'received') THEN
+        -- Add total_amount to store's balance
+        -- UPDATE users
+        -- SET balance = balance + NEW.total_amount,
+        --     updated_at = CURRENT_TIMESTAMP
+        -- WHERE id = NEW.user_id;
+        
+        -- Add total_amount to store's balance
+        UPDATE stores
+        SET balance = balance + NEW.total_amount,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = NEW.store_id;
+        
+        -- Set received_at timestamp if not already set
+        IF NEW.received_at IS NULL THEN
+            NEW.received_at = CURRENT_TIMESTAMP;
+        END IF;
+    END IF;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create trigger on orders table
+CREATE TRIGGER trigger_update_balance_on_received
+    BEFORE UPDATE ON orders
+    FOR EACH ROW
+    EXECUTE FUNCTION update_balance_on_order_received();

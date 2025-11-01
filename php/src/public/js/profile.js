@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     initializeProfile();
     const tabLinks = document.querySelectorAll('.tab-link');
     const tabContentPanels = document.querySelectorAll('.tab-content-panel');
@@ -29,16 +29,16 @@ function initializeProfile() {
 function setupPasswordToggles() {
     const toggleButtons = document.querySelectorAll('.password-toggle');
     toggleButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function () {
             const targetId = this.getAttribute('data-target');
             const input = document.getElementById(targetId);
 
             if (input.type === 'password') {
                 input.type = 'text';
-                this.querySelector('.toggle-icon').textContent = '🙈';
+                this.querySelector('.toggle-icon').textContent = '👁️';
             } else {
                 input.type = 'password';
-                this.querySelector('.toggle-icon').textContent = '👁️';
+                this.querySelector('.toggle-icon').textContent = '👁️‍🗨️';
             }
         });
     });
@@ -50,13 +50,13 @@ function setupPasswordValidation() {
     const matchMessage = document.getElementById('password-match-message');
 
     if (newPasswordInput) {
-        newPasswordInput.addEventListener('input', function() {
+        newPasswordInput.addEventListener('input', function () {
             validatePasswordStrength(this.value);
             checkPasswordMatch();
         });
     }
     if (confirmPasswordInput) {
-        confirmPasswordInput.addEventListener('input', function() {
+        confirmPasswordInput.addEventListener('input', function () {
             checkPasswordMatch();
         });
     }
@@ -110,7 +110,7 @@ function setupProfileForm() {
     const form = document.getElementById('profile-form');
 
     if (form) {
-        form.addEventListener('submit', function(e) {
+        form.addEventListener('submit', function (e) {
             e.preventDefault();
 
             profileFormData = new FormData(form);
@@ -149,36 +149,36 @@ function submitProfileUpdate() {
         method: 'POST',
         body: profileFormData
     })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showToast(data.message || 'Profil berhasil diperbarui', 'success');
-            closeProfileConfirmModal();
-            const navbarName = document.querySelector('.navbar-user-toggle span:last-child');
-            if (navbarName) {
-                navbarName.textContent = profileFormData.get('full_name');
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Profil berhasil diperbarui', 'success');
+                closeProfileConfirmModal();
+                const navbarName = document.querySelector('.navbar-user-toggle span:last-child');
+                if (navbarName) {
+                    navbarName.textContent = profileFormData.get('full_name');
+                }
+            } else {
+                showToast(data.error || 'Gagal memperbarui profil', 'error');
             }
-        } else {
-            showToast(data.error || 'Gagal memperbarui profil', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showToast('Terjadi kesalahan', 'error');
-    })
-    .finally(() => {
-        saveBtn.disabled = false;
-        btnText.style.display = 'inline';
-        btnLoading.style.display = 'none';
-        profileFormData = null;
-    });
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Terjadi kesalahan', 'error');
+        })
+        .finally(() => {
+            saveBtn.disabled = false;
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
+            profileFormData = null;
+        });
 }
 
 function setupPasswordForm() {
     const form = document.getElementById('password-form');
 
     if (form) {
-        form.addEventListener('submit', function(e) {
+        form.addEventListener('submit', function (e) {
             e.preventDefault();
             if (!checkPasswordMatch()) {
                 showToast('Password tidak cocok', 'error');
@@ -224,32 +224,32 @@ function submitPasswordUpdate() {
         method: 'POST',
         body: passwordFormData
     })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showToast(data.message || 'Password berhasil diperbarui', 'success');
-            closePasswordConfirmModal();
-            document.getElementById('password-form').reset();
-            document.querySelectorAll('.requirement-item').forEach(item => {
-                item.classList.remove('met');
-            });
-            const matchMessage = document.getElementById('password-match-message');
-            matchMessage.textContent = '';
-            matchMessage.className = 'form-help';
-        } else {
-            showToast(data.error || 'Gagal memperbarui password', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showToast('Terjadi kesalahan', 'error');
-    })
-    .finally(() => {
-        saveBtn.disabled = false;
-        btnText.style.display = 'inline';
-        btnLoading.style.display = 'none';
-        passwordFormData = null;
-    });
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(data.message || 'Password berhasil diperbarui', 'success');
+                closePasswordConfirmModal();
+                document.getElementById('password-form').reset();
+                document.querySelectorAll('.requirement-item').forEach(item => {
+                    item.classList.remove('met');
+                });
+                const matchMessage = document.getElementById('password-match-message');
+                matchMessage.textContent = '';
+                matchMessage.className = 'form-help';
+            } else {
+                showToast(data.error || 'Gagal memperbarui password', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showToast('Terjadi kesalahan', 'error');
+        })
+        .finally(() => {
+            saveBtn.disabled = false;
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
+            passwordFormData = null;
+        });
 }
 
 function setupModals() {
@@ -268,7 +268,7 @@ function setupModals() {
         confirmProfileBtn.addEventListener('click', submitProfileUpdate);
     }
     if (profileModal) {
-        profileModal.addEventListener('click', function(e) {
+        profileModal.addEventListener('click', function (e) {
             if (e.target === profileModal) {
                 closeProfileConfirmModal();
             }
@@ -290,7 +290,7 @@ function setupModals() {
         confirmPasswordBtn.addEventListener('click', submitPasswordUpdate);
     }
     if (passwordModal) {
-        passwordModal.addEventListener('click', function(e) {
+        passwordModal.addEventListener('click', function (e) {
             if (e.target === passwordModal) {
                 closePasswordConfirmModal();
             }

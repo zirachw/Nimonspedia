@@ -106,18 +106,22 @@ require_once __DIR__ . '/../components/navbar.php';
                 <form id="passwordForm">
                     <div class="form-group">
                         <label for="current-password">Current Password *</label>
-                        <div class="password-wrapper">
-                            <input type="password" id="current-password" name="current_password" required>
-                            <button type="button" class="password-toggle" data-target="current-password">👁️‍🗨️</button>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="current-password" name="current_password" required class="form-input">
+                            <button type="button" class="password-toggle" data-target="current-password">
+                                <span class="toggle-icon">👁️‍🗨️</span>
+                            </button>
                         </div>
                         <span class="error-message" id="current_password-error"></span>
                     </div>
 
                     <div class="form-group">
                         <label for="new-password">New Password *</label>
-                        <div class="password-wrapper">
-                            <input type="password" id="new-password" name="new_password">
-                            <button type="button" class="password-toggle" data-target="new-password">👁️‍🗨️</button>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="new-password" name="new_password" class="form-input">
+                            <button type="button" class="password-toggle" data-target="new-password">
+                                <span class="toggle-icon">👁️‍🗨️</span>
+                            </button>
                         </div>
                         <!-- <div class="password-strength">
                             <div class="strength-bar"></div>
@@ -154,9 +158,11 @@ require_once __DIR__ . '/../components/navbar.php';
 
                     <div class="form-group">
                         <label for="confirm-password">Confirm New Password *</label>
-                        <div class="password-wrapper">
-                            <input type="password" id="confirm-password" name="confirm_password" required>
-                            <button type="button" class="password-toggle" data-target="confirm-password">👁️‍🗨️</button>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="confirm-password" name="confirm_password" required class="form-input">
+                            <button type="button" class="password-toggle" data-target="confirm-password">
+                                <span class="toggle-icon">👁️‍🗨️</span>
+                            </button>
                         </div>
                         <span class="error-message" id="confirm_password-error"></span>
                     </div>
@@ -348,98 +354,8 @@ require_once __DIR__ . '/../components/navbar.php';
             }
         });
 
-        // Password toggle functionality
-        const passwordToggles = document.querySelectorAll('.toggle-password');
-        passwordToggles.forEach(toggle => {
-            toggle.addEventListener('click', function() {
-                const input = this.previousElementSibling;
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    this.textContent = '👁️';
-                } else {
-                    input.type = 'password';
-                    this.textContent = '👁️‍🗨️';
-                }
-            });
-        });
-
-        // Password strength indicator and requirement validation
-        const newPasswordField = document.getElementById('new_password');
-        if (newPasswordField) {
-            newPasswordField.addEventListener('input', function() {
-                validatePasswordRequirements(this.value);
-                updatePasswordStrength(this.value);
-            });
-        }
-
-        // Validate individual password requirements
-        function validatePasswordRequirements(password) {
-            const requirements = {
-                length: password.length >= 8,
-                uppercase: /[A-Z]/.test(password),
-                lowercase: /[a-z]/.test(password),
-                number: /[0-9]/.test(password),
-                symbol: /[!@#$%^&*]/.test(password)
-            };
-
-            Object.keys(requirements).forEach(key => {
-                const item = document.querySelector(`.requirement-item[data-requirement="${key}"]`);
-                if (item) {
-                    if (requirements[key]) {
-                        item.classList.add('met');
-                        const icon = item.querySelector('.requirement-icon');
-                        if (icon) {
-                            icon.textContent = '✓';
-                        }
-                    } else {
-                        item.classList.remove('met');
-                        const icon = item.querySelector('.requirement-icon');
-                        if (icon) {
-                            icon.textContent = '○';
-                        }
-                    }
-                }
-            });
-
-            return Object.values(requirements).every(v => v);
-        }
-
-        // function updatePasswordStrength(password) {
-        //     const strengthBar = document.querySelector('.strength-bar');
-        //     const strengthText = document.querySelector('.strength-text');
-
-        //     if (!strengthBar || !strengthText) return;
-
-        //     if (!password) {
-        //         strengthBar.className = 'strength-bar';
-        //         strengthText.textContent = '';
-        //         return;
-        //     }
-
-        //     let strength = 0;
-        //     if (password.length >= 8) strength++;
-        //     if (/[A-Z]/.test(password)) strength++;
-        //     if (/[a-z]/.test(password)) strength++;
-        //     if (/[0-9]/.test(password)) strength++;
-        //     if (/[^A-Za-z0-9]/.test(password)) strength++;
-
-        //     strengthBar.className = 'strength-bar';
-        //     strengthText.className = 'strength-text';
-
-        //     if (strength < 3) {
-        //         strengthBar.classList.add('weak');
-        //         strengthText.classList.add('weak');
-        //         strengthText.textContent = 'Weak password';
-        //     } else if (strength < 5) {
-        //         strengthBar.classList.add('medium');
-        //         strengthText.classList.add('medium');
-        //         strengthText.textContent = 'Medium password';
-        //     } else {
-        //         strengthBar.classList.add('strong');
-        //         strengthText.classList.add('strong');
-        //         strengthText.textContent = 'Strong password';
-        //     }
-        // }
+        // Password validation is handled by profile.js
+        // No need for duplicate code here since profile.js is already included
 
         // Password Form
         document.getElementById('passwordForm').addEventListener('submit', async function(e) {
@@ -598,6 +514,8 @@ require_once __DIR__ . '/../components/navbar.php';
         });
     </script>
 </main>
+
+<?php require_once __DIR__ . '/../components/footer.php'; ?>
 
 </body>
 </html>

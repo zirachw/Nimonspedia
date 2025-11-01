@@ -261,8 +261,22 @@ function initializeAjaxFiltering() {
                     urlParams.delete('search');
                 }
 
+                // Reset to page 1 when searching
+                urlParams.delete('page');
+
                 loadOrders(urlParams.toString());
             }, 500); // Debounce 500ms
+        });
+    }
+
+    // Handle items per page dropdown
+    const itemsPerPageSelect = document.getElementById('items-per-page');
+    if (itemsPerPageSelect) {
+        itemsPerPageSelect.addEventListener('change', function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            urlParams.set('limit', this.value);
+            urlParams.delete('page'); // Reset to page 1 when changing limit
+            loadOrders(urlParams.toString());
         });
     }
 
@@ -278,6 +292,12 @@ function initializeAjaxFiltering() {
             const searchInput = document.getElementById('order-search-input');
             if (searchInput && searchInput.value.trim()) {
                 urlParams.set('search', searchInput.value.trim());
+            }
+
+            // Preserve limit if exists
+            const currentLimit = new URLSearchParams(window.location.search).get('limit');
+            if (currentLimit) {
+                urlParams.set('limit', currentLimit);
             }
 
             loadOrders(urlParams.toString());
@@ -299,6 +319,7 @@ async function loadOrders(queryString) {
     const ordersTable = document.querySelector('.orders-table');
     const emptyState = document.querySelector('.empty-state');
     const pagination = document.getElementById('pagination');
+    const resultsInfo = document.querySelector('.results-info');
 
     // Show loading state
     if (ordersTable) {
@@ -339,9 +360,23 @@ async function loadOrders(queryString) {
                 }
             });
 
+            // Update results info
+            if (resultsInfo && data.orders) {
+                const resultsCount = document.getElementById('results-count');
+                const totalCount = document.getElementById('total-count');
+                const itemsPerPage = document.getElementById('items-per-page');
+
+                if (resultsCount) resultsCount.textContent = data.orders.length;
+                if (totalCount) totalCount.textContent = data.pagination?.total || data.orders.length;
+                if (itemsPerPage && data.limit) {
+                    itemsPerPage.value = data.limit;
+                }
+            }
+
             // Update table content
             if (data.orders && data.orders.length > 0) {
                 if (emptyState) emptyState.style.display = 'none';
+                if (resultsInfo) resultsInfo.style.display = 'flex';
                 if (ordersTable) {
                     ordersTable.style.display = 'block';
                     updateOrdersTable(data.orders);
@@ -359,6 +394,7 @@ async function loadOrders(queryString) {
                 }
             } else {
                 if (ordersTable) ordersTable.style.display = 'none';
+                if (resultsInfo) resultsInfo.style.display = 'none';
 
                 // Get status-specific empty message
                 const emptyMessages = {
@@ -373,12 +409,20 @@ async function loadOrders(queryString) {
 
                 if (emptyState) {
                     emptyState.style.display = 'block';
-                    emptyState.innerHTML = `<p>${message}</p>`;
+                    emptyState.innerHTML = `
+                        <div class="empty-state-icon">📦</div>
+                        <h3>${message}</h3>
+                        <p>Orders will appear here when customers make purchases</p>
+                    `;
                 } else {
                     const container = document.querySelector('.main-content');
                     const emptyDiv = document.createElement('div');
                     emptyDiv.className = 'empty-state';
-                    emptyDiv.innerHTML = `<p>${message}</p>`;
+                    emptyDiv.innerHTML = `
+                        <div class="empty-state-icon">📦</div>
+                        <h3>${message}</h3>
+                        <p>Orders will appear here when customers make purchases</p>
+                    `;
                     if (ordersTable) {
                         ordersTable.style.display = 'none';
                     }
@@ -386,13 +430,37 @@ async function loadOrders(queryString) {
                 }
             }
 
-            // Update pagination
-            if (pagination && data.paginationHTML) {
-                pagination.outerHTML = data.paginationHTML;
+            // Update pagination - only show if more than 1 page
+            if (data.paginationHTML && data.pagination?.totalPages > 1) {
+                if (pagination) {
+                    pagination.outerHTML = data.paginationHTML;
+                } else {
+                    // Add pagination if it doesn't exist
+                    const container = document.querySelector('.main-content');
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = data.paginationHTML;
+                    container.appendChild(tempDiv.firstElementChild);
+                }
+            } else {
+                // Hide pagination if 1 page or less
+                if (pagination) {
+                    pagination.remove();
+                }
             }
 
             // Reinitialize button listeners
             initializeOrderActions();
+
+            // Reinitialize items-per-page listener
+            const itemsPerPageSelect = document.getElementById('items-per-page');
+            if (itemsPerPageSelect) {
+                itemsPerPageSelect.addEventListener('change', function () {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    urlParams.set('limit', this.value);
+                    urlParams.delete('page');
+                    loadOrders(urlParams.toString());
+                });
+            }
         }
     } catch (error) {
         console.error('Error loading orders:', error);

@@ -299,6 +299,6 @@ require_once __DIR__ . '/../../components/navbar.php';
         });
     </script>
 </main>
-
+<?php require_once __DIR__ . '/../../components/footer.php'; ?>
 </body>
 </html>
