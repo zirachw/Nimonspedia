@@ -65,7 +65,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     // update cart count on page load and periodically
     if (document.getElementById('cart-count')) {
-        updateCartCount();
         setInterval(updateCartCount, 30000);
     }
 

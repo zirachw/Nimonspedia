@@ -247,4 +247,35 @@ class CartController extends Controller
             'count' => $distinctCount
         ]);
     }
+
+    public function selectItems(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'];
+        $input = json_decode(file_get_contents('php://input'), true);
+        $selectedItems = $input['selectedItems'] ?? [];
+
+        if (empty($selectedItems)) {
+            $this->json(['success' => false, 'error' => 'No items selected'], 400);
+            return;
+        }
+
+        foreach ($selectedItems as $cartId) {
+            if (!$this->cartModel->belongsToUser((int)$cartId, $userId)) {
+                $this->json(['success' => false, 'error' => 'Unauthorized access to cart item'], 403);
+                return;
+            }
+        }
+        $_SESSION['selected_cart_items'] = array_map('intval', $selectedItems);
+
+        $this->json([
+            'success' => true,
+            'message' => 'Selected items saved'
+        ]);
+    }
 }

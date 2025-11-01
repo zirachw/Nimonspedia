@@ -82,8 +82,8 @@ function updateQuantity(cartId, quantity, inputElement) {
 
             updateCartTotals();
 
-            if (data.itemCount !== undefined) {
-                updateCartCount(data.itemCount);
+            if (data.productCount !== undefined) {
+                updateCartCount(data.productCount);
             }
 
             showToast(data.message || 'Jumlah berhasil diperbarui', 'success');
@@ -149,8 +149,8 @@ function removeItem(cartId) {
                 }, 300);
             }
 
-            if (data.itemCount !== undefined) {
-                updateCartCount(data.itemCount);
+            if (data.productCount !== undefined) {
+                updateCartCount(data.productCount);
             }
 
             showToast(data.message || 'Produk dihapus dari keranjang', 'success');
@@ -214,7 +214,26 @@ function setupCheckoutButton() {
                 showToast('Pilih minimal 1 produk untuk checkout', 'warning');
                 return;
             }
-            window.location.href = '/checkout';
+
+            fetch('/cart/select-items', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ selectedItems: selectedItems })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '/checkout';
+                } else {
+                    showToast(data.error || 'Gagal menyimpan pilihan item', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Terjadi kesalahan', 'error');
+            });
         });
     }
 }
@@ -223,6 +242,7 @@ function updateCartCount(count) {
     const cartCountElement = document.getElementById('cart-count');
     if (cartCountElement) {
         cartCountElement.textContent = count;
+        cartCountElement.style.display = count > 0 ? 'block' : 'none';
     }
 }
 function formatNumber(num) {

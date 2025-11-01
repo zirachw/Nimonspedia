@@ -88,6 +88,37 @@ require_once __DIR__ . '/../components/navbar.php';
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
+
+        <?php if (isset($totalPages) && $totalPages > 1): ?>
+        <div class="pagination" id="pagination-container">
+            <?php
+            $currentPage = $currentPage ?? 1;
+            $maxVisible = 5;
+            $startPage = max(1, $currentPage - floor($maxVisible / 2));
+            $endPage = min($totalPages, $startPage + $maxVisible - 1);
+
+            if ($endPage - $startPage < $maxVisible - 1) {
+                $startPage = max(1, $endPage - $maxVisible + 1);
+            }
+            ?>
+
+            <?php if ($currentPage > 1): ?>
+                <button class="pagination-btn" data-page="1" title="First">«</button>
+                <button class="pagination-btn" data-page="<?= $currentPage - 1 ?>" title="Previous">‹</button>
+            <?php endif; ?>
+
+            <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
+                <button class="pagination-btn <?= $i === $currentPage ? 'active' : '' ?>" data-page="<?= $i ?>">
+                    <?= $i ?>
+                </button>
+            <?php endfor; ?>
+
+            <?php if ($currentPage < $totalPages): ?>
+                <button class="pagination-btn" data-page="<?= $currentPage + 1 ?>" title="Next">›</button>
+                <button class="pagination-btn" data-page="<?= $totalPages ?>" title="Last">»</button>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
 </main>
 
 <div class="modal" id="order-detail-modal">

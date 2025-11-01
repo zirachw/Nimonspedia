@@ -103,9 +103,16 @@ class Cart extends Model
         return $item && $item['user_id'] === $userId;
     }
 
-    public function getByUserIdGroupedByStore(int $userId): array
+    public function getByUserIdGroupedByStore(int $userId, array $cartItemIds = []): array
     {
         $items = $this->getByUserId($userId);
+
+        if (!empty($cartItemIds)) {
+            $items = array_filter($items, function($item) use ($cartItemIds) {
+                return in_array($item['id'], $cartItemIds);
+            });
+        }
+
         $grouped = [];
 
         foreach ($items as $item) {

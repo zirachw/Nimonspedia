@@ -34,6 +34,22 @@ class Order extends Model
         return $this->query($sql, $params);
     }
 
+    public function countByUserId(int $userId, array $filters = []): int
+    {
+        $sql = "SELECT COUNT(DISTINCT o.id) as total
+                FROM {$this->table} o
+                WHERE o.user_id = ?";
+
+        $params = [$userId];
+        if (!empty($filters['status'])) {
+            $sql .= " AND o.status = ?";
+            $params[] = $filters['status'];
+        }
+
+        $result = $this->queryOne($sql, $params);
+        return (int)($result['total'] ?? 0);
+    }
+
     public function getByStoreId(int $storeId, array $filters = []): array
     {
         $sql = "SELECT o.*,

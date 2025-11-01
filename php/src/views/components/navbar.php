@@ -5,10 +5,13 @@ $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
 $styles = ['components/modal'];
 
+$cartCount = 0;
 $userBalance = 0;
 if ($isLoggedIn && $isBuyer) {
     $userModel = new User();
     $user = $userModel->find($_SESSION['user_id']);
+    $cartModel = new Cart();
+    $cartCount = $cartModel->getDistinctProductCount($_SESSION['user_id']);
     if ($user) {
         $userBalance = $user['balance'] ?? 0;
     }
@@ -41,8 +44,8 @@ if ($isSeller) {
                 <a href="/" class="navbar-link">Home</a>
                 <a href="/cart" class="navbar-link navbar-cart">
                     <span class="cart-icon">🛒</span>
-                    <span class="cart-badge" id="cart-count">
-                        0
+                    <span class="cart-badge" id="cart-count" style="display: <?= $cartCount > 0 ? 'block' : 'none' ?>;">
+                        <?= $cartCount?>
                     </span>
                 </a>
                 <div class="navbar-balance clickable" onclick="openTopupModal()">
