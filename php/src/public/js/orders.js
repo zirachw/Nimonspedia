@@ -14,6 +14,7 @@ function initializeOrders() {
     setupResetFilter();
     setupModals();
     setupBrowserNavigation();
+    setupPagination();
 }
 
 function setupBrowserNavigation() {
@@ -393,7 +394,7 @@ function loadOrderDetailModal(orderId) {
     });
 }
 
-async function loadOrders(status = '') {
+async function loadOrders(status = '', page = 1) {
     const ordersList = document.getElementById('orders-list');
     if (!ordersList) return;
 
@@ -404,6 +405,9 @@ async function loadOrders(status = '') {
         if (status) {
             url += `&status=${status}`;
         }
+        if (page > 1) {
+            url += `&page=${page}`;
+        }
 
         const response = await fetch(url);
         if (!response.ok) {
@@ -413,8 +417,13 @@ async function loadOrders(status = '') {
         const data = await response.json();
 
         if (data.success) {
-            const newUrl = status ? `/orders?status=${status}` : '/orders';
-            window.history.pushState({ status }, '', newUrl);
+            let newUrl = '/orders';
+            const params = [];
+            if (status) params.push(`status=${status}`);
+            if (page > 1) params.push(`page=${page}`);
+            if (params.length > 0) newUrl += '?' + params.join('&');
+
+            window.history.pushState({ status, page }, '', newUrl);
 
             if (data.orders && data.orders.length > 0) {
                 ordersList.innerHTML = data.orders.map(order => renderOrderCard(order)).join('');
@@ -432,6 +441,8 @@ async function loadOrders(status = '') {
                     </div>
                 `;
             }
+
+            updatePagination(data.pagination);
         } else {
             throw new Error(data.error || 'Failed to load orders');
         }
@@ -531,4 +542,74 @@ function escapeHtml(text) {
         "'": '&#039;'
     };
     return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+function setupPagination() {
+    const paginationContainer = document.getElementById('pagination-container');
+    if (!paginationContainer) return;
+
+    paginationContainer.addEventListener('click', function(e) {
+        const btn = e.target.closest('.pagination-btn');
+        if (!btn || btn.classList.contains('active')) return;
+
+        const page = parseInt(btn.getAttribute('data-page'));
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status') || '';
+
+        loadOrders(status, page);
+    });
+}
+
+function updatePagination(pagination) {
+    if (!pagination) return;
+
+    const paginationContainer = document.getElementById('pagination-container');
+    const mainContent = document.querySelector('.main-content');
+
+    if (pagination.totalPages <= 1) {
+        if (paginationContainer) {
+            paginationContainer.remove();
+        }
+        return;
+    }
+
+    const { currentPage, totalPages } = pagination;
+    const maxVisible = 5;
+    const startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+
+    if (endPage - startPage < maxVisible - 1) {
+        const newStart = Math.max(1, endPage - maxVisible + 1);
+    }
+
+    let html = '';
+
+    // Previous buttons
+    if (currentPage > 1) {
+        html += `<button class="pagination-btn" data-page="1" title="First">«</button>`;
+        html += `<button class="pagination-btn" data-page="${currentPage - 1}" title="Previous">‹</button>`;
+    }
+
+    // Page numbers
+    for (let i = startPage; i <= endPage; i++) {
+        html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+    }
+
+    // Next buttons
+    if (currentPage < totalPages) {
+        html += `<button class="pagination-btn" data-page="${currentPage + 1}" title="Next">›</button>`;
+        html += `<button class="pagination-btn" data-page="${totalPages}" title="Last">»</button>`;
+    }
+
+    if (paginationContainer) {
+        paginationContainer.innerHTML = html;
+    } else {
+        const newPagination = document.createElement('div');
+        newPagination.id = 'pagination-container';
+        newPagination.className = 'pagination';
+        newPagination.innerHTML = html;
+        mainContent.appendChild(newPagination);
+
+        setupPagination();
+    }
 }

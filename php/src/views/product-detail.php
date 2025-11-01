@@ -171,6 +171,7 @@ require_once __DIR__ . '/components/navbar.php';
                         const cartCountElement = document.getElementById('cart-count');
                         if (cartCountElement) {
                             cartCountElement.textContent = data.productCount;
+                            cartCountElement.style.display = data.productCount > 0 ? 'block' : 'none';
                         }
                     }
 

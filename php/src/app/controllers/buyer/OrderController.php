@@ -23,10 +23,21 @@ class OrderController extends Controller
     {
         $userId = $_SESSION['user_id'];
         $status = $_GET['status'] ?? null;
+        $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+        $perPage = 10;
+
         $filters = [];
         if ($status) {
             $filters['status'] = $status;
         }
+
+        $totalOrders = $this->orderModel->countByUserId($userId, $filters);
+        $totalPages = max(1, ceil($totalOrders / $perPage));
+
+        $page = min($page, $totalPages);
+
+        $filters['limit'] = $perPage;
+        $filters['offset'] = ($page - 1) * $perPage;
 
         $orders = $this->orderModel->getByUserId($userId, $filters);
         $statistics = $this->orderModel->getBuyerStatistics($userId);
@@ -36,7 +47,13 @@ class OrderController extends Controller
             $this->json([
                 'success' => true,
                 'orders' => $orders,
-                'statistics' => $statistics
+                'statistics' => $statistics,
+                'pagination' => [
+                    'currentPage' => $page,
+                    'totalPages' => $totalPages,
+                    'totalOrders' => $totalOrders,
+                    'perPage' => $perPage
+                ]
             ]);
             return;
         }
@@ -45,7 +62,10 @@ class OrderController extends Controller
             'orders' => $orders,
             'statistics' => $statistics,
             'user' => $user,
-            'currentStatus' => $status
+            'currentStatus' => $status,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalOrders' => $totalOrders
         ]);
     }
 
