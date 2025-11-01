@@ -15,6 +15,7 @@ function initializeOrders() {
     setupModals();
     setupBrowserNavigation();
     setupPagination();
+    setupItemsPerPage();
 }
 
 function setupBrowserNavigation() {
@@ -40,7 +41,8 @@ async function loadOrdersWithoutHistory(status = '') {
     const ordersList = document.getElementById('orders-list');
     if (!ordersList) return;
 
-    ordersList.innerHTML = '<div class="loading">Memuat pesanan...</div>';
+    // Show skeleton loading
+    ordersList.innerHTML = generateSkeletonCards(3);
 
     try {
         let url = '/orders?ajax=1';
@@ -370,6 +372,44 @@ function setupModals() {
             }
         });
     }
+
+    const rejectionModal = document.getElementById('rejection-modal');
+    const viewRejectionReasonBtn = document.getElementById('view-rejection-reason');
+    const closeRejectionModalBtn = document.getElementById('close-rejection-modal');
+    const closeRejectionBtn = document.getElementById('close-rejection-btn');
+
+    if (viewRejectionReasonBtn) {
+        viewRejectionReasonBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (rejectionModal) {
+                rejectionModal.classList.add('show');
+            }
+        });
+    }
+
+    if (closeRejectionModalBtn) {
+        closeRejectionModalBtn.addEventListener('click', function() {
+            if (rejectionModal) {
+                rejectionModal.classList.remove('show');
+            }
+        });
+    }
+
+    if (closeRejectionBtn) {
+        closeRejectionBtn.addEventListener('click', function() {
+            if (rejectionModal) {
+                rejectionModal.classList.remove('show');
+            }
+        });
+    }
+
+    if (rejectionModal) {
+        rejectionModal.addEventListener('click', function(e) {
+            if (e.target === rejectionModal) {
+                rejectionModal.classList.remove('show');
+            }
+        });
+    }
 }
 
 function loadOrderDetailModal(orderId) {
@@ -394,11 +434,11 @@ function loadOrderDetailModal(orderId) {
     });
 }
 
-async function loadOrders(status = '', page = 1) {
+async function loadOrders(status = '', page = 1, limit = null) {
     const ordersList = document.getElementById('orders-list');
     if (!ordersList) return;
 
-    ordersList.innerHTML = '<div class="loading">Memuat pesanan...</div>';
+    ordersList.innerHTML = generateSkeletonCards(3);
 
     try {
         let url = '/orders?ajax=1';
@@ -407,6 +447,9 @@ async function loadOrders(status = '', page = 1) {
         }
         if (page > 1) {
             url += `&page=${page}`;
+        }
+        if (limit) {
+            url += `&limit=${limit}`;
         }
 
         const response = await fetch(url);
@@ -421,9 +464,10 @@ async function loadOrders(status = '', page = 1) {
             const params = [];
             if (status) params.push(`status=${status}`);
             if (page > 1) params.push(`page=${page}`);
+            if (limit) params.push(`limit=${limit}`);
             if (params.length > 0) newUrl += '?' + params.join('&');
 
-            window.history.pushState({ status, page }, '', newUrl);
+            window.history.pushState({ status, page, limit }, '', newUrl);
 
             if (data.orders && data.orders.length > 0) {
                 ordersList.innerHTML = data.orders.map(order => renderOrderCard(order)).join('');
@@ -443,6 +487,7 @@ async function loadOrders(status = '', page = 1) {
             }
 
             updatePagination(data.pagination);
+            updateResultsInfo(data.orders.length, data.pagination.totalOrders);
         } else {
             throw new Error(data.error || 'Failed to load orders');
         }
@@ -544,6 +589,40 @@ function escapeHtml(text) {
     return text.replace(/[&<>"']/g, m => map[m]);
 }
 
+function generateSkeletonCards(count = 3) {
+    const skeletonCard = `
+        <div class="skeleton-order-card">
+            <div class="skeleton-header">
+                <div class="skeleton-store-info">
+                    <div class="skeleton skeleton-icon"></div>
+                    <div class="skeleton-text-group">
+                        <div class="skeleton skeleton-text large"></div>
+                        <div class="skeleton skeleton-text small"></div>
+                    </div>
+                </div>
+                <div class="skeleton-status">
+                    <div class="skeleton skeleton-badge"></div>
+                    <div class="skeleton skeleton-id"></div>
+                </div>
+            </div>
+            <div class="skeleton-preview">
+                <div class="skeleton skeleton-preview-text"></div>
+            </div>
+            <div class="skeleton-footer">
+                <div class="skeleton-total">
+                    <div class="skeleton skeleton-total-label"></div>
+                    <div class="skeleton skeleton-total-value"></div>
+                </div>
+                <div class="skeleton-actions">
+                    <div class="skeleton skeleton-button"></div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    return skeletonCard.repeat(count);
+}
+
 function setupPagination() {
     const paginationContainer = document.getElementById('pagination-container');
     if (!paginationContainer) return;
@@ -555,8 +634,9 @@ function setupPagination() {
         const page = parseInt(btn.getAttribute('data-page'));
         const urlParams = new URLSearchParams(window.location.search);
         const status = urlParams.get('status') || '';
+        const limit = urlParams.get('limit') || null;
 
-        loadOrders(status, page);
+        loadOrders(status, page, limit);
     });
 }
 
@@ -611,5 +691,30 @@ function updatePagination(pagination) {
         mainContent.appendChild(newPagination);
 
         setupPagination();
+    }
+}
+
+function setupItemsPerPage() {
+    const itemsPerPageSelect = document.getElementById('items-per-page');
+    if (!itemsPerPageSelect) return;
+
+    itemsPerPageSelect.addEventListener('change', function() {
+        const limit = parseInt(this.value);
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status') || '';
+
+        loadOrders(status, 1, limit);
+    });
+}
+
+function updateResultsInfo(resultsCount, totalCount) {
+    const resultsCountElement = document.getElementById('results-count');
+    const totalCountElement = document.getElementById('total-count');
+
+    if (resultsCountElement) {
+        resultsCountElement.textContent = resultsCount;
+    }
+    if (totalCountElement) {
+        totalCountElement.textContent = totalCount;
     }
 }

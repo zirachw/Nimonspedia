@@ -68,54 +68,58 @@ require_once __DIR__ . '/../components/navbar.php';
             <div class="checkout-sidebar">
                 <div class="payment-summary">
                     <h2 class="summary-title">Ringkasan Pembayaran</h2>
+                    <?php
+                    $totalItems = 0;
+                    foreach ($cartItemsGrouped as $group) {
+                        $totalItems += count($group['items']);
+                    }
+                    $isEmpty = empty($cartItemsGrouped);
+                    ?>
                     <div class="balance-section">
                         <div class="balance-row">
                             <span class="balance-label">Saldo Saat Ini:</span>
                             <span class="balance-value" id="current-balance">Rp<?= number_format($user['balance'], 0, ',', '.') ?></span>
                         </div>
                         <div class="balance-row">
-                            <span class="balance-label">Total Tagihan:</span>
-                            <span class="balance-value total-amount">Rp<?= number_format($grandTotal, 0, ',', '.') ?></span>
+                            <span class="balance-label">Total Harga<?= !$isEmpty ? " ($totalItems Barang)" : '' ?>:</span>
+                            <span class="balance-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
                         </div>
-                        <hr class="balance-divider">
-                        <div class="balance-row balance-after">
-                            <span class="balance-label">Saldo Setelah Checkout:</span>
-                            <span class="balance-value" id="balance-after">
-                                Rp<?= number_format($user['balance'] - $grandTotal, 0, ',', '.') ?>
-                            </span>
-                        </div>
-                        <?php if ($user['balance'] < $grandTotal): ?>
-                            <div class="balance-warning">
-                                ⚠️ Saldo tidak mencukupi!
-                                <a href="#" class="topup-link" onclick="openTopupModal(); return false;">Top-up Balance</a>
-                            </div>
+                        <?php if (!$isEmpty): ?>
+                            <?php if ($user['balance'] >= $grandTotal): ?>
+                                <div class="balance-success-box">
+                                    <div class="balance-success-content">
+                                        <span class="success-icon">✓</span>
+                                        <div class="success-text">
+                                            <span>Saldo Setelah Checkout:</span>
+                                            <strong class="balance-after-amount">Rp<?= number_format($user['balance'] - $grandTotal, 0, ',', '.') ?></strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php else: ?>
+                                <div class="balance-warning-box">
+                                    <div class="balance-warning-content">
+                                        <span class="warning-icon">⚠️</span>
+                                        <div class="warning-text">
+                                            <strong>Saldo tidak mencukupi!</strong>
+                                            <a href="#" class="topup-link" onclick="openTopupModal(); return false;">Top-up Balance</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </div>
-                    <div class="order-summary">
-                        <?php
-                        $totalItems = 0;
-                        foreach ($cartItemsGrouped as $group) {
-                            $totalItems += count($group['items']);
-                        }
-                        ?>
-                        <div class="summary-row">
-                            <span class="summary-label">Total Harga (<?= $totalItems ?> Barang):</span>
-                            <span class="summary-value">Rp<?= number_format($grandTotal, 0, ',', '.') ?></span>
-                        </div>
-                        <div class="summary-row">
-                            <span class="summary-label">Total Ongkos Kirim:</span>
-                            <span class="summary-value">Rp0</span>
-                        </div>
-                        <hr class="summary-divider">
-                        <div class="summary-row summary-total">
-                            <span class="summary-label">Total Tagihan:</span>
-                            <span class="summary-value total-amount">Rp<?= number_format($grandTotal, 0, ',', '.') ?></span>
+
+                    <div class="total-section">
+                        <div class="total-row">
+                            <span class="total-label">Total Tagihan</span>
+                            <span class="total-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
                         </div>
                     </div>
+
                     <button
                         class="btn btn-primary btn-checkout"
                         id="checkout-btn"
-                        <?= $user['balance'] < $grandTotal ? 'disabled' : '' ?>
+                        <?= $isEmpty || $user['balance'] < $grandTotal ? 'disabled' : '' ?>
                     >
                         Bayar Sekarang
                     </button>

@@ -782,3 +782,260 @@
 .pagination-btn:active:not(.active):not(:disabled) {
     transform: scale(0.95);
 }
+
+.skeleton-order-card {
+    background: var(--color-white);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--spacing-md);
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.skeleton-store-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.skeleton-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.skeleton-text-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.skeleton-text {
+    height: 16px;
+}
+
+.skeleton-text.large {
+    height: 20px;
+    width: 60%;
+}
+
+.skeleton-text.medium {
+    height: 16px;
+    width: 40%;
+}
+
+.skeleton-text.small {
+    height: 14px;
+    width: 30%;
+}
+
+.skeleton-status {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.skeleton-badge {
+    width: 120px;
+    height: 28px;
+}
+
+.skeleton-id {
+    width: 180px;
+    height: 14px;
+}
+
+.skeleton-preview {
+    margin: var(--spacing-sm) 0;
+}
+
+.skeleton-preview-text {
+    width: 100px;
+    height: 14px;
+}
+
+.skeleton-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+}
+
+.skeleton-total {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.skeleton-total-label {
+    width: 80px;
+    height: 12px;
+}
+
+.skeleton-total-value {
+    width: 120px;
+    height: 20px;
+}
+
+.skeleton-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+.skeleton-button {
+    width: 140px;
+    height: 36px;
+}
+
+.status-info-box {
+    display: flex;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-md);
+    border: 2px solid;
+}
+
+.status-info-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.status-info-content {
+    flex: 1;
+}
+
+.status-info-content h3 {
+    margin: 0 0 var(--spacing-xs) 0;
+    font-size: 16px;
+    font-weight: var(--font-weight-bold);
+}
+
+.status-info-content p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.status-info-waiting {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+}
+
+.status-info-approved {
+    background: #d1ecf1;
+    border-color: #17a2b8;
+    color: #0c5460;
+}
+
+.status-info-delivery {
+    background: #cce5ff;
+    border-color: #007bff;
+    color: #004085;
+}
+
+.status-info-received {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+}
+
+.status-info-rejected {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+}
+
+.view-rejection-reason {
+    color: #721c24;
+    text-decoration: underline;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.view-rejection-reason:hover {
+    color: #491217;
+}
+
+.rejection-modal-content {
+    text-align: center;
+    padding: var(--spacing-md) 0;
+}
+
+.rejection-icon-large {
+    font-size: 64px;
+    margin-bottom: var(--spacing-md);
+}
+
+.rejection-reason-box {
+    background: #f8f9fa;
+    border-left: 4px solid #dc3545;
+    padding: var(--spacing-md);
+    margin: 0 0 var(--spacing-md) 0;
+    text-align: left;
+    border-radius: var(--radius-sm);
+}
+
+.rejection-reason-box strong {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    color: #721c24;
+    font-size: 14px;
+}
+
+.rejection-reason-text {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.rejection-message {
+    font-size: 15px;
+    color: var(--color-text);
+    margin: 0 0 var(--spacing-md) 0;
+    line-height: 1.6;
+}
+
+.rejection-note {
+    font-size: 13px;
+    color: var(--color-text-light);
+    margin: 0;
+}
+
+.confirm-note {
+    font-size: 12px;
+    color: var(--color-text-light);
+    margin: var(--spacing-xs) 0 0 0;
+    text-align: center;
+    font-style: italic;
+}

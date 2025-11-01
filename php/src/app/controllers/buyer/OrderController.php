@@ -24,7 +24,7 @@ class OrderController extends Controller
         $userId = $_SESSION['user_id'];
         $status = $_GET['status'] ?? null;
         $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-        $perPage = 10;
+        $perPage = isset($_GET['limit']) ? max(5, min(10, (int)$_GET['limit'])) : 5;
 
         $filters = [];
         if ($status) {
@@ -65,7 +65,8 @@ class OrderController extends Controller
             'currentStatus' => $status,
             'currentPage' => $page,
             'totalPages' => $totalPages,
-            'totalOrders' => $totalOrders
+            'totalOrders' => $totalOrders,
+            'currentLimit' => $perPage
         ]);
     }
 
@@ -110,22 +111,17 @@ class OrderController extends Controller
         $user = $this->userModel->find($userId);
 
         $selectedCartItems = $_SESSION['selected_cart_items'] ?? [];
-
-        if (empty($selectedCartItems)) {
-            $this->redirect('/cart');
-            return;
-        }
-
-        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId, $selectedCartItems);
-
-        if (empty($cartItemsGrouped)) {
-            $this->redirect('/cart');
-            return;
-        }
+        $cartItemsGrouped = [];
         $grandTotal = 0;
-        foreach ($cartItemsGrouped as $group) {
-            $grandTotal += $group['subtotal'];
+
+        if (!empty($selectedCartItems)) {
+            $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId, $selectedCartItems);
+
+            foreach ($cartItemsGrouped as $group) {
+                $grandTotal += $group['subtotal'];
+            }
         }
+
         $this->view('buyer/checkout', [
             'cartItemsGrouped' => $cartItemsGrouped,
             'grandTotal' => $grandTotal,
