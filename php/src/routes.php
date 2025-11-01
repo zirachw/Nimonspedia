@@ -24,6 +24,7 @@ $router->get('/cart', 'CartController', 'index');
 $router->post('/cart/add', 'CartController', 'add');
 $router->post('/cart/update/[id]', 'CartController', 'update');
 $router->post('/cart/remove/[id]', 'CartController', 'remove');
+$router->post('/cart/select-items', 'CartController', 'selectItems');
 $router->get('/api/cart/count', 'CartController', 'count');
 $router->get('/api/cart/productCount', 'CartController', 'productCount');
 

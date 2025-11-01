@@ -91,7 +91,6 @@ require_once __DIR__ . '/../components/navbar.php';
                             </div>
                         <?php endif; ?>
                     </div>
-                    <hr class="summary-divider">
                     <div class="order-summary">
                         <?php
                         $totalItems = 0;

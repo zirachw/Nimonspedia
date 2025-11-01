@@ -3,6 +3,9 @@
     font-weight: var(--font-weight-bold);
     margin-bottom: var(--spacing-lg);
     color: var(--color-text);
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .profile-layout {

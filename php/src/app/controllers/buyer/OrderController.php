@@ -32,7 +32,7 @@ class OrderController extends Controller
         $statistics = $this->orderModel->getBuyerStatistics($userId);
         $user = $this->userModel->find($userId);
 
-        if ($this->isAjax()) {
+        if ($this->isAjax() || isset($_GET['ajax'])) {
             $this->json([
                 'success' => true,
                 'orders' => $orders,
@@ -88,7 +88,15 @@ class OrderController extends Controller
     {
         $userId = $_SESSION['user_id'];
         $user = $this->userModel->find($userId);
-        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId);
+
+        $selectedCartItems = $_SESSION['selected_cart_items'] ?? [];
+
+        if (empty($selectedCartItems)) {
+            $this->redirect('/cart');
+            return;
+        }
+
+        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId, $selectedCartItems);
 
         if (empty($cartItemsGrouped)) {
             $this->redirect('/cart');
@@ -115,9 +123,17 @@ class OrderController extends Controller
 
         $userId = $_SESSION['user_id'];
         $user = $this->userModel->find($userId);
-        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId);
+
+        $selectedCartItems = $_SESSION['selected_cart_items'] ?? [];
+
+        if (empty($selectedCartItems)) {
+            $this->json(['success' => false, 'error' => 'No items selected for checkout'], 400);
+            return;
+        }
+
+        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId, $selectedCartItems);
         if (empty($cartItemsGrouped)) {
-            $this->json(['success' => false, 'error' => 'Cart is empty'], 400);
+            $this->json(['success' => false, 'error' => 'Selected items not found'], 400);
             return;
         }
 
@@ -178,7 +194,12 @@ class OrderController extends Controller
                 'balance' => $newBalance
             ]);
 
-            $this->cartModel->clearByUserId($userId);
+            foreach ($selectedCartItems as $cartItemId) {
+                $this->cartModel->delete($cartItemId);
+            }
+
+            unset($_SESSION['selected_cart_items']);
+
             $this->json([
                 'success' => true,
                 'message' => 'Orders created successfully',
