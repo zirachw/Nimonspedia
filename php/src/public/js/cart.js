@@ -1,5 +1,8 @@
+let cartItemToDelete = null;
+
 document.addEventListener('DOMContentLoaded', function() {
     initializeCart();
+    setupDeleteModal();
 });
 
 function initializeCart() {
@@ -8,6 +11,27 @@ function initializeCart() {
     setupCheckoutButton();
     setupCheckboxes();
     updateCartTotals();
+}
+
+function setupDeleteModal() {
+    const confirmBtn = document.getElementById('confirmDeleteCartItem');
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', function() {
+            if (cartItemToDelete) {
+                removeItem(cartItemToDelete);
+                closeDeleteCartItemModal();
+            }
+        });
+    }
+
+    const modal = document.getElementById('deleteCartItemModal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeDeleteCartItemModal();
+            }
+        });
+    }
 }
 
 function setupQuantityControls() {
@@ -20,9 +44,7 @@ function setupQuantityControls() {
             if (currentValue > 1) {
                 updateQuantity(cartId, currentValue - 1, input);
             } else if (currentValue === 1) {
-                if (confirm('Hapus produk ini dari keranjang?')) {
-                    removeItem(cartId);
-                }
+                openDeleteCartItemModal(cartId);
             }
         });
     });
@@ -118,12 +140,25 @@ function setupRemoveButtons() {
     document.querySelectorAll('.btn-remove').forEach(btn => {
         btn.addEventListener('click', function() {
             const cartId = this.getAttribute('data-cart-id');
-
-            if (confirm('Hapus produk ini dari keranjang?')) {
-                removeItem(cartId);
-            }
+            openDeleteCartItemModal(cartId);
         });
     });
+}
+
+function openDeleteCartItemModal(cartId) {
+    cartItemToDelete = cartId;
+    const modal = document.getElementById('deleteCartItemModal');
+    if (modal) {
+        modal.classList.add('show');
+    }
+}
+
+function closeDeleteCartItemModal() {
+    cartItemToDelete = null;
+    const modal = document.getElementById('deleteCartItemModal');
+    if (modal) {
+        modal.classList.remove('show');
+    }
 }
 
 function removeItem(cartId) {
@@ -142,7 +177,7 @@ function removeItem(cartId) {
 
                     const remainingItems = document.querySelectorAll('.cart-item');
                     if (remainingItems.length === 0) {
-                        location.reload();
+                        showEmptyCart();
                     } else {
                         updateCartTotals();
                     }
@@ -162,6 +197,31 @@ function removeItem(cartId) {
         console.error('Error:', error);
         showToast('Terjadi kesalahan saat menghapus produk', 'error');
     });
+}
+
+function showEmptyCart() {
+    const cartItemsSection = document.querySelector('.cart-items-section');
+    if (cartItemsSection) {
+        cartItemsSection.innerHTML = `
+            <div class="empty-cart">
+                <div class="empty-cart-icon"></div>
+                <h2>Wah, keranjang belanjamu kosong</h2>
+                <p>Yuk, isi dengan barang-barang impianmu!</p>
+                <a href="/" class="btn btn-primary">Mulai Belanja</a>
+            </div>
+        `;
+    }
+
+    const totalElement = document.getElementById('cart-total');
+    if (totalElement) {
+        totalElement.textContent = '-';
+    }
+
+    const checkoutBtn = document.getElementById('checkout-btn');
+    if (checkoutBtn) {
+        checkoutBtn.textContent = 'Beli (0)';
+        checkoutBtn.disabled = true;
+    }
 }
 
 function setupCheckboxes() {

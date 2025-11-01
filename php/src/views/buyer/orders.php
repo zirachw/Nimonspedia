@@ -1,6 +1,6 @@
 <?php
 $title = 'Daftar Transaksi - Nimonspedia';
-$styles = ['pages/orders', 'components/modal'];
+$styles = ['pages/orders', 'components/modal', 'components/card'];
 $additionalJS = ['/js/toast.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
@@ -28,6 +28,15 @@ require_once __DIR__ . '/../components/navbar.php';
                 Rejected
             </button>
         </div>
+
+        <div class="results-info">
+            <p>Showing <span id="results-count"><?= count($orders) ?></span> of <span id="total-count"><?= $totalOrders ?></span> orders</p>
+            <select id="items-per-page">
+                <option value="5" <?= ($currentLimit ?? 5) == 5 ? 'selected' : '' ?>>5 per page</option>
+                <option value="10" <?= ($currentLimit ?? 5) == 10 ? 'selected' : '' ?>>10 per page</option>
+            </select>
+        </div>
+
         <div class="orders-list" id="orders-list">
             <?php if (empty($orders)): ?>
                 <div class="empty-state">
@@ -63,14 +72,14 @@ require_once __DIR__ . '/../components/navbar.php';
                                 <span class="total-value">Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></span>
                             </div>
                             <div class="order-actions">
-                                <button class="btn btn-link view-detail-btn" data-order-id="<?= $order['id'] ?>">
-                                    Lihat Detail Transaksi
-                                </button>
                                 <?php if ($order['status'] === 'on_delivery'): ?>
                                     <button class="btn btn-primary confirm-btn" data-order-id="<?= $order['id'] ?>">
                                         Konfirmasi Diterima
                                     </button>
                                 <?php endif; ?>
+                                <button class="btn btn-link view-detail-btn" data-order-id="<?= $order['id'] ?>">
+                                    Lihat Detail Transaksi
+                                </button>
                             </div>
                         </div>
 

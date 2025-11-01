@@ -275,7 +275,7 @@
     margin-top: var(--spacing-sm);
 }
 
-.balance-after .balance-value {
+.balance-after-value {
     font-size: 16px;
     font-weight: var(--font-weight-bold);
     color: var(--color-primary);
@@ -298,10 +298,86 @@
     text-align: center;
 }
 
+.balance-success-box {
+    display: flex;
+    align-items: center;
+    background: #d4edda;
+    border: 1px solid #28a745;
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    margin: var(--spacing-sm) 0;
+    min-height: 44px;
+}
+
+.balance-success-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.success-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    color: #28a745;
+    font-weight: bold;
+}
+
+.success-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #155724;
+    flex: 1;
+}
+
+.balance-after-amount {
+    font-weight: var(--font-weight-bold);
+    color: #28a745;
+    font-size: 14px;
+}
+
+.balance-warning-box {
+    display: flex;
+    align-items: center;
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    min-height: 44px;
+}
+
+.balance-warning-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.warning-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.warning-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #856404;
+    flex: 1;
+}
+
+.warning-text strong {
+    font-weight: var(--font-weight-semibold);
+}
+
 .topup-link {
     color: var(--color-primary);
     font-weight: var(--font-weight-semibold);
     text-decoration: none;
+    font-size: 13px;
 }
 
 .topup-link:hover {
@@ -338,6 +414,28 @@
 
 .summary-total {
     margin-top: var(--spacing-md);
+}
+
+.total-section {
+    margin-bottom: var(--spacing-md);
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.total-label {
+    font-size: 16px;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+.total-value {
+    font-size: 24px;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
 }
 
 .summary-total .summary-label {

@@ -68,30 +68,45 @@ require_once __DIR__ . '/../components/navbar.php';
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
-            <?php if (!empty($cartItems)): ?>
-                <div class="cart-summary">
-                    <h2 class="summary-title">Ringkasan belanja</h2>
+            <div class="cart-summary">
+                <h2 class="summary-title">Ringkasan belanja</h2>
 
-                    <div class="summary-row">
-                        <span class="summary-label">Total</span>
-                        <span class="summary-value" id="cart-total">Rp<?= number_format($total ?? 0, 0, ',', '.') ?></span>
-                    </div>
-
-                    <hr class="summary-divider">
-
-                    <div class="balance-info">
-                        <span class="balance-label">Saldo Anda:</span>
-                        <span class="balance-value">Rp<?= number_format($user['balance'] ?? 0, 0, ',', '.') ?></span>
-                    </div>
-
-                    <button class="btn btn-primary btn-checkout" id="checkout-btn">
-                        Beli (<?= count($cartItems) ?>)
-                    </button>
-
+                <div class="summary-row">
+                    <span class="summary-label">Total</span>
+                    <span class="summary-value" id="cart-total"><?= !empty($cartItems) ? 'Rp' . number_format($total ?? 0, 0, ',', '.') : '-' ?></span>
                 </div>
-            <?php endif; ?>
+
+                <hr class="summary-divider">
+
+                <div class="balance-info">
+                    <span class="balance-label">Saldo Anda:</span>
+                    <span class="balance-value">Rp<?= number_format($user['balance'] ?? 0, 0, ',', '.') ?></span>
+                </div>
+
+                <button class="btn btn-primary btn-checkout" id="checkout-btn" <?= empty($cartItems) ? 'disabled' : '' ?>>
+                    Beli (<?= !empty($cartItems) ? count($cartItems) : 0 ?>)
+                </button>
+
+            </div>
         </div>
 </main>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteCartItemModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Hapus Produk</h3>
+            <button class="modal-close" onclick="closeDeleteCartItemModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Apakah Anda yakin ingin menghapus produk ini dari keranjang?</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteCartItemModal()">Batal</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteCartItem">Hapus</button>
+        </div>
+    </div>
+</div>
 
 <?php require_once __DIR__ . '/../components/topup-modal.php'; ?>
 <?php require_once __DIR__ . '/../components/footer.php'; ?>
