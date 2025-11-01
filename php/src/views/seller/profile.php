@@ -1,9 +1,9 @@
 <?php
 $title = 'Profile - ' . htmlspecialchars($data['store']['name'] ?? 'Seller');
-$styles = ['base/typography', 'utilities/common', 'pages/seller-common', 'pages/seller-profile', 'pages/register', 'utilities/image-crop'];
+$styles = ['base/typography', 'utilities/common', 'pages/seller-common', 'pages/seller-profile', 'pages/register', 'utilities/image-crop', 'pages/profile'];
 $externalStyles = ['https://cdn.quilljs.com/1.3.6/quill.snow.css'];
 $externalScripts = ['https://cdn.quilljs.com/1.3.6/quill.min.js'];
-$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/validation.js', '/js/rich-text.js', '/js/image-crop.js'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/validation.js', '/js/rich-text.js', '/js/image-crop.js', '/js/profile.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
@@ -100,37 +100,63 @@ require_once __DIR__ . '/../components/navbar.php';
         <div class="tab-content" id="security">
             <div class="profile-card">
                 <h2>Change Password</h2>
-                <div class="info-note">
+                <!-- <div class="info-note">
                     <strong>Security Tip:</strong> New password must contain 8 characters with uppercase, lowercase, number, and symbol.
-                </div>
+                </div> -->
                 <form id="passwordForm">
                     <div class="form-group">
-                        <label for="current_password">Current Password *</label>
+                        <label for="current-password">Current Password *</label>
                         <div class="password-wrapper">
-                            <input type="password" id="current_password" name="current_password" required>
-                            <button type="button" class="toggle-password">👁️‍🗨️</button>
+                            <input type="password" id="current-password" name="current_password" required>
+                            <button type="button" class="password-toggle" data-target="current-password">👁️‍🗨️</button>
                         </div>
                         <span class="error-message" id="current_password-error"></span>
                     </div>
 
                     <div class="form-group">
-                        <label for="new_password">New Password *</label>
+                        <label for="new-password">New Password *</label>
                         <div class="password-wrapper">
-                            <input type="password" id="new_password" name="new_password">
-                            <button type="button" class="toggle-password">👁️‍🗨️</button>
+                            <input type="password" id="new-password" name="new_password">
+                            <button type="button" class="password-toggle" data-target="new-password">👁️‍🗨️</button>
                         </div>
-                        <div class="password-strength">
+                        <!-- <div class="password-strength">
                             <div class="strength-bar"></div>
                             <span class="strength-text"></span>
-                        </div>
+                        </div> -->
                         <span class="error-message" id="new_password-error"></span>
                     </div>
 
+                    <div class="password-requirements">
+                        <p class="requirement-title">Password harus memenuhi:</p>
+                        <ul class="requirement-list">
+                            <li class="requirement-item" data-requirement="length">
+                                <span class="requirement-icon">○</span>
+                                Minimal 8 karakter
+                            </li>
+                            <li class="requirement-item" data-requirement="uppercase">
+                                <span class="requirement-icon">○</span>
+                                Huruf besar (A-Z)
+                            </li>
+                            <li class="requirement-item" data-requirement="lowercase">
+                                <span class="requirement-icon">○</span>
+                                Huruf kecil (a-z)
+                            </li>
+                            <li class="requirement-item" data-requirement="number">
+                                <span class="requirement-icon">○</span>
+                                Angka (0-9)
+                            </li>
+                            <li class="requirement-item" data-requirement="symbol">
+                                <span class="requirement-icon">○</span>
+                                Simbol (!@#$%^&*)
+                            </li>
+                        </ul>
+                    </div>
+
                     <div class="form-group">
-                        <label for="confirm_password">Confirm New Password *</label>
+                        <label for="confirm-password">Confirm New Password *</label>
                         <div class="password-wrapper">
-                            <input type="password" id="confirm_password" name="confirm_password" required>
-                            <button type="button" class="toggle-password">👁️‍🗨️</button>
+                            <input type="password" id="confirm-password" name="confirm_password" required>
+                            <button type="button" class="password-toggle" data-target="confirm-password">👁️‍🗨️</button>
                         </div>
                         <span class="error-message" id="confirm_password-error"></span>
                     </div>
@@ -337,12 +363,45 @@ require_once __DIR__ . '/../components/navbar.php';
             });
         });
 
-        // Password strength indicator
+        // Password strength indicator and requirement validation
         const newPasswordField = document.getElementById('new_password');
         if (newPasswordField) {
             newPasswordField.addEventListener('input', function() {
+                validatePasswordRequirements(this.value);
                 updatePasswordStrength(this.value);
             });
+        }
+
+        // Validate individual password requirements
+        function validatePasswordRequirements(password) {
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                number: /[0-9]/.test(password),
+                symbol: /[!@#$%^&*]/.test(password)
+            };
+
+            Object.keys(requirements).forEach(key => {
+                const item = document.querySelector(`.requirement-item[data-requirement="${key}"]`);
+                if (item) {
+                    if (requirements[key]) {
+                        item.classList.add('met');
+                        const icon = item.querySelector('.requirement-icon');
+                        if (icon) {
+                            icon.textContent = '✓';
+                        }
+                    } else {
+                        item.classList.remove('met');
+                        const icon = item.querySelector('.requirement-icon');
+                        if (icon) {
+                            icon.textContent = '○';
+                        }
+                    }
+                }
+            });
+
+            return Object.values(requirements).every(v => v);
         }
 
         function updatePasswordStrength(password) {
@@ -448,6 +507,15 @@ require_once __DIR__ . '/../components/navbar.php';
                     const strengthText = document.querySelector('.strength-text');
                     if (strengthBar) strengthBar.className = 'strength-bar';
                     if (strengthText) strengthText.textContent = '';
+                    
+                    // Reset password requirements
+                    document.querySelectorAll('.requirement-item').forEach(item => {
+                        item.classList.remove('met');
+                        const icon = item.querySelector('.requirement-icon');
+                        if (icon) {
+                            icon.textContent = '○';
+                        }
+                    });
                     
                     // Add temporary success border to form
                     const passwordCard = this.closest('.profile-card');
