@@ -200,6 +200,8 @@ require_once __DIR__ . '/../components/navbar.php';
             <?php endif; ?>
         </div>
 </main>
-
 </body>
+
+<?php require_once __DIR__ . '/../components/footer.php'; ?>
+
 </html>
