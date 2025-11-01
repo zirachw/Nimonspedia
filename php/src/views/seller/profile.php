@@ -404,42 +404,42 @@ require_once __DIR__ . '/../components/navbar.php';
             return Object.values(requirements).every(v => v);
         }
 
-        function updatePasswordStrength(password) {
-            const strengthBar = document.querySelector('.strength-bar');
-            const strengthText = document.querySelector('.strength-text');
+        // function updatePasswordStrength(password) {
+        //     const strengthBar = document.querySelector('.strength-bar');
+        //     const strengthText = document.querySelector('.strength-text');
 
-            if (!strengthBar || !strengthText) return;
+        //     if (!strengthBar || !strengthText) return;
 
-            if (!password) {
-                strengthBar.className = 'strength-bar';
-                strengthText.textContent = '';
-                return;
-            }
+        //     if (!password) {
+        //         strengthBar.className = 'strength-bar';
+        //         strengthText.textContent = '';
+        //         return;
+        //     }
 
-            let strength = 0;
-            if (password.length >= 8) strength++;
-            if (/[A-Z]/.test(password)) strength++;
-            if (/[a-z]/.test(password)) strength++;
-            if (/[0-9]/.test(password)) strength++;
-            if (/[^A-Za-z0-9]/.test(password)) strength++;
+        //     let strength = 0;
+        //     if (password.length >= 8) strength++;
+        //     if (/[A-Z]/.test(password)) strength++;
+        //     if (/[a-z]/.test(password)) strength++;
+        //     if (/[0-9]/.test(password)) strength++;
+        //     if (/[^A-Za-z0-9]/.test(password)) strength++;
 
-            strengthBar.className = 'strength-bar';
-            strengthText.className = 'strength-text';
+        //     strengthBar.className = 'strength-bar';
+        //     strengthText.className = 'strength-text';
 
-            if (strength < 3) {
-                strengthBar.classList.add('weak');
-                strengthText.classList.add('weak');
-                strengthText.textContent = 'Weak password';
-            } else if (strength < 5) {
-                strengthBar.classList.add('medium');
-                strengthText.classList.add('medium');
-                strengthText.textContent = 'Medium password';
-            } else {
-                strengthBar.classList.add('strong');
-                strengthText.classList.add('strong');
-                strengthText.textContent = 'Strong password';
-            }
-        }
+        //     if (strength < 3) {
+        //         strengthBar.classList.add('weak');
+        //         strengthText.classList.add('weak');
+        //         strengthText.textContent = 'Weak password';
+        //     } else if (strength < 5) {
+        //         strengthBar.classList.add('medium');
+        //         strengthText.classList.add('medium');
+        //         strengthText.textContent = 'Medium password';
+        //     } else {
+        //         strengthBar.classList.add('strong');
+        //         strengthText.classList.add('strong');
+        //         strengthText.textContent = 'Strong password';
+        //     }
+        // }
 
         // Password Form
         document.getElementById('passwordForm').addEventListener('submit', async function(e) {
