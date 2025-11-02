@@ -33,22 +33,18 @@ class ProductManagementController extends Controller
             return;
         }
 
-        // Get filter parameters
         $search = $_GET['search'] ?? '';
         $categoryIds = $_GET['category'] ?? [];
         $sortBy = $_GET['sort'] ?? 'created_at';
         $sortOrder = $_GET['order'] ?? 'desc';
         $includeDeleted = isset($_GET['include_deleted']) ? filter_var($_GET['include_deleted'], FILTER_VALIDATE_BOOLEAN) : true;
 
-        // Ensure categoryIds is an array
         if (!is_array($categoryIds)) {
             $categoryIds = $categoryIds ? [$categoryIds] : [];
         }
 
-        // Convert to integers and filter out invalid values
         $categoryIds = array_filter(array_map('intval', $categoryIds));
 
-        // Validate sort parameters
         $validSortFields = ['product_name', 'price', 'stock', 'created_at'];
         $validSortOrders = ['asc', 'desc'];
         
@@ -59,7 +55,6 @@ class ProductManagementController extends Controller
             $sortOrder = 'desc';
         }
 
-        // Build filters
         $filters = [
             'store_id' => $store['id'],
             'include_deleted' => $includeDeleted
@@ -78,10 +73,8 @@ class ProductManagementController extends Controller
 
         $products = $this->productModel->findByStoreWithFilters($filters);
 
-        // Get all categories for dropdown
         $categories = $this->categoryModel->getAll();
 
-        // Handle AJAX request (check both header and query param)
         if ($this->isAjax() || isset($_GET['ajax'])) {
             $this->json([
                 'success' => true,
@@ -164,15 +157,12 @@ class ProductManagementController extends Controller
 
         $productId = $this->productModel->insert($productData);
 
-        // Handle multiple categories
         $categoryIds = [];
-        
-        // Get category IDs from form (array of IDs)
+
         if (!empty($_POST['category_ids']) && is_array($_POST['category_ids'])) {
             $categoryIds = array_map('intval', $_POST['category_ids']);
         }
 
-        // Attach categories to product
         if (!empty($categoryIds)) {
             $this->categoryModel->syncProductCategories($productId, $categoryIds);
         }
@@ -278,15 +268,12 @@ class ProductManagementController extends Controller
 
         $success = $this->productModel->updateProduct((int)$productId, $updateData);
 
-        // Handle multiple categories
         $categoryIds = [];
-        
-        // Get category IDs from form (array of IDs)
+
         if (!empty($_POST['category_ids']) && is_array($_POST['category_ids'])) {
             $categoryIds = array_map('intval', $_POST['category_ids']);
         }
 
-        // Update categories
         $this->categoryModel->syncProductCategories((int)$productId, $categoryIds);
 
         if ($this->isAjax()) {

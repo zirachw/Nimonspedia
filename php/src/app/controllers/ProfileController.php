@@ -144,7 +144,6 @@ class ProfileController extends Controller
 
     public function topup(): void
     {
-        // Only buyers can top-up
         if ($this->isSeller()) {
             $this->json(['success' => false, 'error' => 'Sellers cannot top-up balance'], 403);
             return;
@@ -194,7 +193,6 @@ class ProfileController extends Controller
 
     public function updateStore(): void
     {
-        // Only sellers can update store
         if (!$this->isSeller()) {
             $this->redirect('/');
             return;

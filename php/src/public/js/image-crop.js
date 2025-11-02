@@ -127,7 +127,6 @@ class ImageCropper {
       this.resizeHandle = null;
     });
 
-    // Image load
     this.image.addEventListener("load", () => {
       this.imageNaturalWidth = this.image.naturalWidth;
       this.imageNaturalHeight = this.image.naturalHeight;

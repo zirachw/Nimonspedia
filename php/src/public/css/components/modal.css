@@ -197,7 +197,7 @@
   margin-bottom: 8px;
 }
 
-/* Invalid Products Modal Styles */
+
 .modal-description {
   margin-bottom: var(--spacing-md);
   color: var(--color-text);
@@ -231,7 +231,7 @@
 
 .invalid-product-info {
   flex: 1;
-  min-width: 0; /* Allow flex child to shrink below content size */
+  min-width: 0;
 }
 
 .invalid-product-name {
@@ -272,7 +272,7 @@
   overflow-wrap: break-word;
 }
 
-/* Checkout Confirmation Modal Styles */
+
 .checkout-summary {
   margin-top: var(--spacing-md);
   padding: var(--spacing-md);

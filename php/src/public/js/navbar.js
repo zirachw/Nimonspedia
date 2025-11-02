@@ -46,49 +46,4 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-
-    // function updateCartCount() {
-    //     const cartBadge = document.getElementById('cart-count');
-    //     if (!cartBadge) return;
-
-    //     ajax('/api/cart/productCount', {
-    //         method: 'GET',
-    //         onSuccess: function(data) {
-    //             cartBadge.textContent = data.count || 0;
-    //             cartBadge.style.display = data.count > 0 ? 'block' : 'none';
-    //         },
-    //         onError: function(error) {
-    //             console.error('Error fetching cart count:', error);
-    //         }
-    //     });
-    // }
-
-    // if (document.getElementById('cart-count')) {
-    //     setInterval(updateCartCount, 30000);
-    // }
-
-    // function updateStoreBalance() {
-    //     const balanceElement = document.getElementById('store-balance');
-    //     if (!balanceElement) return;
-
-    //     ajax('/api/seller/balance', {
-    //         method: 'GET',
-    //         onSuccess: function(data) {
-    //             const formattedBalance = new Intl.NumberFormat('id-ID', {
-    //                 style: 'currency',
-    //                 currency: 'IDR',
-    //                 minimumFractionDigits: 0
-    //             }).format(data.balance || 0);
-    //             balanceElement.textContent = formattedBalance;
-    //         },
-    //         onError: function(error) {
-    //             console.error('Error fetching store balance:', error);
-    //         }
-    //     });
-    // }
-
-    // if (document.getElementById('store-balance')) {
-    //     updateStoreBalance();
-    //     setInterval(updateStoreBalance, 30000);
-    // }
 });

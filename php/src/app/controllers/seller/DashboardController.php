@@ -22,35 +22,28 @@ class DashboardController extends Controller
             return;
         }
 
-        // Get seller's store
         $store = $this->storeModel->findByUserId($userId);
 
         if (!$store) {
-            // No store found, redirect to create store
             $this->redirect('/seller/store/create');
             return;
         }
 
-        // Get order statistics
         $orderStats = $this->orderModel->getStoreOrderStats($store['id']);
 
-        // Sync store balance with total income from received orders
         $totalIncome = $orderStats['received']['total_amount'];
         if ($store['balance'] != $totalIncome) {
             $this->storeModel->update($store['id'], ['balance' => $totalIncome]);
             $store['balance'] = $totalIncome;
         }
 
-        // Get recent orders
         $recentOrders = $this->orderModel->getByStore($store['id']);
         $recentOrders = array_slice($recentOrders, 0, 10);
 
-        // Get products count
         $products = $this->productModel->findByStore($store['id']);
         $totalProducts = count($products);
         $lowStockProducts = array_filter($products, fn($p) => $p['stock'] < 10);
 
-        // Get total products sold
         $totalProductsSold = $this->orderModel->getTotalProductsSold($store['id']);
 
         $data = [

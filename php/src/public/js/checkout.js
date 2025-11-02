@@ -80,7 +80,6 @@ function setupCheckoutButton() {
         showToast("Insufficient balance. Please top-up first.", "warning");
         return;
       }
-      // Show modal directly - validation happens on process
       modal.classList.add("show");
     });
   }
@@ -207,7 +206,6 @@ function createInvalidProductsModal() {
   `;
   document.body.appendChild(modal);
 
-  // Event delegation for delete buttons
   modal.querySelector(".invalid-products-list").addEventListener("click", function (e) {
     if (e.target.classList.contains("delete-invalid-btn")) {
       const cartId = e.target.dataset.cartId;
@@ -215,7 +213,6 @@ function createInvalidProductsModal() {
     }
   });
 
-  // Close handlers
   modal
     .querySelector("#cancel-invalid-modal-checkout")
     .addEventListener("click", () => closeInvalidProductsModal());
@@ -239,13 +236,12 @@ function deleteInvalidProductFromCheckout(cartId, modal) {
   ajax(`/api/cart/remove/${cartId}`, {
     method: "POST",
     onSuccess: function (data) {
-      // Remove from modal
+
       const modalItem = modal.querySelector(`.invalid-product-item[data-cart-id="${cartId}"]`);
       if (modalItem) {
         modalItem.remove();
       }
 
-      // Remove from checkout page display
       const checkoutItem =
         document.querySelector(`.checkout-item[data-cart-id="${cartId}"]`) ||
         document.querySelector(`.checkout-item[data-product-id="${modalItem?.dataset.productId}"]`);
@@ -253,34 +249,28 @@ function deleteInvalidProductFromCheckout(cartId, modal) {
         const storeSection = checkoutItem.closest(".store-section");
         checkoutItem.remove();
 
-        // Check if store section is now empty
         if (storeSection && storeSection.querySelectorAll(".checkout-item").length === 0) {
           storeSection.remove();
         }
       }
 
-      // Update cart count
       const cartCountElement = document.getElementById("cart-count");
       if (cartCountElement && data.productCount !== undefined) {
         cartCountElement.textContent = data.productCount;
       }
 
-      // Check if any invalid products remain in modal
       const remainingInvalid = modal.querySelectorAll(".invalid-product-item").length;
       if (remainingInvalid === 0) {
         closeInvalidProductsModal();
 
-        // Redirect to cart page after deleting all invalid products
         window.location.href = "/cart";
       }
     },
     onError: function (error) {
-      // Error already shown by ajax wrapper
     },
   });
 }
 
-// Reload page after successful top-up to refresh balance
 document.addEventListener("topUpSuccess", function (event) {
   location.reload();
 });

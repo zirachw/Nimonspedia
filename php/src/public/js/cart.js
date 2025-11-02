@@ -331,7 +331,6 @@ function createInvalidProductsModal() {
     `;
   document.body.appendChild(modal);
 
-  // Event delegation for delete buttons
   modal.querySelector(".invalid-products-list").addEventListener("click", function (e) {
     if (e.target.classList.contains("delete-invalid-btn")) {
       const cartId = e.target.dataset.cartId;
@@ -339,7 +338,6 @@ function createInvalidProductsModal() {
     }
   });
 
-  // Close handlers
   modal
     .querySelector("#cancel-invalid-modal")
     .addEventListener("click", () => closeInvalidProductsModal());
@@ -363,45 +361,38 @@ function deleteInvalidProduct(cartId, modal) {
   ajax(`/api/cart/remove/${cartId}`, {
     method: "POST",
     onSuccess: function (data) {
-      // Remove from modal
+
       const modalItem = modal.querySelector(`.invalid-product-item[data-cart-id="${cartId}"]`);
       if (modalItem) {
         modalItem.remove();
       }
 
-      // Remove from cart display
       const cartItem = document.querySelector(`.cart-item[data-cart-id="${cartId}"]`);
       if (cartItem) {
         cartItem.remove();
       }
 
-      // Update cart count
       if (data.productCount !== undefined) {
         updateCartCount(data.productCount);
       }
 
-      // Update selected items list
       const selectedItems = JSON.parse(modal.dataset.selectedItems || "[]");
       const updatedItems = selectedItems.filter((id) => id !== parseInt(cartId));
       modal.dataset.selectedItems = JSON.stringify(updatedItems);
 
-      // Check if any invalid products remain in modal
       const remainingInvalid = modal.querySelectorAll(".invalid-product-item").length;
       if (remainingInvalid === 0) {
         closeInvalidProductsModal();
 
-        // Check if any cart items remain
         const remainingCartItems = document.querySelectorAll(".cart-item").length;
         if (remainingCartItems === 0) {
           showEmptyCart();
         } else {
-          // Reload page to refresh cart state
           location.reload();
         }
       }
     },
     onError: function (error) {
-      // Error already shown by ajax wrapper
     },
   });
 }

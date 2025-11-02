@@ -171,12 +171,12 @@
   }
 }
 
-/* Hidden input for form submission */
+
 .category-hidden-input {
   display: none;
 }
 
-/* Empty state */
+
 .category-tags:empty::before {
   content: "Type to search or add categories...";
   color: #999;
@@ -187,7 +187,7 @@
   content: none;
 }
 
-/* Scrollbar styling for suggestions */
+
 .category-suggestions::-webkit-scrollbar {
   width: 8px;
 }

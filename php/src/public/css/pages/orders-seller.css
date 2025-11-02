@@ -54,7 +54,7 @@
   font-size: 0.8125rem;
 }
 
-/* Buyer name column */
+
 .orders-table td:nth-child(3) {
   max-width: 120px;
   white-space: nowrap;
@@ -62,7 +62,7 @@
   text-overflow: ellipsis;
 }
 
-/* Product list column */
+
 .orders-table td:nth-child(4) {
   max-width: 250px;
 }

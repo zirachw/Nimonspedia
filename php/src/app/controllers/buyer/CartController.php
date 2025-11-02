@@ -202,9 +202,7 @@ class CartController extends Controller
         }
     }
 
-    /**
-     * Validate selected cart items for availability and stock, then save to session - API endpoint
-     */
+
     public function process(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -222,18 +220,15 @@ class CartController extends Controller
             return;
         }
 
-        // Get all cart items with product info (including soft-deleted products for validation)
         $allCartItems = $this->cartModel->getByUserIdWithDeleted($userId);
         $cartItemsMap = [];
         foreach ($allCartItems as $item) {
             $cartItemsMap[$item['id']] = $item;
         }
 
-        // Validate ownership and stock
         $invalidProducts = [];
         foreach ($selectedItems as $cartId) {
             if (!isset($cartItemsMap[$cartId])) {
-                // Cart item was deleted - treat as invalid product
                 $invalidProducts[] = [
                     'cart_item_id' => $cartId,
                     'product_id' => null,
@@ -246,7 +241,7 @@ class CartController extends Controller
 
             $cartItem = $cartItemsMap[$cartId];
             
-            // Check if product is soft-deleted
+            // if product is soft-deleted
             if ($cartItem['deleted_at'] !== null) {
                 $invalidProducts[] = [
                     'cart_item_id' => $cartItem['id'],
@@ -281,7 +276,6 @@ class CartController extends Controller
             }
         }
 
-        // If invalid products found, return them
         if (!empty($invalidProducts)) {
             $this->json([
                 'success' => false,
@@ -291,7 +285,6 @@ class CartController extends Controller
             return;
         }
 
-        // All valid - save selected items to session
         $_SESSION['selected_cart_items'] = array_map('intval', $selectedItems);
 
         $this->json([

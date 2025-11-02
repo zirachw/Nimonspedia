@@ -11,7 +11,7 @@ function openTopupModal() {
       currentBalanceDisplay.textContent = "Rp" + formatNumber(currentBalance);
     }
     updateTopupDisplay(0);
-    validateTopupAmount(); // Disable button on open
+    validateTopupAmount();
     modal.classList.add("show");
   }
 }
@@ -66,7 +66,7 @@ function setupQuickAmountButtons() {
       if (amountInput) {
         amountInput.value = amount;
         updateTopupDisplay(amount);
-        validateTopupAmount(); // Validate after selecting quick amount
+        validateTopupAmount();
       }
       quickAmountBtns.forEach((b) => b.classList.remove("active"));
       this.classList.add("active");
@@ -80,7 +80,7 @@ function setupAmountInput() {
     amountInput.addEventListener("input", function () {
       const amount = parseInt(this.value) || 0;
       updateTopupDisplay(amount);
-      validateTopupAmount(); // Validate on every input
+      validateTopupAmount();
       document.querySelectorAll(".quick-amount-btn").forEach((btn) => {
         btn.classList.remove("active");
       });
@@ -107,7 +107,7 @@ function validateTopupAmount() {
   const confirmBtn = document.getElementById("confirm-topup");
   const amount = parseInt(amountInput.value) || 0;
 
-  // Enable button only if amount is between 10,000 and 10,000,000
+
   if (confirmBtn) {
     confirmBtn.disabled = amount < 10000 || amount > 10000000;
   }

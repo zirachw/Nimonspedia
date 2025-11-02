@@ -314,7 +314,6 @@ function updatePagination(pagination) {
 
   let html = "";
 
-  // Previous buttons
   if (currentPage > 1) {
     html += `<button class="pagination-btn" data-page="1" title="First">«</button>`;
     html += `<button class="pagination-btn" data-page="${
@@ -322,14 +321,12 @@ function updatePagination(pagination) {
     }" title="Previous">‹</button>`;
   }
 
-  // Page numbers
   for (let i = startPage; i <= endPage; i++) {
     html += `<button class="pagination-btn ${
       i === currentPage ? "active" : ""
     }" data-page="${i}">${i}</button>`;
   }
 
-  // Next buttons
   if (currentPage < totalPages) {
     html += `<button class="pagination-btn" data-page="${currentPage + 1}" title="Next">›</button>`;
     html += `<button class="pagination-btn" data-page="${totalPages}" title="Last">»</button>`;

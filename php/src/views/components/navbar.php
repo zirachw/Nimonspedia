@@ -16,7 +16,7 @@ if ($isLoggedIn && $isBuyer) {
     }
 }
 
-// Always fetch the logged-in seller's own store data for navbar display
+
 $navbarStore = null;
 $storeBalance = 0;
 if ($isSeller) {

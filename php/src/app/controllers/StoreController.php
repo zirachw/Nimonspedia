@@ -56,7 +56,7 @@ class StoreController extends Controller
         $total = $this->productModel->countTotal(array_merge($filters, ['search' => $search]));
         $totalPages = ceil($total / $pagination['limit']);
 
-        // Handle API request
+
         if ($this->isAjax()) {
             $this->json([
                 'products' => $products,

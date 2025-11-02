@@ -16,32 +16,27 @@ function initializeCategoryDropdown() {
 
   if (!categoryDropdownBtn || !categoryDropdownMenu) return;
 
-  // Toggle dropdown
   categoryDropdownBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     toggleDropdown();
   });
 
-  // Close dropdown when clicking outside
   document.addEventListener("click", function (e) {
     if (!categoryDropdownMenu.contains(e.target) && e.target !== categoryDropdownBtn) {
       closeDropdown();
     }
   });
 
-  // Prevent dropdown from closing when clicking inside
   categoryDropdownMenu.addEventListener("click", function (e) {
     e.stopPropagation();
   });
 
-  // Update label when checkboxes change
   categoryCheckboxes.forEach((checkbox) => {
     checkbox.addEventListener("change", function () {
       updateDropdownLabel();
     });
   });
 
-  // Initialize dropdown label
   updateDropdownLabel();
 }
 
@@ -88,7 +83,6 @@ function initializeFilters() {
   const applyButton = document.getElementById("apply-filters");
   const clearButton = document.getElementById("clear-filters");
 
-  // Debounced search
   if (searchInput) {
     searchInput.addEventListener("input", function () {
       clearTimeout(debounceTimer);
@@ -98,12 +92,10 @@ function initializeFilters() {
     });
   }
 
-  // Apply filters button
   if (applyButton) {
     applyButton.addEventListener("click", applyFilters);
   }
 
-  // Clear filters button
   if (clearButton) {
     clearButton.addEventListener("click", function () {
       if (searchInput) searchInput.value = "";
@@ -119,22 +111,18 @@ function initializeFilters() {
     });
   }
 
-  // Auto-apply on category checkbox change
   categoryCheckboxes.forEach((checkbox) => {
     checkbox.addEventListener("change", applyFilters);
   });
 
-  // Auto-apply on include deleted checkbox change
   if (includeDeletedCheckbox) {
     includeDeletedCheckbox.addEventListener("change", applyFilters);
   }
 
-  // Auto-apply on sort dropdown change
   if (sortFilter) {
     sortFilter.addEventListener("change", applyFilters);
   }
 
-  // Toggle sort order button
   if (sortOrderBtn) {
     sortOrderBtn.addEventListener("click", function () {
       const currentOrder = this.getAttribute("data-order");
@@ -376,7 +364,7 @@ function confirmDelete() {
   });
 }
 
-// Close modal when clicking outside
+
 window.addEventListener("click", function (event) {
   const modal = document.getElementById("deleteModal");
   if (event.target === modal) {

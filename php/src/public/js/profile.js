@@ -14,7 +14,6 @@ document.addEventListener("DOMContentLoaded", function () {
     setupSellerFeatures();
   }
 
-  // Display session messages as toasts
   displaySessionMessages();
 });
 
@@ -56,7 +55,6 @@ function setupTabs(isSeller) {
       link.classList.add("active");
       document.getElementById(targetTab).classList.add("active");
 
-      // Initialize Quill when store tab is opened (same pattern as register.js step 3)
       if (targetTab === "store-panel" && isSeller) {
         const editorElement = document.getElementById("store-description-editor");
 
@@ -66,14 +64,12 @@ function setupTabs(isSeller) {
               placeholder: "Enter your store description...",
             });
 
-            // Set initial content from textarea
             const storeDescriptionTextarea = document.getElementById("store-description-textarea");
             const initialContent = storeDescriptionTextarea.value;
             if (initialContent) {
               storeQuillEditor.root.innerHTML = initialContent;
             }
 
-            // Sync Quill content to hidden textarea
             storeQuillEditor.on("text-change", function () {
               storeDescriptionTextarea.value = storeQuillEditor.root.innerHTML;
             });
@@ -213,11 +209,9 @@ function submitPasswordUpdate() {
   const form = document.getElementById("password-form");
   const isSeller = document.getElementById("store-panel") !== null;
 
-  // For seller, need to add personal info fields to password update
   if (isSeller) {
     const personalForm = document.getElementById("profile-form");
     if (personalForm) {
-      // Create hidden inputs for personal info
       const fullNameInput = document.createElement("input");
       fullNameInput.type = "hidden";
       fullNameInput.name = "full_name";
@@ -239,7 +233,6 @@ function submitPasswordUpdate() {
 function submitStoreUpdate() {
   const form = document.getElementById("store-form");
 
-  // Add cropped logo file if exists
   if (croppedLogoFile) {
     const logoInput = document.getElementById("store-logo");
     const dt = new DataTransfer();
@@ -338,7 +331,6 @@ function setupModals() {
     });
   }
 
-  // Store modal
   const storeModal = document.getElementById("store-confirm-modal");
   const closeStoreBtn = document.getElementById("close-store-modal");
   const cancelStoreBtn = document.getElementById("cancel-store-update");
@@ -366,27 +358,22 @@ function setupSellerFeatures() {
   initializeImageCropper();
   setupLogoUpload();
   setupStoreForm();
-
-  // Don't initialize on page load - wait for tab to be clicked
-  // The setupTabs() function will handle initialization when store tab is opened
 }
 
 function initializeImageCropper() {
   logoCropper = new ImageCropper({
     targetWidth: 400,
     targetHeight: 400,
-    aspectRatio: 1, // Square
+    aspectRatio: 1,
     onSave: (file, dataUrl) => {
       croppedLogoFile = file;
       document.getElementById("croppedLogoData").value = dataUrl;
 
-      // Update logo preview
       const logoPreviewImg = document.getElementById("logoPreviewImg");
       if (logoPreviewImg) {
         logoPreviewImg.src = dataUrl;
       }
 
-      // Update button text
       const editBtn = document.getElementById("btnEditLogo");
       if (editBtn) {
         editBtn.textContent = "Change Logo";
@@ -396,7 +383,6 @@ function initializeImageCropper() {
       showToast('Logo cropped successfully. Click "Update Store" to save.', "success");
     },
     onCancel: () => {
-      // Remove logo - reset to placeholder
       const logoPreviewImg = document.getElementById("logoPreviewImg");
       if (logoPreviewImg) {
         logoPreviewImg.src = "/assets/logo-placeholder.png";
@@ -413,13 +399,12 @@ function initializeImageCropper() {
       showToast('Logo will be removed. Click "Update Store" to save changes.', "info");
     },
     onClose: () => {
-      // Just close without doing anything
     },
   });
 }
 
 function setupLogoUpload() {
-  // Edit logo button
+
   const editLogoBtn = document.getElementById("btnEditLogo");
   if (editLogoBtn) {
     editLogoBtn.addEventListener("click", function () {
@@ -427,7 +412,6 @@ function setupLogoUpload() {
     });
   }
 
-  // Handle file selection
   const storeLogoInput = document.getElementById("store-logo");
   if (storeLogoInput) {
     storeLogoInput.addEventListener("change", function (e) {
@@ -435,7 +419,6 @@ function setupLogoUpload() {
       if (file && logoCropper) {
         logoCropper.open(file);
       }
-      // Reset the input so the same file can be selected again
       e.target.value = "";
     });
   }

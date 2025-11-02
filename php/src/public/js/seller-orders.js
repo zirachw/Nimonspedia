@@ -40,7 +40,7 @@ function initializeOrderActions() {
 }
 
 function showConfirmModal(title, message, onConfirm, isDanger = false) {
-  // Create modal if it doesn't exist
+
   let modal = document.getElementById("confirmModal");
   if (!modal) {
     modal = document.createElement("div");
@@ -65,18 +65,15 @@ function showConfirmModal(title, message, onConfirm, isDanger = false) {
     document.body.appendChild(modal);
   }
 
-  // Update content
   document.getElementById("confirmModalTitle").textContent = title;
   document.getElementById("confirmModalMessage").textContent = message;
 
   const confirmBtn = document.getElementById("confirmModalBtn");
   confirmBtn.className = isDanger ? "btn btn-danger" : "btn btn-primary";
 
-  // Remove old event listeners by cloning
   const newConfirmBtn = confirmBtn.cloneNode(true);
   confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
 
-  // Add new event listener
   newConfirmBtn.addEventListener("click", function () {
     closeConfirmModal();
     onConfirm();
@@ -92,7 +89,6 @@ function closeConfirmModal() {
   }
 }
 
-// Close modal when clicking outside
 document.addEventListener("click", function (e) {
   const modal = document.getElementById("confirmModal");
   if (modal && e.target === modal) {
@@ -134,7 +130,6 @@ function showRejectModal(orderId, button) {
     document.body.appendChild(modal);
   }
 
-  // Clear previous input
   document.getElementById("rejectReason").value = "";
   document.getElementById("rejectReasonError").style.display = "none";
 
@@ -205,7 +200,6 @@ function showShipModal(orderId, button) {
     document.body.appendChild(modal);
   }
 
-  // Set minimum date to today
   const today = new Date().toISOString().split("T")[0];
   const dateInput = document.getElementById("deliveryDate");
   dateInput.min = today;
@@ -250,7 +244,6 @@ function closeShipModal() {
 }
 
 function initializeAjaxFiltering() {
-  // Handle search input
   const searchInput = document.getElementById("order-search-input");
   if (searchInput) {
     let searchTimeout;
@@ -266,34 +259,29 @@ function initializeAjaxFiltering() {
           urlParams.delete("search");
         }
 
-        // Reset to page 1 when searching
         urlParams.delete("page");
 
         loadOrders(urlParams.toString());
-      }, 500); // Debounce 500ms
+      }, 500);
     });
   }
 
-  // Handle items per page dropdown
   const itemsPerPageSelect = document.getElementById("items-per-page");
   if (itemsPerPageSelect) {
     itemsPerPageSelect.addEventListener("change", function () {
       const urlParams = new URLSearchParams(window.location.search);
       urlParams.set("limit", this.value);
-      urlParams.delete("page"); // Reset to page 1 when changing limit
+      urlParams.delete("page");
       loadOrders(urlParams.toString());
     });
   }
 
-  // Handle status tab clicks
   const statusTabs = document.querySelectorAll(".status-tab");
   statusTabs.forEach((tab) => {
     tab.addEventListener("click", function (e) {
       e.preventDefault();
 
-      // Remove active class from all tabs
       statusTabs.forEach((t) => t.classList.remove("active"));
-      // Add active class to clicked tab
       this.classList.add("active");
 
       const status = this.getAttribute("data-status");
@@ -303,13 +291,11 @@ function initializeAjaxFiltering() {
         urlParams.set("status", status);
       }
 
-      // Preserve search if exists
       const searchInput = document.getElementById("order-search-input");
       if (searchInput && searchInput.value.trim()) {
         urlParams.set("search", searchInput.value.trim());
       }
 
-      // Preserve limit if exists
       const currentLimit = new URLSearchParams(window.location.search).get("limit");
       if (currentLimit) {
         urlParams.set("limit", currentLimit);
@@ -319,7 +305,6 @@ function initializeAjaxFiltering() {
     });
   });
 
-  // Handle pagination clicks
   document.addEventListener("click", function (e) {
     if (e.target.closest(".pagination-btn:not(.disabled)")) {
       e.preventDefault();
@@ -338,14 +323,12 @@ function loadOrders(queryString) {
   const pagination = document.getElementById("pagination");
   const resultsInfo = document.querySelector(".results-info");
 
-  // Get current limit from URL or items-per-page select
   const urlParams = new URLSearchParams(window.location.search);
   const itemsPerPageSelect = document.getElementById("items-per-page");
   const currentLimit =
     urlParams.get("limit") || (itemsPerPageSelect ? itemsPerPageSelect.value : "10");
   const skeletonCount = parseInt(currentLimit) || 10;
 
-  // Show skeleton loading state
   if (ordersTable) {
     const tbody = ordersTable.querySelector("tbody");
     if (tbody) {
@@ -355,14 +338,13 @@ function loadOrders(queryString) {
     emptyState.style.display = "none";
   }
 
-  // Ensure queryString starts with ? or is empty
   const separator = queryString && !queryString.startsWith("?") ? "?" : "";
 
   ajax("/api/seller/orders" + separator + queryString, {
     method: "GET",
     onSuccess: function (data) {
       if (data.success) {
-        // Update URL without reloading
+
         const cleanQueryString = queryString.startsWith("?")
           ? queryString
           : queryString
@@ -370,7 +352,6 @@ function loadOrders(queryString) {
           : "";
         window.history.pushState({}, "", "/seller/orders" + cleanQueryString);
 
-        // Update active status tab
         const urlParams = new URLSearchParams(queryString);
         const currentStatus = urlParams.get("status") || "";
 
@@ -383,7 +364,6 @@ function loadOrders(queryString) {
           }
         });
 
-        // Update results info
         if (resultsInfo && data.orders) {
           const resultsCount = document.getElementById("results-count");
           const totalCount = document.getElementById("total-count");
@@ -396,7 +376,6 @@ function loadOrders(queryString) {
           }
         }
 
-        // Update table content
         if (data.orders && data.orders.length > 0) {
           if (emptyState) emptyState.style.display = "none";
           if (resultsInfo) resultsInfo.style.display = "flex";
@@ -404,7 +383,6 @@ function loadOrders(queryString) {
             ordersTable.style.display = "block";
             updateOrdersTable(data.orders);
           } else {
-            // Create table if it doesn't exist
             const container = document.querySelector(".main-content");
             const tableHTML = createOrdersTable(data.orders);
             const tempDiv = document.createElement("div");
@@ -419,7 +397,6 @@ function loadOrders(queryString) {
           if (ordersTable) ordersTable.style.display = "none";
           if (resultsInfo) resultsInfo.style.display = "none";
 
-          // Get status-specific empty message
           const emptyMessages = {
             waiting_approval: "No orders waiting for approval",
             approved: "No approved orders yet",
@@ -453,28 +430,23 @@ function loadOrders(queryString) {
           }
         }
 
-        // Update pagination - only show if more than 1 page
         if (data.paginationHTML && data.pagination?.totalPages > 1) {
           if (pagination) {
             pagination.outerHTML = data.paginationHTML;
           } else {
-            // Add pagination if it doesn't exist
             const container = document.querySelector(".main-content");
             const tempDiv = document.createElement("div");
             tempDiv.innerHTML = data.paginationHTML;
             container.appendChild(tempDiv.firstElementChild);
           }
         } else {
-          // Hide pagination if 1 page or less
           if (pagination) {
             pagination.remove();
           }
         }
 
-        // Reinitialize button listeners
         initializeOrderActions();
 
-        // Reinitialize items-per-page listener
         const itemsPerPageSelect = document.getElementById("items-per-page");
         if (itemsPerPageSelect) {
           itemsPerPageSelect.addEventListener("change", function () {
@@ -489,7 +461,6 @@ function loadOrders(queryString) {
     onError: function (error) {
       console.error("Error loading orders:", error);
 
-      // Show error state
       const ordersTable = document.querySelector(".orders-table");
       const emptyState = document.querySelector(".empty-state");
 
@@ -657,11 +628,9 @@ function handleOrderAction(orderId, action, button, additionalData = {}) {
   button.disabled = true;
   button.textContent = "Processing...";
 
-  // Build form data
   const formData = new URLSearchParams();
   formData.append("id", orderId);
 
-  // Add additional data (reject_reason or estimated_delivery_date)
   for (const key in additionalData) {
     if (additionalData.hasOwnProperty(key)) {
       formData.append(key, additionalData[key]);
@@ -678,18 +647,15 @@ function handleOrderAction(orderId, action, button, additionalData = {}) {
       if (result.success) {
         showToast(result.message, "success");
 
-        // Check if we're on the detail page or orders list page
         const isDetailPage =
           window.location.pathname.includes("/seller/orders/") &&
           window.location.pathname.split("/").length > 3;
 
         if (isDetailPage) {
-          // Redirect to orders list if on detail page
           setTimeout(function () {
             window.location.href = "/seller/orders";
           }, 1000);
         } else {
-          // Reload current view with AJAX if on list page
           setTimeout(function () {
             loadOrders(window.location.search);
           }, 1000);

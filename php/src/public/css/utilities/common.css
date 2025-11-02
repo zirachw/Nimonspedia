@@ -176,7 +176,7 @@
   }
 }
 
-/* Sticky Wrapper Component */
+
 .sticky-wrapper {
   position: sticky;
   top: 100px;
@@ -189,7 +189,7 @@
   }
 }
 
-/* White Box Component */
+
 .white-box {
   background: var(--color-white);
   border-radius: var(--radius-md);
@@ -216,7 +216,7 @@
   padding: 4px 6px;
 }
 
-/* Category Dropdown Component */
+
 .category-dropdown {
   position: relative;
 }
@@ -299,7 +299,7 @@
 }
 
 
-/* Login & Register */
+/* login & register */
 
 .auth-footer {
   margin-top: var(--spacing-xl);
@@ -353,5 +353,3 @@
     background: #f8d7da;
     color: #721c24;
 }
-
-

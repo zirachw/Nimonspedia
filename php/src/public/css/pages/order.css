@@ -176,7 +176,7 @@
   color: #856404;
 }
 
-/* Order-specific modal styles */
+
 @media (max-width: 768px) {
   .order-detail-layout {
     grid-template-columns: 1fr;
