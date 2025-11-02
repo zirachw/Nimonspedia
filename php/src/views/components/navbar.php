@@ -34,7 +34,10 @@ if ($isSeller) {
 
 <nav class="navbar">
     <div class="navbar-container">
-        <a href="/" class="navbar-logo">Nimonspedia</a>
+        <a href="/" class="navbar-logo">
+            <img src="/assets/nimonspedia.png" alt="Nimonspedia" class="navbar-logo-img">
+            <span>Nimonspedia</span>
+        </a>
 
         <button class="navbar-toggle" id="navbar-toggle">☰</button>
 
