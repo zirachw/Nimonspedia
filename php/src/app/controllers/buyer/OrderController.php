@@ -172,6 +172,10 @@ class OrderController extends Controller
         $user = $this->userModel->find($userId);
         $selectedCartItems = $_SESSION['selected_cart_items'] ?? [];
 
+        // Get address from request body (in case it was updated during checkout)
+        $requestData = json_decode(file_get_contents('php://input'), true);
+        $shippingAddress = $requestData['address'] ?? $user['address'];
+
         if (empty($selectedCartItems)) {
             $this->json(['success' => false, 'error' => 'No items selected for checkout'], 400);
             return;
@@ -249,7 +253,7 @@ class OrderController extends Controller
             foreach ($cartItemsGrouped as $storeGroup) {
                 $storeId = $storeGroup['store_id'];
                 $storeTotal = $storeGroup['subtotal'];
-                $orderId = $this->orderModel->createOrder($userId, $storeId, $storeTotal, $user['address']);
+                $orderId = $this->orderModel->createOrder($userId, $storeId, $storeTotal, $shippingAddress);
                 if (!$orderId) {
                     throw new Exception("Failed to create order for store {$storeId}");
                 }

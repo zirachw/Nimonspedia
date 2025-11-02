@@ -10,7 +10,6 @@ require_once __DIR__ . '/../components/navbar.php';
       data-user-id="<?= $user['id'] ?>"
       data-current-balance="<?= $user['balance'] ?>"
       data-grand-total="<?= $grandTotal ?>"
-      data-user-fullname="<?= htmlspecialchars($user['full_name'], ENT_QUOTES) ?>"
       data-user-address="<?= htmlspecialchars($user['address'], ENT_QUOTES) ?>">
         <h1 class="page-title">Checkout</h1>
         <div class="checkout-layout">
@@ -28,9 +27,9 @@ require_once __DIR__ . '/../components/navbar.php';
                         <p class="address-text"><?= $user['address'] ?></p>
                     </div>
                     <div class="address-edit-form" id="address-edit-form" style="display: none;">
-                        <div class="form-group">
-                            <label for="edit-full-name">Full Name</label>
-                            <input type="text" id="edit-full-name" class="form-input" value="<?= $user['full_name'] ?>">
+                        <div class="address-name">
+                            <p class="address-icon">📍</p>
+                            <strong><?= $user['full_name'] ?></strong>
                         </div>
                         <div class="form-group">
                             <label for="edit-address">Address</label>

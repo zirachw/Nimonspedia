@@ -44,6 +44,10 @@
   margin-top: var(--spacing-sm);
 }
 
+.address-edit-form .address-name {
+  margin-bottom: 1rem;
+}
+
 .form-group {
   margin-bottom: var(--spacing-md);
 }

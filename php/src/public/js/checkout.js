@@ -7,7 +7,6 @@ document.addEventListener("DOMContentLoaded", function () {
       userId: parseInt(mainContent.dataset.userId),
       currentBalance: parseFloat(mainContent.dataset.currentBalance),
       grandTotal: parseFloat(mainContent.dataset.grandTotal),
-      userFullName: mainContent.dataset.userFullname,
       userAddress: mainContent.dataset.userAddress,
     };
   }
@@ -39,33 +38,51 @@ function setupAddressEdit() {
       addressDisplay.style.display = "block";
       addressForm.style.display = "none";
 
-      document.getElementById("edit-full-name").value = checkoutData.userFullName;
       document.getElementById("edit-address").value = checkoutData.userAddress;
     });
   }
 
   if (saveBtn) {
     saveBtn.addEventListener("click", function () {
-      const fullName = document.getElementById("edit-full-name").value.trim();
       const address = document.getElementById("edit-address").value.trim();
 
-      if (!fullName || !address) {
-        showToast("Name and address cannot be empty", "error");
+      if (!address) {
+        showToast("Address cannot be empty", "error");
         return;
       }
 
-      const addressNameEl = addressDisplay.querySelector(".address-name strong");
-      const addressTextEl = addressDisplay.querySelector(".address-text");
-      if (addressNameEl) addressNameEl.textContent = fullName;
-      if (addressTextEl) addressTextEl.textContent = address;
+      // Save address to database
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
 
-      checkoutData.userFullName = fullName;
-      checkoutData.userAddress = address;
+      ajax("/api/profile/update-address", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          address: address,
+        }),
+        onSuccess: function (data) {
+          const addressTextEl = addressDisplay.querySelector(".address-text");
+          if (addressTextEl) addressTextEl.textContent = address;
 
-      addressDisplay.style.display = "block";
-      addressForm.style.display = "none";
+          checkoutData.userAddress = address;
 
-      showToast("Address updated successfully", "success");
+          addressDisplay.style.display = "block";
+          addressForm.style.display = "none";
+
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Save";
+
+          showToast("Address updated successfully", "success");
+        },
+        onError: function (error) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Save";
+          showToast(error || "Failed to update address", "error");
+        },
+      });
     });
   }
 }
@@ -121,7 +138,6 @@ function processCheckout() {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      full_name: checkoutData.userFullName,
       address: checkoutData.userAddress,
     }),
     onSuccess: function (data) {
@@ -236,7 +252,6 @@ function deleteInvalidProductFromCheckout(cartId, modal) {
   ajax(`/api/cart/remove/${cartId}`, {
     method: "POST",
     onSuccess: function (data) {
-
       const modalItem = modal.querySelector(`.invalid-product-item[data-cart-id="${cartId}"]`);
       if (modalItem) {
         modalItem.remove();
@@ -266,11 +281,12 @@ function deleteInvalidProductFromCheckout(cartId, modal) {
         window.location.href = "/cart";
       }
     },
-    onError: function (error) {
-    },
+    onError: function (error) {},
   });
 }
 
 document.addEventListener("topUpSuccess", function (event) {
-  location.reload();
+  setTimeout(function () {
+    location.reload();
+  }, 1500);
 });

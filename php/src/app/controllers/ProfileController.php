@@ -96,6 +96,45 @@ class ProfileController extends Controller
         $this->redirect($this->isSeller() ? '/seller/profile' : '/profile');
     }
 
+    public function updateAddress(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
+            return;
+        }
+
+        $userId = $_SESSION['user_id'] ?? null;
+
+        if (!$userId) {
+            $this->json(['success' => false, 'error' => 'Unauthorized'], 401);
+            return;
+        }
+
+        $data = json_decode(file_get_contents('php://input'), true);
+        $address = trim($data['address'] ?? '');
+
+        if (empty($address)) {
+            $this->json(['success' => false, 'error' => 'Address cannot be empty'], 400);
+            return;
+        }
+
+        $success = $this->userModel->update($userId, [
+            'address' => $address,
+            'updated_at' => date('Y-m-d H:i:s')
+        ]);
+
+        if ($success) {
+            $this->json([
+                'success' => true,
+                'message' => 'Address updated successfully',
+                'address' => $address
+            ]);
+        } else {
+            $this->json(['success' => false, 'error' => 'Failed to update address'], 500);
+        }
+    }
+
     public function updatePassword(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

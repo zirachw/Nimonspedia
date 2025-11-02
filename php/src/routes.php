@@ -45,12 +45,14 @@ $router->post('/api/orders/[id]/cancel', 'OrderController', 'cancel');
 
 $router->addMiddleware('/api/profile', 'BUYER');
 $router->post('/api/profile/update', 'ProfileController', 'update');
+$router->post('/api/profile/update-address', 'ProfileController', 'updateAddress');
 $router->post('/api/profile/update-password', 'ProfileController', 'updatePassword');
 $router->post('/api/profile/topup', 'ProfileController', 'topup');
 
 // seller
 $router->addMiddleware('/seller', 'SELLER');
 $router->get('/seller/dashboard', 'DashboardController', 'index');
+$router->get('/seller/dashboard/export', 'DashboardController', 'export');
 $router->get('/seller/profile', 'ProfileController', 'index');
 $router->get('/seller/products', 'ProductManagementController', 'index');
 $router->get('/seller/products/create', 'ProductManagementController', 'create');
