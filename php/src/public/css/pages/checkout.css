@@ -18,6 +18,13 @@
   margin-bottom: var(--spacing-md);
 }
 
+.section-title {
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin: 0;
+}
+
 .address-info {
   display: flex;
   flex-direction: column;
@@ -91,7 +98,10 @@
 }
 
 .store-name {
-  margin-bottom: var(--spacing-md);
+  margin: 0 0 var(--spacing-md) 0;
+  font-size: 17px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
 }
 
 .checkout-item {
@@ -159,7 +169,10 @@
 }
 
 .summary-title {
-  margin-bottom: var(--spacing-md);
+  margin: 0 0 var(--spacing-md) 0;
+  font-size: 18px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
 }
 
 .balance-section {

@@ -16,7 +16,7 @@ require_once __DIR__ . '/../components/navbar.php';
             <div class="checkout-main">
                 <div class="white-box">
                     <div class="section-header">
-                        <h6 class="section-title">Shipping Address</h6>
+                        <h2 class="section-title">Shipping Address</h2>
                         <button class="btn-link" id="edit-address-btn">Edit</button>
                     </div>
                     <div class="address-info" id="address-display">
@@ -43,7 +43,7 @@ require_once __DIR__ . '/../components/navbar.php';
                 </div>
                 <?php foreach ($cartItemsGrouped as $storeGroup): ?>
                     <div class="checkout-section store-section white-box">
-                        <h6 class="store-name"><?= $storeGroup['store_name'] ?></h6>
+                        <h3 class="store-name"><?= $storeGroup['store_name'] ?></h3>
                         <?php foreach ($storeGroup['items'] as $item): ?>
                             <div class="checkout-item" data-cart-id="<?= $item['id'] ?>" data-product-id="<?= $item['product_id'] ?>">
                                 <div class="item-image">
@@ -68,7 +68,7 @@ require_once __DIR__ . '/../components/navbar.php';
                 <?php endforeach; ?>
             </div>
             <div class="checkout-sidebar sticky-wrapper white-box">
-                <h6 class="summary-title">Payment Summary</h6>
+                <h2 class="summary-title">Payment Summary</h2>
                 <?php
                 $totalItems = 0;
                 foreach ($cartItemsGrouped as $group) {

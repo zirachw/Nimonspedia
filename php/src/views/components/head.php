@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="<?= $metaDescription ?? 'Nimonspedia - Your trusted marketplace for buying and selling quality products. Discover great deals from verified sellers.' ?>">
     <title><?= $title ?? 'Nimonspedia' ?></title>
     
     <link rel="icon" type="image/png" href="/assets/nimonspedia.png">

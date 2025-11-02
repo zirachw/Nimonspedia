@@ -46,7 +46,7 @@ require_once __DIR__ . '/../../components/navbar.php';
                     <?php else: ?>
                         <div class="empty-state">
                             <div class="empty-icon">🔍</div>
-                            <h3>No products found</h3>
+                            <p class="empty-title">No products found</p>
                             <p>Try adjusting your search or filters</p>
                         </div>
                     <?php endif; ?>
@@ -66,8 +66,8 @@ require_once __DIR__ . '/../../components/navbar.php';
                 </div>
 
                 <aside class="filter-sidebar white-box">
-                    <h6 class="filter-title">Find in this store:</h6>
-                
+                    <h2 class="filter-title">Find in this store:</h2>
+
                 <input
                     type="text"
                     id="search-input"
@@ -76,7 +76,7 @@ require_once __DIR__ . '/../../components/navbar.php';
                     value="<?= $search ?? '' ?>"
                 >
 
-                <h6 class="filter-title">Filters:</h6>
+                <h2 class="filter-title">Filters:</h2>
 
                 <div class="category-dropdown">
                     <button type="button" id="category-dropdown-btn" class="category-dropdown-btn">
@@ -110,7 +110,7 @@ require_once __DIR__ . '/../../components/navbar.php';
                     </label>
                 </div>
 
-                <h6 class="filter-title">Sort By:</h6>
+                <label for="sort-filter" class="filter-title">Sort By:</label>
 
                 <div class="sort-controls">
                     <select id="sort-filter" class="filter-select sort-select">
@@ -119,8 +119,8 @@ require_once __DIR__ . '/../../components/navbar.php';
                         <option value="price" <?= ($data['sortBy'] ?? '') === 'price' ? 'selected' : '' ?>>Price</option>
                         <option value="stock" <?= ($data['sortBy'] ?? '') === 'stock' ? 'selected' : '' ?>>Stock</option>
                     </select>
-                    <button type="button" id="sort-order-btn" class="sort-order-btn" data-order="<?= ($data['sortOrder'] ?? 'desc') ?>" title="Toggle sort order">
-                        <span class="sort-icon">
+                    <button type="button" id="sort-order-btn" class="sort-order-btn" data-order="<?= ($data['sortOrder'] ?? 'desc') ?>" title="Toggle sort order" aria-label="Toggle sort order">
+                        <span class="sort-icon" aria-hidden="true">
                             <?= ($data['sortOrder'] ?? 'desc') === 'asc' ? '↑' : '↓' ?>
                         </span>
                     </button>

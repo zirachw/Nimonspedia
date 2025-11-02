@@ -306,13 +306,18 @@
   text-align: center;
 }
 
+.auth-footer p {
+  color: var(--color-text);
+}
+
 .auth-footer a {
-  color: #00aa5b;
-  text-decoration: none;
+  color: var(--color-primary);
+  text-decoration: underline;
+  font-weight: var(--font-weight-semibold);
 }
 
 .auth-footer a:hover {
-  text-decoration: underline;
+  color: var(--color-primary-dark);
 }
 
 
@@ -352,4 +357,34 @@
 .status-rejected {
     background: #f8d7da;
     color: #721c24;
+}
+
+
+/* Screen reader only - for accessibility */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--color-primary);
+    color: white;
+    padding: 8px;
+    text-decoration: none;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    top: 0;
 }

@@ -22,9 +22,14 @@
   margin-bottom: var(--spacing-lg);
 }
 
-.role-header h3 {
-  color: #333;
+.role-header h1 {
+  color: var(--color-text);
   margin-bottom: var(--spacing-xs);
+  font-size: 1.75rem;
+}
+
+.role-header p {
+  color: var(--color-text-light);
 }
 
 .role-cards {
@@ -52,13 +57,16 @@
   border-color: #00aa5b;
 }
 
-.role-card h1 {
+.role-icon {
+  font-size: 3rem;
   margin-bottom: var(--spacing-sm);
 }
 
-.role-card h5 {
-  color: #333;
+.role-card h2 {
+  color: var(--color-text);
   margin-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
 }
 
 .role-card p {
@@ -216,7 +224,7 @@
     gap: 15px;
   }
 
-  .role-header h3 {
+  .role-header h1 {
     font-size: 20px;
   }
 

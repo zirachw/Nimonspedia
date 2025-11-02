@@ -74,7 +74,8 @@
   flex-direction: column;
 }
 
-.product-name {
+.product-name,
+.product-card h2 {
   font-size: 14px;
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);

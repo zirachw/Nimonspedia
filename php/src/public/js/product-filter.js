@@ -15,7 +15,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const totalCountEl = document.getElementById("total-count");
 
   let currentPage = 1;
-  let debounceTimer;
   let isDropdownOpen = false;
 
   function getApiEndpoint() {
@@ -25,11 +24,13 @@ document.addEventListener("DOMContentLoaded", function () {
   function toggleDropdown() {
     isDropdownOpen = !isDropdownOpen;
     categoryDropdownMenu.style.display = isDropdownOpen ? "block" : "none";
+    categoryDropdownBtn.setAttribute("aria-expanded", isDropdownOpen);
   }
 
   function closeDropdown() {
     isDropdownOpen = false;
     categoryDropdownMenu.style.display = "none";
+    categoryDropdownBtn.setAttribute("aria-expanded", "false");
   }
 
   function updateDropdownLabel() {
@@ -69,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
       .map((cb) => cb.value);
   }
 
-  function buildUrlParams(page, includeAjax) {
+  function buildUrlParams(page) {
     const params = new URLSearchParams();
 
     const search = searchInput.value.trim();
@@ -89,11 +90,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function getFilterParams() {
-    return buildUrlParams(currentPage, false);
+    return buildUrlParams(currentPage);
   }
 
   function buildPaginationUrl(page) {
-    return "?" + buildUrlParams(page, false);
+    return "?" + buildUrlParams(page);
   }
 
   function showSkeleton() {
@@ -113,8 +114,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (products.length === 0) {
       productGrid.innerHTML = `
                 <div class="empty-state">
-                    <div class="empty-icon">🔍</div>
-                    <h3>No products found</h3>
+                    <div class="empty-icon" aria-hidden="true">🔍</div>
+                    <p class="empty-title">No products found</p>
                     <p>Try adjusting your search or filters</p>
                 </div>
             `;
@@ -165,7 +166,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                  onerror="this.onerror=null; this.src='/assets/product-placeholder.png';">
                         </div>
                         <div class="product-info">
-                            <h3 class="product-name">${escapeHtml(product.name)}</h3>
+                            <h2 class="product-name">${escapeHtml(product.name)}</h2>
                             <p class="product-price">${price}</p>
                             <div class="product-meta">
                                 <span class="product-stock">Stock: ${product.stock}</span>
@@ -267,8 +268,8 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Error fetching products:", error);
         productGrid.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-icon">⚠️</div>
-                        <h3>Error loading products</h3>
+                        <div class="empty-icon" aria-hidden="true">⚠️</div>
+                        <p class="empty-title">Error loading products</p>
                         <p>Please try again later</p>
                     </div>
                 `;

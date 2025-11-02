@@ -46,7 +46,7 @@ require_once __DIR__ . '/components/navbar.php';
                         <a href="/stores/<?= $product['store_id'] ?>" class="store-link">
                             <img
                                 src="<?= $product['store_logo'] ?? '/assets/logo-placeholder.png' ?>"
-                                alt="<?= $product['store_name'] ?>"
+                                alt=""
                                 class="store-logo-small"
                                 onerror="this.onerror=null; this.src='/assets/logo-placeholder.png';"
                             >
@@ -61,7 +61,8 @@ require_once __DIR__ . '/components/navbar.php';
                 
                 <?php if (isset($_SESSION['user_id']) && $_SESSION['user_role'] === 'BUYER' && $product['stock'] > 0): ?>
                     <div class="quantity-control">
-                        <button type="button" class="qty-btn" id="qty-decrease">−</button>
+                        <label for="quantity" class="sr-only">Quantity</label>
+                        <button type="button" class="qty-btn" id="qty-decrease" aria-label="Decrease quantity">−</button>
                         <input
                             type="number"
                             id="quantity"
@@ -71,8 +72,9 @@ require_once __DIR__ . '/components/navbar.php';
                             readonly
                             data-price="<?= $product['price'] ?>"
                             data-product-id="<?= $product['id'] ?>"
+                            aria-label="Product quantity"
                         >
-                        <button type="button" class="qty-btn" id="qty-increase">+</button>
+                        <button type="button" class="qty-btn" id="qty-increase" aria-label="Increase quantity">+</button>
                     </div>
                     
                     <p class="stock-total">Stock: <?= $product['stock'] ?> available</p>

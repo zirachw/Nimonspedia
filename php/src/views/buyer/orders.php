@@ -32,7 +32,8 @@ require_once __DIR__ . '/../components/navbar.php';
         <?php if (!empty($orders)): ?>
         <div class="results-info">
             <p>Showing <span id="results-count"><?= count($orders) ?></span> of <span id="total-count"><?= $totalOrders ?></span> orders</p>
-            <select id="items-per-page">
+            <label for="items-per-page" class="sr-only">Items per page</label>
+            <select id="items-per-page" aria-label="Items per page">
                 <option value="5" <?= ($currentLimit ?? 5) == 5 ? 'selected' : '' ?>>5 per page</option>
                 <option value="10" <?= ($currentLimit ?? 5) == 10 ? 'selected' : '' ?>>10 per page</option>
             </select>

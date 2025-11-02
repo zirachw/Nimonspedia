@@ -289,7 +289,7 @@ function showInvalidProductsModal(invalidProducts, selectedItems) {
       (item) => `
         <div class="invalid-product-item" data-cart-id="${item.cart_item_id}">
             <div class="invalid-product-info">
-                <h6 class="invalid-product-name">${item.product_name}</h6>
+                <p class="invalid-product-name" style="font-weight: 600; margin: 0; color: var(--color-text);">${item.product_name}</p>
                 <p class="invalid-product-error" style="color: #ef4444; margin: 0.25rem 0;">
                     ${
                       item.error_type === "insufficient_stock"

@@ -8,7 +8,8 @@
     margin-bottom: var(--spacing-md);
 }
 
-.empty-state h3 {
+.empty-state h3,
+.empty-state .empty-title {
     font-size: 20px;
     font-weight: var(--font-weight-semibold);
     margin-bottom: var(--spacing-sm);

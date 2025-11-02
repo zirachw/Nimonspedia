@@ -28,7 +28,7 @@ require_once __DIR__ . '/components/navbar.php';
         </div>
 
         <div class="store-description">
-            <h3>Store Description</h3>
+            <h2>Store Description</h2>
             <div class="description">
                 <?php if (!empty($store['description'])): ?>
                     <?= $store['description'] ?>
@@ -38,7 +38,7 @@ require_once __DIR__ . '/components/navbar.php';
             </div>
         </div>
 
-        <h3 class="all-products">All Products</h3>
+        <h2 class="all-products">All Products</h2>
 
         <div class="store-content-wrapper">
             <div class="products-container">
@@ -53,7 +53,7 @@ require_once __DIR__ . '/components/navbar.php';
                     <?php else: ?>
                         <div class="empty-state">
                             <div class="empty-icon">🔍</div>
-                            <h3>No products found</h3>
+                            <p class="empty-title">No products found</p>
                             <p>Try adjusting your search or filters</p>
                         </div>
                     <?php endif; ?>
@@ -66,8 +66,8 @@ require_once __DIR__ . '/components/navbar.php';
             </div>
 
             <aside class="filter-sidebar sticky-wrapper white-box">
-                <h6 class="filter-title">Find in this store:</h6>
-                
+                <h3 class="filter-title">Find in this store:</h3>
+
                 <input
                     type="text"
                     id="search-input"
@@ -76,7 +76,7 @@ require_once __DIR__ . '/components/navbar.php';
                     value="<?= $search ?? '' ?>"
                 >
 
-                <h6 class="filter-title">Filters:</h6>
+                <h3 class="filter-title">Filters:</h3>
 
                 <div class="category-dropdown">
                     <button type="button" id="category-dropdown-btn" class="category-dropdown-btn">

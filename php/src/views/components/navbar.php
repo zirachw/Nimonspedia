@@ -32,10 +32,11 @@ if ($isSeller) {
 }
 ?>
 
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <nav class="navbar">
     <div class="navbar-container">
         <a href="/" class="navbar-logo">
-            <img src="/assets/nimonspedia.png" alt="Nimonspedia" class="navbar-logo-img">
+            <img src="/assets/nimonspedia.png" alt="" class="navbar-logo-img">
             <span>Nimonspedia</span>
         </a>
 
@@ -83,10 +84,10 @@ if ($isSeller) {
                 </div>
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="seller-toggle">
-                        <?php 
+                        <?php
                         if ($navbarStore && !empty($navbarStore['logo'])):
                         ?>
-                            <img src="<?= $navbarStore['logo'] ?>" class="navbar-avatar" onerror="this.onerror=null; this.src='/assets/logo-placeholder.png';">
+                            <img src="<?= $navbarStore['logo'] ?>" alt="<?= htmlspecialchars($navbarStore['name'] ?? 'Store logo') ?>" class="navbar-avatar" onerror="this.onerror=null; this.src='/assets/logo-placeholder.png';">
                         <?php else: ?>
                             <span class="user-icon">🏪</span>
                         <?php endif; ?>

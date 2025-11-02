@@ -22,8 +22,8 @@ require_once __DIR__ . '/../components/navbar.php';
                     <?php foreach ($cartItems as $item): ?>
                         <div class="cart-item" data-cart-id="<?= $item['id'] ?>" data-product-id="<?= $item['product_id'] ?>">
                             <div class="cart-item-checkbox">
-                                <label class="custom-checkbox compact">
-                                    <input type="checkbox" class="item-checkbox" value="<?= $item['id'] ?>" checked>
+                                <label class="custom-checkbox compact" for="item-checkbox-<?= $item['id'] ?>">
+                                    <input type="checkbox" class="item-checkbox" id="item-checkbox-<?= $item['id'] ?>" value="<?= $item['id'] ?>" checked aria-label="Select <?= htmlspecialchars($item['name']) ?>">
                                     <span class="checkbox-box"></span>
                                 </label>
                             </div>
@@ -34,7 +34,7 @@ require_once __DIR__ . '/../components/navbar.php';
                             </div>
 
                             <div class="cart-item-details">
-                                <h6 class="cart-item-name"><?= $item['name'] ?></h6>
+                                <h2 class="cart-item-name"><?= $item['name'] ?></h2>
                                 <p class="cart-item-store"><?= $item['store_name'] ?></p>
                                 <p class="cart-item-price">Rp<?= number_format($item['price'], 0, ',', '.') ?></p>
 
@@ -45,14 +45,17 @@ require_once __DIR__ . '/../components/navbar.php';
 
                             <div class="cart-item-actions">
                                 <div class="quantity-controls">
-                                    <button class="quantity-btn quantity-decrease" data-cart-id="<?= $item['id'] ?>">-</button>
+                                    <label for="quantity-<?= $item['id'] ?>" class="sr-only">Quantity for <?= htmlspecialchars($item['name']) ?></label>
+                                    <button class="quantity-btn quantity-decrease" data-cart-id="<?= $item['id'] ?>" aria-label="Decrease quantity">-</button>
                                     <input type="number"
+                                           id="quantity-<?= $item['id'] ?>"
                                            class="quantity-input"
                                            value="<?= $item['quantity'] ?>"
                                            min="1"
                                            max="<?= $item['stock'] ?>"
-                                           data-cart-id="<?= $item['id'] ?>">
-                                    <button class="quantity-btn quantity-increase" data-cart-id="<?= $item['id'] ?>" data-max="<?= $item['stock'] ?>">+</button>
+                                           data-cart-id="<?= $item['id'] ?>"
+                                           aria-label="Quantity">
+                                    <button class="quantity-btn quantity-increase" data-cart-id="<?= $item['id'] ?>" data-max="<?= $item['stock'] ?>" aria-label="Increase quantity">+</button>
                                 </div>
 
                                 <button class="btn-remove" data-cart-id="<?= $item['id'] ?>">
@@ -69,7 +72,7 @@ require_once __DIR__ . '/../components/navbar.php';
                 <?php endif; ?>
             </div>
             <div class="cart-summary sticky-wrapper white-box">
-                <h5 class="summary-title">Shopping Summary</h5>
+                <h2 class="summary-title">Shopping Summary</h2>
 
                 <div class="summary-row">
                     <span class="summary-label">Total</span>

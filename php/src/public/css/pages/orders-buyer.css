@@ -29,6 +29,11 @@
     gap: 8px;
 }
 
+.order-meta p {
+    color: var(--color-text);
+    margin: 0;
+}
+
 .order-store {
     font-size: 15px;
     font-weight: var(--font-weight-bold);
@@ -43,10 +48,20 @@
     gap: 8px;
 }
 
+.order-status-container p {
+    color: var(--color-text);
+    margin: 0;
+}
+
 
 .order-preview {
     padding: var(--spacing-md);
     border-bottom: 1px solid var(--color-border);
+}
+
+.order-preview p {
+    color: var(--color-text);
+    margin: 0;
 }
 
 
@@ -64,14 +79,24 @@
     gap: 4px;
 }
 
+.total-label {
+    color: var(--color-text-light);
+    font-size: 13px;
+    margin: 0;
+}
 
 .total-value {
     font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    font-size: 16px;
 }
 
 
 .btn.btn-link.view-detail-btn {
     padding: 10px 0;
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
 }
 
 

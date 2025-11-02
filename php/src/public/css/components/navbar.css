@@ -19,7 +19,7 @@
 .navbar-logo {
   font-size: 24px;
   font-weight: 700;
-  color: #4caf50;
+  color: var(--color-primary);
   text-decoration: none;
   transition: opacity 0.3s;
   display: flex;

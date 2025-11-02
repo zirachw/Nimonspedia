@@ -14,21 +14,21 @@ require_once __DIR__ . '/../components/head.php';
 
                 <div class="step-content active" data-step="1">
                     <div class="role-header">
-                        <h3>Join Nimonspedia Today</h3>
+                        <h1>Join Nimonspedia Today</h1>
                         <p>Choose your account type</p>
                     </div>
-                    
+
                     <div class="role-cards">
                         <div class="role-card" data-role="BUYER">
-                            <h1>👤</h1>
-                            <h5>Are you a Buyer?</h5>
+                            <div class="role-icon">👤</div>
+                            <h2>Are you a Buyer?</h2>
                             <p>Browse and purchase products from sellers</p>
                             <button type="button" class="btn btn-primary">Click here</button>
                         </div>
-                        
+
                         <div class="role-card" data-role="SELLER">
-                            <h1>🏪</h1>
-                            <h5>Are you a Seller?</h5>
+                            <div class="role-icon">🏪</div>
+                            <h2>Are you a Seller?</h2>
                             <p>Sell your products and grow your business</p>
                             <button type="button" class="btn btn-primary">Click here</button>
                         </div>

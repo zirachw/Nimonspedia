@@ -8,26 +8,28 @@ require_once __DIR__ . '/components/navbar.php';
 require_once __DIR__ . '/components/topup-modal.php';
 ?>
 
-<main class="main-content">
+<main id="main-content" class="main-content">
         <h1 class="page-title">Find products for your needs</h1>
 
         <div class="search-box">
+            <label for="search-input" class="sr-only">Search products</label>
             <input
                 type="text"
                 id="search-input"
                 placeholder="Search products ..."
                 value="<?= htmlspecialchars($search ?? '') ?>"
+                aria-label="Search products"
             >
         </div>
 
         <div class="filter-section">
             <div class="filters-centered">
                 <div class="category-dropdown">
-                    <button type="button" id="category-dropdown-btn" class="category-dropdown-btn">
+                    <button type="button" id="category-dropdown-btn" class="category-dropdown-btn" aria-expanded="false" aria-haspopup="true" aria-label="Category filter">
                         <span id="category-dropdown-label">All Categories</span>
-                        <span class="dropdown-arrow">▼</span>
+                        <span class="dropdown-arrow" aria-hidden="true">▼</span>
                     </button>
-                    <div id="category-dropdown-menu" class="category-dropdown-menu">
+                    <div id="category-dropdown-menu" class="category-dropdown-menu" role="menu">
                         <?php foreach ($categories ?? [] as $cat): ?>
                             <label class="category-checkbox-label">
                                 <input
@@ -42,19 +44,23 @@ require_once __DIR__ . '/components/topup-modal.php';
                     </div>
                 </div>
 
+                <label for="min-price" class="sr-only">Minimum price</label>
                 <input
                     type="number"
                     id="min-price"
                     placeholder="Min Price"
                     min="0"
                     value="<?= $minPrice ?? '' ?>"
+                    aria-label="Minimum price filter"
                 >
+                <label for="max-price" class="sr-only">Maximum price</label>
                 <input
                     type="number"
                     id="max-price"
                     placeholder="Max Price"
                     min="0"
                     value="<?= $maxPrice ?? '' ?>"
+                    aria-label="Maximum price filter"
                 >
 
                 <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
@@ -74,7 +80,7 @@ require_once __DIR__ . '/components/topup-modal.php';
             <div class="skeleton-card"></div>
         </div>
 
-        <div id="product-grid" class="product-grid">
+        <div id="product-grid" class="product-grid" role="region" aria-live="polite" aria-label="Product results">
             <?php if (!empty($products)): ?>
                 <?php foreach ($products as $product): ?>
                     <?php
@@ -84,8 +90,8 @@ require_once __DIR__ . '/components/topup-modal.php';
                 <?php endforeach; ?>
             <?php else: ?>
                 <div class="empty-state">
-                    <div class="empty-icon">🔍</div>
-                    <h3>No products found</h3>
+                    <div class="empty-icon" aria-hidden="true">🔍</div>
+                    <p class="empty-title">No products found</p>
                     <p>Try adjusting your search or filters</p>
                 </div>
             <?php endif; ?>
