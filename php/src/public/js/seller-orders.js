@@ -429,7 +429,7 @@ function loadOrders(queryString) {
           if (emptyState) {
             emptyState.style.display = "block";
             emptyState.innerHTML = `
-                        <div class="empty-state-icon">📦</div>
+                        <div class="empty-icon">📦</div>
                         <h3>${message}</h3>
                         <p>Orders will appear here when customers make purchases</p>
                     `;
@@ -438,7 +438,7 @@ function loadOrders(queryString) {
             const emptyDiv = document.createElement("div");
             emptyDiv.className = "empty-state white-box";
             emptyDiv.innerHTML = `
-                        <div class="empty-state-icon">📦</div>
+                        <div class="empty-icon">📦</div>
                         <h3>${message}</h3>
                         <p>Orders will appear here when customers make purchases</p>
                     `;
@@ -494,7 +494,7 @@ function loadOrders(queryString) {
       if (emptyState) {
         emptyState.style.display = "block";
         emptyState.innerHTML = `
-          <div class="empty-state-icon">⚠️</div>
+          <div class="empty-icon">⚠️</div>
           <h3>Failed to load orders</h3>
           <p>Something went wrong. Please try again.</p>
         `;
@@ -503,7 +503,7 @@ function loadOrders(queryString) {
         const errorDiv = document.createElement("div");
         errorDiv.className = "empty-state white-box";
         errorDiv.innerHTML = `
-          <div class="empty-state-icon">⚠️</div>
+          <div class="empty-icon">⚠️</div>
           <h3>Failed to load orders</h3>
           <p>Something went wrong. Please try again.</p>
         `;

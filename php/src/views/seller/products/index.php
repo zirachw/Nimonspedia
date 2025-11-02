@@ -44,8 +44,8 @@ require_once __DIR__ . '/../../components/navbar.php';
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <div class="empty-state white-box">
-                            <div class="empty-state-icon">🔍</div>
+                        <div class="empty-state">
+                            <div class="empty-icon">🔍</div>
                             <h3>No products found</h3>
                             <p>Try adjusting your search or filters</p>
                         </div>

@@ -123,7 +123,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (products.length === 0) {
       productGrid.innerHTML = `
                 <div class="empty-state">
-                    <div class="empty-state-icon">🔍</div>
+                    <div class="empty-icon">🔍</div>
                     <h3>No products found</h3>
                     <p>Try adjusting your search or filters</p>
                 </div>
@@ -206,9 +206,11 @@ document.addEventListener("DOMContentLoaded", function () {
     let html = "";
 
     const prevDisabled = page <= 1 ? " disabled" : "";
-    const prevDisabledAttr = page <= 1 ? ' disabled' : "";
+    const prevDisabledAttr = page <= 1 ? " disabled" : "";
     const prevAria = page <= 1 ? ' aria-disabled="true"' : "";
-    html += `<button class="pagination-btn${prevDisabled}" data-page="${page - 1}"${prevDisabledAttr}${prevAria}>Previous</button>`;
+    html += `<button class="pagination-btn${prevDisabled}" data-page="${
+      page - 1
+    }"${prevDisabledAttr}${prevAria}>Previous</button>`;
 
     const maxButtons = 5;
     let startPage = Math.max(1, page - Math.floor(maxButtons / 2));
@@ -239,9 +241,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const nextDisabled = page >= totalPages ? " disabled" : "";
-    const nextDisabledAttr = page >= totalPages ? ' disabled' : "";
+    const nextDisabledAttr = page >= totalPages ? " disabled" : "";
     const nextAria = page >= totalPages ? ' aria-disabled="true"' : "";
-    html += `<button class="pagination-btn${nextDisabled}" data-page="${page + 1}"${nextDisabledAttr}${nextAria}>Next</button>`;
+    html += `<button class="pagination-btn${nextDisabled}" data-page="${
+      page + 1
+    }"${nextDisabledAttr}${nextAria}>Next</button>`;
 
     paginationContainer.innerHTML = html;
   }
@@ -266,7 +270,7 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Error fetching products:", error);
         productGrid.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon">⚠️</div>
+                        <div class="empty-icon">⚠️</div>
                         <h3>Error loading products</h3>
                         <p>Please try again later</p>
                     </div>

@@ -53,7 +53,7 @@ require_once __DIR__ . '/../../components/navbar.php';
 
         <?php if (empty($data['orders'])): ?>
             <div class="empty-state white-box">
-                <div class="empty-state-icon">📦</div>
+                <div class="empty-icon">📦</div>
                 <?php
                 $emptyMessages = [
                     'waiting_approval' => 'No orders waiting for approval',

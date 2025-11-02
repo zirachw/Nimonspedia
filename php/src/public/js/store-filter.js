@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function showEmptyState() {
     productGrid.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-icon">🔍</div>
+        <div class="empty-icon">🔍</div>
         <h3>No products found</h3>
         <p>Try adjusting your search or filters</p>
       </div>

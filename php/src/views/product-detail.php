@@ -45,10 +45,10 @@ require_once __DIR__ . '/components/navbar.php';
                     <div class="store-info">
                         <a href="/stores/<?= $product['store_id'] ?>" class="store-link">
                             <img
-                                src="<?= $product['store_logo'] ?? '/assets/store-placeholder.png' ?>"
+                                src="<?= $product['store_logo'] ?? '/assets/logo-placeholder.png' ?>"
                                 alt="<?= $product['store_name'] ?>"
                                 class="store-logo-small"
-                                onerror="this.onerror=null; this.src='/assets/store-placeholder.png';"
+                                onerror="this.onerror=null; this.src='/assets/logo-placeholder.png';"
                             >
                             <span class="store-name"><?= $product['store_name'] ?></span>
                         </a>
