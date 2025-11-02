@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
   initializeOrders();
+  initializeOrderDetail();
 });
 
 let currentOrderId = null;
@@ -10,6 +11,120 @@ function initializeOrders() {
   setupBrowserNavigation();
   setupPagination();
   setupItemsPerPage();
+}
+
+function initializeOrderDetail() {
+  setupConfirmButton();
+  setupRejectionModal();
+}
+
+function setupConfirmButton() {
+  const confirmBtn = document.querySelector('.confirm-btn');
+  if (!confirmBtn) return;
+
+  confirmBtn.addEventListener('click', function() {
+    if (this.disabled) return;
+
+    const orderId = this.getAttribute('data-order-id');
+    const deliveryTime = this.getAttribute('data-delivery-time');
+
+    if (!deliveryTime) {
+      openConfirmModal(orderId);
+      return;
+    }
+
+    const currentDate = new Date();
+    const deliveryDate = new Date(deliveryTime);
+
+    if (currentDate >= deliveryDate) {
+      openConfirmModal(orderId);
+    } else {
+      showToast('Package has not arrived yet. Please wait until the estimated delivery time.', 'warning');
+    }
+  });
+}
+
+function openConfirmModal(orderId) {
+  currentOrderId = orderId;
+  const modal = document.getElementById('confirm-modal');
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+}
+
+function setupRejectionModal() {
+  const viewRejectionBtn = document.getElementById('view-rejection-reason');
+  const rejectionModal = document.getElementById('rejection-modal');
+  const closeRejectionBtn = document.getElementById('close-rejection-btn');
+
+  if (viewRejectionBtn && rejectionModal) {
+    viewRejectionBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      rejectionModal.style.display = 'flex';
+    });
+  }
+
+  if (closeRejectionBtn && rejectionModal) {
+    closeRejectionBtn.addEventListener('click', function() {
+      rejectionModal.style.display = 'none';
+    });
+  }
+
+  const cancelConfirmBtn = document.getElementById('cancel-confirm');
+  const confirmReceivedBtn = document.getElementById('confirm-received');
+  const confirmModal = document.getElementById('confirm-modal');
+
+  if (cancelConfirmBtn && confirmModal) {
+    cancelConfirmBtn.addEventListener('click', function() {
+      confirmModal.style.display = 'none';
+      currentOrderId = null;
+    });
+  }
+
+  if (confirmReceivedBtn) {
+    confirmReceivedBtn.addEventListener('click', function() {
+      if (!currentOrderId) return;
+
+      ajax(`/api/orders/${currentOrderId}/confirm`, {
+        method: 'POST',
+        onSuccess: function(data) {
+          if (data.success) {
+            showToast('Order confirmed successfully!', 'success');
+            setTimeout(() => {
+              window.location.reload();
+            }, 1000);
+          } else {
+            showToast(data.message || 'Failed to confirm order', 'error');
+          }
+        },
+        onError: function(error) {
+          showToast('Failed to confirm order', 'error');
+          console.error('Error:', error);
+        }
+      });
+
+      if (confirmModal) {
+        confirmModal.style.display = 'none';
+      }
+    });
+  }
+
+  if (confirmModal) {
+    confirmModal.addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.style.display = 'none';
+        currentOrderId = null;
+      }
+    });
+  }
+
+  if (rejectionModal) {
+    rejectionModal.addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.style.display = 'none';
+      }
+    });
+  }
 }
 
 function setupBrowserNavigation() {
@@ -305,11 +420,11 @@ function updatePagination(pagination) {
 
   const { currentPage, totalPages } = pagination;
   const maxVisible = 5;
-  const startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+  let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
   let endPage = Math.min(totalPages, startPage + maxVisible - 1);
 
   if (endPage - startPage < maxVisible - 1) {
-    const newStart = Math.max(1, endPage - maxVisible + 1);
+    startPage = Math.max(1, endPage - maxVisible + 1);
   }
 
   let html = "";

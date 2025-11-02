@@ -82,9 +82,14 @@
 
 .modal-note {
   font-size: 13px;
-  color: var(--color-text-light);
+  color: #721c24;
   font-style: italic;
+  font-weight: var(--font-weight-semibold);
   margin-top: var(--spacing-sm);
+  background-color: #f8d7da;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  border: 1px solid #f5c6cb;
 }
 
 .modal-footer {

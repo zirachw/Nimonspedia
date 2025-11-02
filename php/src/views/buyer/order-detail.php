@@ -1,7 +1,7 @@
 <?php
 $title = 'Transaction Details - Nimonspedia';
 $styles = ['pages/order', 'pages/checkout', 'components/breadcrumb'];
-$additionalJS = ['/js/toast.js', '/js/orders.js'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
