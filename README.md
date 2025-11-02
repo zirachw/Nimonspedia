@@ -24,7 +24,7 @@ git clone git@github.com:Labpro-22/milestone-1-tugas-besar-if-3110-web-based-dev
 2. Start Docker
 ```bash
 cd milestone-1-tugas-besar-if-3110-web-based-development-k02-07
-docker-compose up -v
+docker-compose up --Build
 ```
 3. Web app available at
 ```
@@ -96,30 +96,31 @@ localhost:8080
 <img src="docs/images/image_2025-11-02_205248486.png">
 
 # Contributors
-|  Specification | Name | NIM |
-|----------------|------|-----|
-| Project Initiation|Razi Rachman Widyadhana|13523004|
-| Authentication|Razi Rachman Widyadhana|13523004|
-| Navbar | Razi Rachman Widyadhana, Aramazaya, Salman Hanif|13523004, 13523056, 13523082|
-| Penyimpanan Binary | Razi Rachman Widyadhana|13523004|
-| Pagination | Razi Rachman Widyadhana, Salman Hanif | 13523004 |
-| Rich Text Editor |  Razi Rachman Widyadhana|13523004|
-| Validation & Security |  Razi Rachman Widyadhana, Aramazaya, Salman Hanif|13523004, 13523056, 13523082|
-| Error Handling & State Indicator |  Razi Rachman Widyadhana, Aramazaya, Salman Hanif|13523004, 13523056, 13523082|
-| Responsivity |  Razi Rachman Widyadhana, Aramazaya, Salman Hanif|13523004, 13523056, 13523082|
-| Docker |  Razi Rachman Widyadhana|13523004|
-| Home Page Buyer |  Razi Rachman Widyadhana|13523004|
-| Product Detail Page |  Razi Rachman Widyadhana|13523004|
-| Store Detail Page | Razi Rachman Widyadhana|13523004|
-| Shopping Cart | Aramazaya | 13523082 |
-| Checkout Page |  Aramazaya | 13523082 |
-| Order Detail | Aramazaya | 13523082 |
-| Order History |  Aramazaya | 13523082 |
-| Profile Buyer|  Aramazaya | 13523082 |
-| Dashboard Seller| Salman Hanif | 13523056 |
-| Product Management |  Salman Hanif | 13523056 |
-| Add Product |  Salman Hanif | 13523056 |
-| Edit Product |  Salman Hanif | 13523056 |
-| Order Management |  Salman Hanif | 13523056 |
-| Data Export | Razi Rachman Widyadhana|13523004|
-| Integration | Razi Rachman Widyadhana|13523004|
+|  Specification                   | Name                                             | NIM                          |
+|----------------------------------|--------------------------------------------------|------------------------------|
+| Project Initiation               | Razi Rachman Widyadhana                          | 13523004                     |
+| Authentication                   | Razi Rachman Widyadhana                          | 13523004                     |
+| Navbar                           | Razi Rachman Widyadhana, Aramazaya, Salman Hanif | 13523004, 13523056, 13523082 |
+| Penyimpanan Binary               | Razi Rachman Widyadhana                          | 13523004                     |
+| Pagination                       | Razi Rachman Widyadhana, Salman Hanif            | 13523004                     |
+| Rich Text Editor                 | Razi Rachman Widyadhana                          | 13523004                     |
+| Validation & Security            | Razi Rachman Widyadhana, Aramazaya, Salman Hanif | 13523004, 13523056, 13523082 |
+| Error Handling & State Indicator | Razi Rachman Widyadhana, Aramazaya, Salman Hanif | 13523004, 13523056, 13523082 |
+| Responsivity                     | Razi Rachman Widyadhana, Aramazaya, Salman Hanif | 13523004, 13523056, 13523082 |
+| Docker                           | Razi Rachman Widyadhana                          | 13523004                     |
+| Home Page Buyer                  | Razi Rachman Widyadhana                          | 13523004                     |
+| Product Detail Page              | Razi Rachman Widyadhana                          | 13523004                     |
+| Store Detail Page                | Razi Rachman Widyadhana                          | 13523004                     |
+| Shopping Cart                    | Aramazaya                                        | 13523082                     |
+| Checkout Page                    | Aramazaya                                        | 13523082                     |
+| Order Detail                     | Aramazaya                                        | 13523082                     |
+| Order History                    | Aramazaya                                        | 13523082                     |
+| Buyer Profile                    | Aramazaya                                        | 13523082                     |
+| Dashboard Seller                 | Salman Hanif                                     | 13523056                     |
+| Product Management               | Salman Hanif                                     | 13523056                     |
+| Add Product                      | Salman Hanif                                     | 13523056                     |
+| Edit Product                     | Salman Hanif                                     | 13523056                     |
+| Order Management                 | Salman Hanif                                     | 13523056                     |
+| Seller Profile                   | Salman Hanif                                     | 13523056                     |
+| Data Export                      | Razi Rachman Widyadhana                          | 13523004                     |
+| Integration                      | Razi Rachman Widyadhana                          | 13523004                     |
