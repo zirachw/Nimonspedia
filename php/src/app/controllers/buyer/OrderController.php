@@ -7,7 +7,6 @@ class OrderController extends Controller
     private Cart $cartModel;
     private Product $productModel;
     private User $userModel;
-    private Store $storeModel;
 
     public function __construct()
     {
@@ -16,7 +15,6 @@ class OrderController extends Controller
         $this->cartModel = new Cart();
         $this->productModel = new Product();
         $this->userModel = new User();
-        $this->storeModel = new Store();
     }
 
     public function index(): void
@@ -43,7 +41,6 @@ class OrderController extends Controller
         $statistics = $this->orderModel->getBuyerStatistics($userId);
         $user = $this->userModel->find($userId);
 
-        // Handle API request
         if ($this->isAjax()) {
             $this->json([
                 'success' => true,
@@ -130,9 +127,7 @@ class OrderController extends Controller
         ]);
     }
 
-    /**
-     * Validate a single product for availability and stock
-     */
+
     private function validateProduct(array $item, int $productId): array
     {
         $product = $this->productModel->getById($productId);
@@ -164,9 +159,7 @@ class OrderController extends Controller
         return ['valid' => true, 'product' => $product];
     }
 
-    /**
-     * Process checkout with built-in validation
-     */
+
     public function process(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -184,20 +177,17 @@ class OrderController extends Controller
             return;
         }
 
-        // Get all cart items with product info (including soft-deleted products for validation)
         $allCartItems = $this->cartModel->getByUserIdWithDeleted($userId);
         $cartItemsMap = [];
         foreach ($allCartItems as $item) {
             $cartItemsMap[$item['id']] = $item;
         }
 
-        // Validate all products and calculate total
         $invalidProducts = [];
         $grandTotal = 0;
         
         foreach ($selectedCartItems as $cartId) {
             if (!isset($cartItemsMap[$cartId])) {
-                // Cart item was deleted - treat as invalid product
                 $invalidProducts[] = [
                     'cart_item_id' => $cartId,
                     'product_id' => null,
@@ -210,7 +200,6 @@ class OrderController extends Controller
 
             $item = $cartItemsMap[$cartId];
             
-            // Check if product is soft-deleted
             if ($item['deleted_at'] !== null) {
                 $invalidProducts[] = [
                     'cart_item_id' => $item['id'],
@@ -231,7 +220,6 @@ class OrderController extends Controller
             }
         }
 
-        // Return validation errors if any
         if (!empty($invalidProducts)) {
             $this->json([
                 'success' => false,
@@ -241,10 +229,8 @@ class OrderController extends Controller
             return;
         }
 
-        // Get grouped items for order processing
         $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId, $selectedCartItems);
 
-        // Check balance
         if ($user['balance'] < $grandTotal) {
             $this->json([
                 'success' => false,
@@ -256,8 +242,9 @@ class OrderController extends Controller
             return;
         }
 
-        // Process checkout
         try {
+            $this->orderModel->beginTransaction();
+
             $createdOrders = [];
             foreach ($cartItemsGrouped as $storeGroup) {
                 $storeId = $storeGroup['store_id'];
@@ -278,26 +265,40 @@ class OrderController extends Controller
                     $product = $this->productModel->getById($item['product_id']);
                     $newStock = $product['stock'] - $item['quantity'];
 
-                    $this->productModel->update($item['product_id'], [
+                    $updated = $this->productModel->update($item['product_id'], [
                         'stock' => $newStock
                     ]);
+
+                    if (!$updated) {
+                        throw new Exception("Failed to update stock for product {$item['product_id']}");
+                    }
                 }
 
-                $this->orderItemModel->createMultipleItems($orderId, $orderItems);
+                $itemsCreated = $this->orderItemModel->createMultipleItems($orderId, $orderItems);
+                if (!$itemsCreated) {
+                    throw new Exception("Failed to create order items for order {$orderId}");
+                }
+
                 $createdOrders[] = $orderId;
             }
 
-            // Update user balance
             $newBalance = $user['balance'] - $grandTotal;
-            $this->userModel->update($userId, [
+            $balanceUpdated = $this->userModel->update($userId, [
                 'balance' => $newBalance
             ]);
 
-            // Clear cart
+            if (!$balanceUpdated) {
+                throw new Exception("Failed to update user balance");
+            }
+
             foreach ($selectedCartItems as $cartItemId) {
                 $this->cartModel->delete($cartItemId);
             }
             unset($_SESSION['selected_cart_items']);
+
+            $_SESSION['user_balance'] = $newBalance;
+
+            $this->orderModel->commit();
 
             $this->json([
                 'success' => true,
@@ -308,6 +309,7 @@ class OrderController extends Controller
             ]);
 
         } catch (Exception $e) {
+            $this->orderModel->rollBack();
             error_log("Checkout error: " . $e->getMessage());
             $this->json([
                 'success' => false,
@@ -345,29 +347,26 @@ class OrderController extends Controller
             return;
         }
 
-        // Update order status to received and set received_at timestamp
-        $success = $this->orderModel->update($orderId, [
-            'status' => 'received',
-            'received_at' => date('Y-m-d H:i:s')
-        ]);
-
-        if ($success) {
-            $store = $this->storeModel->find($order['store_id']);
-            if ($store) {
-                $updated = $this->storeModel->updateBalance($order['store_id'], $order['total_amount']);
-                if (!$updated) {
-                    throw new Exception("Failed to update store ({$order['store_id']}) balance after order received.");
-                } else {
-                    $_SESSION['store_balance'] = $this->storeModel->find($order['store_id'])['balance'];
-                }
-            }
-
-            $this->json([
-                'success' => true,
-                'message' => 'Order confirmed as received'
+        try {
+            $success = $this->orderModel->update($orderId, [
+                'status' => 'received',
+                'received_at' => date('Y-m-d H:i:s')
             ]);
-        } else {
-            $this->json(['success' => false, 'error' => 'Failed to update order status'], 500);
+
+            if ($success) {
+                $this->json([
+                    'success' => true,
+                    'message' => 'Order confirmed as received'
+                ]);
+            } else {
+                $this->json(['success' => false, 'error' => 'Failed to update order status'], 500);
+            }
+        } catch (Exception $e) {
+            error_log("Error confirming receipt: " . $e->getMessage());
+            $this->json([
+                'success' => false,
+                'error' => 'Failed to confirm receipt: ' . $e->getMessage()
+            ], 500);
         }
     }
 

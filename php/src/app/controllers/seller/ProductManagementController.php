@@ -281,7 +281,7 @@ class ProductManagementController extends Controller
         $this->redirect('/seller/products');
     }
 
-    public function edit(string $id = null): void
+    public function edit(?string $id = null): void
     {
         $productId = $id ?? $_GET['id'] ?? null;
 
@@ -316,7 +316,7 @@ class ProductManagementController extends Controller
         ]);
     }
 
-    public function update(string $id = null): void
+    public function update(?string $id = null): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/seller/products');
@@ -395,7 +395,7 @@ class ProductManagementController extends Controller
         $this->redirect('/seller/products');
     }
 
-    public function destroy(string $id = null): void
+    public function destroy(?string $id = null): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/seller/products');
