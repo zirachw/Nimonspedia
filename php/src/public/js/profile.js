@@ -5,7 +5,7 @@ let croppedLogoFile = null;
 let storeQuillEditor = null;
 
 document.addEventListener("DOMContentLoaded", function () {
-  const isSeller = document.getElementById("store-panel") !== null;
+  const isSeller = document.getElementById("store") !== null;
 
   initializeProfile();
   setupTabs(isSeller);
@@ -46,39 +46,63 @@ function setupTabs(isSeller) {
   const tabLinks = document.querySelectorAll(".tab-link");
   const tabContentPanels = document.querySelectorAll(".tab-content-panel");
 
+  function switchToTab(targetTab) {
+    tabLinks.forEach((item) => item.classList.remove("active"));
+    tabContentPanels.forEach((panel) => panel.classList.remove("active"));
+
+    const targetLink = document.querySelector(`[data-tab="${targetTab}"]`);
+    const targetPanel = document.getElementById(targetTab);
+
+    if (targetLink && targetPanel) {
+      targetLink.classList.add("active");
+      targetPanel.classList.add("active");
+
+      window.history.replaceState(null, null, `#${targetTab}`);
+    }
+
+    if (targetTab === "store" && isSeller) {
+      const editorElement = document.getElementById("store-description-editor");
+
+      if (editorElement && typeof initRichTextEditor === "function") {
+        if (!storeQuillEditor && !editorElement.classList.contains("ql-container")) {
+          storeQuillEditor = initRichTextEditor("store-description-editor", {
+            placeholder: "Enter your store description...",
+          });
+
+          const storeDescriptionTextarea = document.getElementById("store-description-textarea");
+          const initialContent = storeDescriptionTextarea.value;
+          if (initialContent) {
+            storeQuillEditor.root.innerHTML = initialContent;
+          }
+
+          storeQuillEditor.on("text-change", function () {
+            storeDescriptionTextarea.value = storeQuillEditor.root.innerHTML;
+          });
+        } else if (!storeQuillEditor && editorElement.querySelector(".ql-editor")) {
+          storeQuillEditor = editorElement.__quill;
+        }
+      }
+    }
+  }
+
   tabLinks.forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       const targetTab = link.getAttribute("data-tab");
-      tabLinks.forEach((item) => item.classList.remove("active"));
-      tabContentPanels.forEach((panel) => panel.classList.remove("active"));
-      link.classList.add("active");
-      document.getElementById(targetTab).classList.add("active");
-
-      if (targetTab === "store-panel" && isSeller) {
-        const editorElement = document.getElementById("store-description-editor");
-
-        if (editorElement && typeof initRichTextEditor === "function") {
-          if (!storeQuillEditor && !editorElement.classList.contains("ql-container")) {
-            storeQuillEditor = initRichTextEditor("store-description-editor", {
-              placeholder: "Enter your store description...",
-            });
-
-            const storeDescriptionTextarea = document.getElementById("store-description-textarea");
-            const initialContent = storeDescriptionTextarea.value;
-            if (initialContent) {
-              storeQuillEditor.root.innerHTML = initialContent;
-            }
-
-            storeQuillEditor.on("text-change", function () {
-              storeDescriptionTextarea.value = storeQuillEditor.root.innerHTML;
-            });
-          } else if (!storeQuillEditor && editorElement.querySelector(".ql-editor")) {
-            storeQuillEditor = editorElement.__quill;
-          }
-        }
-      }
+      switchToTab(targetTab);
     });
+  });
+
+  const hash = window.location.hash.substring(1);
+  if (hash && document.getElementById(hash)) {
+    switchToTab(hash);
+  }
+
+  window.addEventListener('hashchange', function() {
+    const newHash = window.location.hash.substring(1);
+    if (newHash && document.getElementById(newHash)) {
+      switchToTab(newHash);
+    }
   });
 }
 

@@ -33,21 +33,21 @@ require_once __DIR__ . '/components/navbar.php';
         <div class="profile-tab-container">
 
             <nav class="profile-tabs-nav">
-                <button class="tab-link active" data-tab="personal-panel">
+                <button class="tab-link active" data-tab="personal">
                     Personal Information
                 </button>
-                <button class="tab-link" data-tab="security-panel">
+                <button class="tab-link" data-tab="security">
                     Security
                 </button>
                 <?php if ($isSeller): ?>
-                <button class="tab-link" data-tab="store-panel">Store Settings</button>
+                <button class="tab-link" data-tab="store">Store Settings</button>
                 <?php endif; ?>
             </nav>
 
             <div class="profile-section profile-tab-content">
 
                 <!-- Personal Information Tab -->
-                <div class="tab-content-panel active" id="personal-panel">
+                <div class="tab-content-panel active" id="personal">
                     <form id="profile-form" action="<?= $isSeller ? '/seller/profile/update' : '/profile/update' ?>" method="POST" class="profile-form">
                         <div class="form-group">
                             <label for="full-name" class="form-label">Full Name</label>
@@ -101,7 +101,7 @@ require_once __DIR__ . '/components/navbar.php';
                 </div>
 
                 <!-- Security Tab -->
-                <div class="tab-content-panel" id="security-panel">
+                <div class="tab-content-panel" id="security">
                     <form id="password-form" action="<?= $isSeller ? '/seller/profile/update-password' : '/profile/update-password' ?>" method="POST" class="profile-form">
                         <div class="form-group">
                             <label for="old-password" class="form-label">Current Password</label>
@@ -187,7 +187,7 @@ require_once __DIR__ . '/components/navbar.php';
 
                 <?php if ($isSeller): ?>
                 <!-- Store Settings Tab -->
-                <div class="tab-content-panel" id="store-panel">
+                <div class="tab-content-panel" id="store">
                     <form id="store-form" action="/api/seller/profile/update-store" method="POST" class="profile-form" enctype="multipart/form-data">
                         <div class="form-group">
                             <label for="store-name" class="form-label">Store Name</label>
