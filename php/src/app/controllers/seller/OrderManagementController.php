@@ -154,7 +154,10 @@ class OrderManagementController extends Controller
             return;
         }
 
-        $success = $this->orderModel->updateStatus((int)$orderId, 'approved');
+        $success = $this->orderModel->update((int)$orderId, [
+            'status' => 'approved',
+            'confirmed_at' => date('Y-m-d H:i:s')
+        ]);
 
         $this->json([
             'success' => $success,
