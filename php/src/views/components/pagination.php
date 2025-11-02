@@ -11,15 +11,13 @@ $buildUrl = function($page) {
 ?>
 
 <div class="pagination" id="pagination">
-    <div>
-        <a 
-            href="<?= $currentPage > 1 ? $buildUrl($currentPage - 1) : '#' ?>" 
-            class="pagination-link<?= $currentPage <= 1 ? ' disabled' : '' ?>"
-            <?= $currentPage <= 1 ? 'aria-disabled="true"' : '' ?>
-        >
-            Previous
-        </a>
-    </div>
+    <button
+        class="pagination-btn<?= $currentPage <= 1 ? ' disabled' : '' ?>"
+        data-page="<?= $currentPage - 1 ?>"
+        <?= $currentPage <= 1 ? 'disabled aria-disabled="true"' : '' ?>
+    >
+        Previous
+    </button>
 
     <?php
     $maxButtons = 5;
@@ -32,42 +30,34 @@ $buildUrl = function($page) {
 
     if ($startPage > 1):
     ?>
-        <div>
-            <a href="<?= $buildUrl(1) ?>" class="pagination-link">1</a>
-        </div>
+        <button class="pagination-btn" data-page="1">1</button>
         <?php if ($startPage > 2): ?>
             <span class="pagination-ellipsis">...</span>
         <?php endif; ?>
     <?php endif; ?>
 
     <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
-        <div>
-            <a 
-                href="<?= $buildUrl($i) ?>" 
-                class="pagination-link<?= $i === $currentPage ? ' active' : '' ?>"
-                <?= $i === $currentPage ? 'aria-current="page"' : '' ?>
-            >
-                <?= $i ?>
-            </a>
-        </div>
+        <button
+            class="pagination-btn<?= $i === $currentPage ? ' active' : '' ?>"
+            data-page="<?= $i ?>"
+            <?= $i === $currentPage ? 'aria-current="page"' : '' ?>
+        >
+            <?= $i ?>
+        </button>
     <?php endfor; ?>
 
     <?php if ($endPage < $totalPages): ?>
         <?php if ($endPage < $totalPages - 1): ?>
             <span class="pagination-ellipsis">...</span>
         <?php endif; ?>
-        <div>
-            <a href="<?= $buildUrl($totalPages) ?>" class="pagination-link"><?= $totalPages ?></a>
-        </div>
+        <button class="pagination-btn" data-page="<?= $totalPages ?>"><?= $totalPages ?></button>
     <?php endif; ?>
 
-    <div>
-        <a 
-            href="<?= $currentPage < $totalPages ? $buildUrl($currentPage + 1) : '#' ?>" 
-            class="pagination-link<?= $currentPage >= $totalPages ? ' disabled' : '' ?>"
-            <?= $currentPage >= $totalPages ? 'aria-disabled="true"' : '' ?>
-        >
-            Next
-        </a>
-    </div>
+    <button
+        class="pagination-btn<?= $currentPage >= $totalPages ? ' disabled' : '' ?>"
+        data-page="<?= $currentPage + 1 ?>"
+        <?= $currentPage >= $totalPages ? 'disabled aria-disabled="true"' : '' ?>
+    >
+        Next
+    </button>
 </div>

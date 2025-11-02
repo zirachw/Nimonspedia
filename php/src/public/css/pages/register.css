@@ -1,50 +1,45 @@
-.register-container {
-  min-height: 100vh;
+.main-content {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
-  background-color: #f5f5f5;
+  padding: 40px 15px;
+}
+
+
+.register-container {
+  width: 70%;
 }
 
 .register-card {
   background: white;
   border-radius: 8px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-  padding: 50px;
+  padding: 40px;
   width: 100%;
-  max-width: 800px;
 }
 
 
 .role-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: var(--spacing-lg);
 }
 
-.role-header h1 {
-  font-size: 32px;
+.role-header h3 {
   color: #333;
-  margin-bottom: 10px;
+  margin-bottom: var(--spacing-xs);
 }
 
-.role-header p {
-  color: #666;
-  font-size: 16px;
-}
 
 .role-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 30px;
-  margin-bottom: 30px;
+  gap: 20px;
 }
 
 .role-card {
-  background: white;
   border: 2px solid #e0e0e0;
   border-radius: 8px;
-  padding: 40px 30px;
+  padding: 25px 20px;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -58,39 +53,19 @@
 
 .role-card.selected {
   border-color: #00aa5b;
-  background-color: #f0f9f4;
 }
 
-.card-icon {
-  font-size: 48px;
-  margin-bottom: 15px;
+.role-card h1 {
+  margin-bottom: var(--spacing-sm);
 }
 
-.role-card h3 {
-  font-size: 20px;
+.role-card h5 {
   color: #333;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .role-card p {
-  color: #666;
-  font-size: 14px;
-  margin-bottom: 20px;
-}
-
-.role-card button {
-  background-color: #00aa5b;
-  color: white;
-  border: none;
-  padding: 12px 30px;
-  border-radius: 4px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.role-card button:hover {
-  background-color: #008c4c;
+  margin-bottom: var(--spacing-md);
 }
 
 
@@ -103,6 +78,7 @@
   animation: fadeIn 0.3s ease;
 }
 
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -114,133 +90,98 @@
   }
 }
 
+
 .progress-indicator {
   text-align: center;
-  margin-bottom: 30px;
-  font-size: 14px;
+  margin-bottom: 20px;
+  font-size: 13px;
   color: #666;
 }
 
 
-.password-wrapper {
-  position: relative;
+.password-requirements {
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  background: #fff3cd;
+  border: 2px solid var(--color-warning);
 }
 
-.toggle-password {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 18px;
-  padding: 5px;
-  line-height: 1;
+
+.requirement-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.toggle-password:hover {
-  opacity: 0.7;
-}
-
-.password-strength {
-  margin-top: 8px;
-  margin-bottom: 15px;
-}
-
-.strength-bar {
-  height: 4px;
-  background-color: #e0e0e0;
-  border-radius: 2px;
-  overflow: hidden;
-  position: relative;
-}
-
-.strength-bar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  width: 0;
-  transition: all 0.3s ease;
-}
-
-.strength-bar.weak::after {
-  width: 33%;
-  background-color: #dc3545;
-}
-
-.strength-bar.medium::after {
-  width: 66%;
-  background-color: #ffc107;
-}
-
-.strength-bar.strong::after {
-  width: 100%;
-  background-color: #28a745;
-}
-
-.strength-text {
-  display: block;
-  font-size: 12px;
-  margin-top: 5px;
+.requirement-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
   color: #666;
+  transition: color 0.2s;
 }
 
-.strength-text.weak {
-  color: #dc3545;
+.requirement-icon {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ccc;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: bold;
+  transition: all 0.2s;
 }
 
-.strength-text.medium {
-  color: #ffc107;
-}
-
-.strength-text.strong {
+.requirement-item.met {
   color: #28a745;
+}
+
+.requirement-item.met .requirement-icon {
+  background-color: #28a745;
+  border-color: #28a745;
+  color: white;
+}
+
+.requirement-item.met .requirement-icon::before {
+  content: '✓';
 }
 
 
 .char-counter {
   display: block;
-  font-size: 12px;
+  font-size: 11px;
   color: #666;
-  margin-top: 5px;
+  margin-top: 4px;
   text-align: right;
-}
-
-
-#store-description-editor {
-  min-height: 150px;
-  background: white;
-}
-
-
-.ql-container {
-  font-family: Georgia, serif;
 }
 
 
 .file-upload-wrapper {
   position: relative;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
 }
-
 
 .logo-upload-container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 15px;
-  padding: 20px;
+  gap: 12px;
+  padding: 15px;
   background-color: #f8f9fa;
   border-radius: 8px;
   border: 2px dashed #dee2e6;
 }
 
 .logo-preview {
-  width: 150px;
-  height: 150px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
   overflow: hidden;
   background-color: #fff;
@@ -261,104 +202,37 @@
   gap: 10px;
 }
 
-.btn-edit-logo,
-.btn-remove-logo {
-  padding: 8px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-}
-
-.btn-edit-logo {
-  background-color: #00aa5b;
-  color: white;
-}
-
-.btn-edit-logo:hover {
-  background-color: #008f4d;
-}
-
-.btn-remove-logo {
-  background-color: #dc3545;
-  color: white;
-}
-
-.btn-remove-logo:hover {
-  background-color: #c82333;
-}
-
 
 .form-navigation {
   display: flex;
-  gap: 15px;
-  margin-top: 30px;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
 }
 
 .form-navigation button {
   flex: 1;
 }
 
-.btn-prev {
-  background-color: #6c757d;
-}
-
-.btn-prev:hover:not(:disabled) {
-  background-color: #545b62;
-}
-
-.btn-prev:disabled,
-.btn-next:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  background-color: #ccc;
-}
-
-.btn-prev:disabled:hover,
-.btn-next:disabled:hover {
-  background-color: #ccc;
-}
-
-
-.auth-footer {
-  margin-top: 30px;
-  text-align: center;
-  padding-top: 20px;
-  border-top: 1px solid #eee;
-}
-
-.auth-footer p {
-  font-size: 14px;
-  color: #666;
-}
-
-.auth-footer a {
-  color: #00aa5b;
-  text-decoration: none;
-}
-
-.auth-footer a:hover {
-  text-decoration: underline;
-}
-
 
 @media (max-width: 768px) {
-  .register-card {
-    padding: 30px 20px;
+  .main-content {
+    padding: 30px 15px;
+  }
+
+  .register-container {
+    width: 90%;
   }
 
   .role-cards {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 15px;
   }
 
-  .role-header h1 {
-    font-size: 24px;
+  .role-header h3 {
+    font-size: 20px;
   }
 
-  .form-navigation {
-    flex-direction: column;
+  .auth-footer p {
+    font-size: 12px;
   }
 }

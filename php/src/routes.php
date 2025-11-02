@@ -48,9 +48,10 @@ $router->post('/profile/topup', 'ProfileController', 'topup');
 $router->addMiddleware('/seller', 'SELLER');
 $router->get('/seller/dashboard', 'DashboardController', 'index');
 
-$router->get('/seller/profile', 'SellerProfileController', 'index');
-$router->post('/seller/profile/update', 'SellerProfileController', 'update');
-$router->post('/seller/profile/update-store', 'SellerProfileController', 'updateStore');
+$router->get('/seller/profile', 'ProfileController', 'index');
+$router->post('/seller/profile/update', 'ProfileController', 'update');
+$router->post('/seller/profile/update-password', 'ProfileController', 'updatePassword');
+$router->post('/seller/profile/update-store', 'ProfileController', 'updateStore');
 
 $router->get('/seller/products', 'ProductManagementController', 'index');
 $router->get('/seller/products/create', 'ProductManagementController', 'create');

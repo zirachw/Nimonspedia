@@ -10,46 +10,44 @@ require_once __DIR__ . '/../components/navbar.php';
         <h1 class="page-title">Checkout</h1>
         <div class="checkout-layout">
             <div class="checkout-main">
-                <div class="checkout-section">
+                <div class="white-box">
                     <div class="section-header">
-                        <h2 class="section-title">ALAMAT PENGIRIMAN</h2>
-                        <button class="btn-link" id="edit-address-btn">Ganti</button>
+                        <h6 class="section-title">Shipping Address</h6>
+                        <button class="btn-link" id="edit-address-btn">Edit</button>
                     </div>
                     <div class="address-info" id="address-display">
                         <div class="address-name">
-                            <span class="address-icon">📍</span>
-                            <strong><?= htmlspecialchars($user['full_name']) ?></strong>
+                            <p class="address-icon">📍</p>
+                            <strong><?= $user['full_name'] ?></strong>
                         </div>
-                        <p class="address-text"><?= htmlspecialchars($user['address']) ?></p>
+                        <p class="address-text"><?= $user['address'] ?></p>
                     </div>
                     <div class="address-edit-form" id="address-edit-form" style="display: none;">
                         <div class="form-group">
-                            <label for="edit-full-name">Nama Lengkap</label>
-                            <input type="text" id="edit-full-name" class="form-input" value="<?= htmlspecialchars($user['full_name']) ?>">
+                            <label for="edit-full-name">Full Name</label>
+                            <input type="text" id="edit-full-name" class="form-input" value="<?= $user['full_name'] ?>">
                         </div>
                         <div class="form-group">
-                            <label for="edit-address">Alamat Lengkap</label>
-                            <textarea id="edit-address" class="form-input" rows="3"><?= htmlspecialchars($user['address']) ?></textarea>
+                            <label for="edit-address">Address</label>
+                            <textarea id="edit-address" class="form-input" rows="3"><?= $user['address'] ?></textarea>
                         </div>
                         <div class="form-actions">
-                            <button class="btn btn-secondary" id="cancel-edit-btn">Batal</button>
-                            <button class="btn btn-primary" id="save-address-btn">Simpan</button>
+                            <button class="btn btn-secondary" id="cancel-edit-btn">Cancel</button>
+                            <button class="btn btn-primary" id="save-address-btn">Save</button>
                         </div>
                     </div>
                 </div>
                 <?php foreach ($cartItemsGrouped as $storeGroup): ?>
-                    <div class="checkout-section store-section">
-                        <div class="store-header">
-                            <h3 class="store-name"><?= htmlspecialchars($storeGroup['store_name']) ?></h3>
-                        </div>
+                    <div class="checkout-section store-section white-box">
+                        <h6 class="store-name"><?= $storeGroup['store_name'] ?></h6>
                         <?php foreach ($storeGroup['items'] as $item): ?>
                             <div class="checkout-item" data-product-id="<?= $item['product_id'] ?>">
                                 <div class="item-image">
-                                    <img src="<?= htmlspecialchars($item['image_path'] ?? '/images/placeholder.png') ?>"
-                                         alt="<?= htmlspecialchars($item['name']) ?>">
+                                    <img src="<?= $item['image_path'] ?? '/images/placeholder.png' ?>"
+                                         alt="<?= $item['name'] ?>">
                                 </div>
                                 <div class="item-details">
-                                    <h4 class="item-name"><?= htmlspecialchars($item['name']) ?></h4>
+                                    <p class="item-name"><?= $item['name'] ?></p>
                                     <p class="item-quantity">Jumlah: <?= $item['quantity'] ?></p>
                                 </div>
                                 <div class="item-pricing">
@@ -65,69 +63,63 @@ require_once __DIR__ . '/../components/navbar.php';
                     </div>
                 <?php endforeach; ?>
             </div>
-            <div class="checkout-sidebar">
-                <div class="payment-summary">
-                    <h2 class="summary-title">Ringkasan Pembayaran</h2>
-                    <?php
-                    $totalItems = 0;
-                    foreach ($cartItemsGrouped as $group) {
-                        $totalItems += count($group['items']);
-                    }
-                    $isEmpty = empty($cartItemsGrouped);
-                    ?>
-                    <div class="balance-section">
-                        <div class="balance-row">
-                            <span class="balance-label">Saldo Saat Ini:</span>
-                            <span class="balance-value" id="current-balance">Rp<?= number_format($user['balance'], 0, ',', '.') ?></span>
-                        </div>
-                        <div class="balance-row">
-                            <span class="balance-label">Total Harga<?= !$isEmpty ? " ($totalItems Barang)" : '' ?>:</span>
-                            <span class="balance-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
-                        </div>
-                        <?php if (!$isEmpty): ?>
-                            <?php if ($user['balance'] >= $grandTotal): ?>
-                                <div class="balance-success-box">
-                                    <div class="balance-success-content">
-                                        <span class="success-icon">✓</span>
-                                        <div class="success-text">
-                                            <span>Saldo Setelah Checkout:</span>
-                                            <strong class="balance-after-amount">Rp<?= number_format($user['balance'] - $grandTotal, 0, ',', '.') ?></strong>
-                                        </div>
+            <div class="checkout-sidebar sticky-wrapper white-box">
+                <h6 class="summary-title">Ringkasan Pembayaran</h6>
+                <?php
+                $totalItems = 0;
+                foreach ($cartItemsGrouped as $group) {
+                    $totalItems += count($group['items']);
+                }
+                $isEmpty = empty($cartItemsGrouped);
+                ?>
+                <div class="balance-section">
+                    <div class="balance-row">
+                        <span class="balance-label">Saldo Saat Ini:</span>
+                        <span class="balance-value" id="current-balance">Rp<?= number_format($user['balance'], 0, ',', '.') ?></span>
+                    </div>
+                    <div class="balance-row">
+                        <span class="balance-label">Total Harga<?= !$isEmpty ? " ($totalItems Barang)" : '' ?>:</span>
+                        <span class="balance-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
+                    </div>
+                    <?php if (!$isEmpty): ?>
+                        <?php if ($user['balance'] >= $grandTotal): ?>
+                            <div class="balance-success-box">
+                                <div class="balance-success-content">
+                                    <span class="success-icon">✓</span>
+                                    <div class="success-text">
+                                        <span>Saldo Setelah Checkout:</span>
+                                        <strong class="balance-after-amount">Rp<?= number_format($user['balance'] - $grandTotal, 0, ',', '.') ?></strong>
                                     </div>
                                 </div>
-                            <?php else: ?>
-                                <div class="balance-warning-box">
-                                    <div class="balance-warning-content">
-                                        <span class="warning-icon">⚠️</span>
-                                        <div class="warning-text">
-                                            <strong>Saldo tidak mencukupi!</strong>
-                                            <a href="#" class="topup-link" onclick="openTopupModal(); return false;">Top-up Balance</a>
-                                        </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="balance-warning-box">
+                                <div class="balance-warning-content">
+                                    <span class="warning-icon">⚠️</span>
+                                    <div class="warning-text">
+                                        <strong>Saldo tidak mencukupi!</strong>
+                                        <a href="#" class="topup-link" onclick="openTopupModal(); return false;">Top-up Balance</a>
                                     </div>
                                 </div>
-                            <?php endif; ?>
+                            </div>
                         <?php endif; ?>
-                    </div>
-
-                    <div class="total-section">
-                        <div class="total-row">
-                            <span class="total-label">Total Tagihan</span>
-                            <span class="total-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
-                        </div>
-                    </div>
-
-                    <button
-                        class="btn btn-primary btn-checkout"
-                        id="checkout-btn"
-                        <?= $isEmpty || $user['balance'] < $grandTotal ? 'disabled' : '' ?>
-                    >
-                        Bayar Sekarang
-                    </button>
-
-                    <p class="checkout-note">
-                        Dengan melanjutkan pembayaran, kamu menyetujui S&K Asuransi Pengiriman & Proteksi.
-                    </p>
+                    <?php endif; ?>
                 </div>
+
+                <div class="total-section">
+                    <div class="total-row">
+                        <span class="total-label">Total Tagihan</span>
+                        <span class="total-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
+                    </div>
+                </div>
+
+                <button
+                    class="btn btn-primary btn-block"
+                    id="checkout-btn"
+                    <?= $isEmpty || $user['balance'] < $grandTotal ? 'disabled' : '' ?>
+                >
+                    Bayar Sekarang
+                </button>
             </div>
         </div>
 </main>
@@ -146,7 +138,7 @@ require_once __DIR__ . '/../components/navbar.php';
                     <strong>Rp<?= number_format($grandTotal, 0, ',', '.') ?></strong>
                 </div>
                 <div class="modal-summary-row">
-                    <span>Saldo Anda:</span>
+                    <span>Your Balance:</span>
                     <strong>Rp<?= number_format($user['balance'], 0, ',', '.') ?></strong>
                 </div>
                 <div class="modal-summary-row highlight">

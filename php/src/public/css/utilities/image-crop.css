@@ -169,23 +169,6 @@
   transition: background-color 0.3s;
 }
 
-.btn-crop-cancel {
-  background: #6c757d;
-  color: white;
-}
-
-.btn-crop-cancel:hover {
-  background: #545b62;
-}
-
-.btn-crop-save {
-  background: #00aa5b;
-  color: white;
-}
-
-.btn-crop-save:hover {
-  background: #008c4c;
-}
 
 @media (max-width: 768px) {
   .crop-container {

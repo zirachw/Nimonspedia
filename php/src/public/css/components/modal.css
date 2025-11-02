@@ -77,7 +77,6 @@
 .modal-body p {
     font-size: 14px;
     color: var(--color-text);
-    margin-bottom: var(--spacing-sm);
     line-height: 1.5;
 }
 

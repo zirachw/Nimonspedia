@@ -1,5 +1,5 @@
 <?php
-$title = htmlspecialchars($product['name']) . ' - Nimonspedia';
+$title = $product['name'] . ' - Nimonspedia';
 $styles = ['components/breadcrumb', 'pages/product-detail', 'components/modal'];
 $additionalJS = ['/js/toast.js'];
 require_once __DIR__ . '/components/head.php';
@@ -17,53 +17,47 @@ require_once __DIR__ . '/components/navbar.php';
     ?>
 
         <div class="product-detail-wrapper">
-            <div class="product-detail">
+            <div class="product-detail white-box">
                 <div class="product-image-container">
                     <img
-                        src="<?= htmlspecialchars($product['image_path'] ?? '/assets/placeholder.png') ?>"
-                        alt="<?= htmlspecialchars($product['name']) ?>"
+                        src="<?= $product['image_path'] ?? '/assets/placeholder.png' ?>"
+                        alt="<?= $product['name'] ?>"
                         class="product-image"
                     >
                 </div>
 
                 <div class="product-info-detail">
-                    <div class="product-info-upper">
-                        <h1><?= htmlspecialchars($product['name']) ?></h1>
+                    <h3><?= $product['name'] ?></h3>
 
-                        <div class="price-section">
-                            <p class="price">Rp <?= number_format($product['price'], 0, ',', '.') ?></p>
-                        </div>
-
-                        <?php if (!empty($product['categories'])): ?>
-                            <?php $categories = explode(', ', $product['categories']); ?>
-                            <div class="product-detail-category-badges">
-                                <?php foreach ($categories as $category): ?>
-                                    <span class="category-badge"><?= htmlspecialchars($category) ?></span>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
+                    <div class="price-section">
+                        <p class="price">Rp <?= number_format($product['price'], 0, ',', '.') ?></p>
                     </div>
 
-                    <div class="product-info-lower">
-                        <hr class="store-divider">
-
-                        <div class="store-info">
-                            <a href="/stores/<?= $product['store_id'] ?>" class="store-link">
-                                <img
-                                    src="<?= htmlspecialchars($product['store_logo'] ?? '/assets/store-placeholder.png') ?>"
-                                    alt="<?= htmlspecialchars($product['store_name']) ?>"
-                                    class="store-logo-small"
-                                    onerror="this.onerror=null; this.src='/assets/store-placeholder.png';"
-                                >
-                                <span class="store-name"><?= htmlspecialchars($product['store_name']) ?></span>
-                            </a>
+                    <?php if (!empty($product['categories'])): ?>
+                        <?php $categories = explode(', ', $product['categories']); ?>
+                        <div class="product-detail-category">
+                            <?php foreach ($categories as $category): ?>
+                                <span class="category-badge"><?= $category ?></span>
+                            <?php endforeach; ?>
                         </div>
+                    <?php endif; ?>
+
+                    <div class="store-info">
+                        <a href="/stores/<?= $product['store_id'] ?>" class="store-link">
+                            <img
+                                src="<?= $product['store_logo'] ?? '/assets/store-placeholder.png' ?>"
+                                alt="<?= $product['store_name'] ?>"
+                                class="store-logo-small"
+                                onerror="this.onerror=null; this.src='/assets/store-placeholder.png';"
+                            >
+                            <span class="store-name"><?= $product['store_name'] ?></span>
+                        </a>
                     </div>
                 </div>
             </div>
 
-            <div class="order-info-card">
-                <h3>Order</h3>
+            <div class="order-info-card sticky-wrapper white-box">
+                <h4>Order</h4>
                 
                 <?php if (isset($_SESSION['user_id']) && $_SESSION['user_role'] === 'BUYER' && $product['stock'] > 0): ?>
                     <div class="quantity-control">
@@ -97,8 +91,8 @@ require_once __DIR__ . '/components/navbar.php';
             </div>
         </div>
 
-        <div class="product-description-section">
-            <h2>Product Description</h2>
+        <div class="product-description">
+            <h3>Product Description</h3>
             <div class="description">
                 <?= $product['description'] ?? '<p>No description available.</p>' ?>
             </div>

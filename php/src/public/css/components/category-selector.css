@@ -1,208 +1,207 @@
 .category-selector-wrapper {
-    position: relative;
-    width: 100%;
+  position: relative;
+  width: 100%;
 }
 
 .category-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    min-height: 40px;
-    padding: 8px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    background: white;
-    margin-bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  background: white;
+  margin-bottom: 8px;
 }
 
 .category-tags:focus-within {
-    border-color: var(--color-primary, #00aa5b);
-    outline: none;
+  border-color: transparent;
+  outline: none;
 }
 
 .category-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    background: linear-gradient(135deg, #00aa5b 0%, #008c4c 100%);
-    color: white;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #00aa5b 0%, #008c4c 100%);
+  color: white;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
 }
 
 .category-tag:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 170, 91, 0.3);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 170, 91, 0.3);
 }
 
 .category-tag-remove {
-    background: none;
-    border: none;
-    color: white;
-    cursor: pointer;
-    font-size: 16px;
-    line-height: 1;
-    padding: 0;
-    width: 18px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background 0.2s;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background 0.2s;
 }
 
 .category-tag-remove:hover {
-    background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .category-input-wrapper {
-    position: relative;
-    flex: 1;
-    min-width: 150px;
+  position: relative;
+  flex: 1;
+  min-width: 150px;
 }
 
 .category-input {
-    border: none;
-    outline: none;
-    padding: 6px 8px;
-    font-size: 14px;
-    width: 100%;
-    background: transparent;
+  border: none;
+  outline: none;
+  padding: 6px 8px;
+  font-size: 14px;
+  width: 100%;
+  background: transparent;
 }
 
 .category-input::placeholder {
-    color: #999;
+  color: #999;
 }
 
 .category-suggestions {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    max-height: 250px;
-    overflow-y: auto;
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    z-index: 1000;
-    margin-top: 4px;
-    display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 250px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  margin-top: 4px;
+  display: none;
 }
 
 .category-suggestions.show {
-    display: block;
+  display: block;
 }
 
 .category-suggestion-item {
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: background 0.2s;
-    font-size: 14px;
-    border-bottom: 1px solid #f0f0f0;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 14px;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .category-suggestion-item:last-child {
-    border-bottom: none;
+  border-bottom: none;
 }
 
 .category-suggestion-item:hover {
-    background: #f8f9fa;
+  background: #f8f9fa;
 }
 
 .category-suggestion-item.highlight {
-    background: #e8f5e9;
-    color: #00aa5b;
-    font-weight: 500;
+  background: #e8f5e9;
+  color: #00aa5b;
+  font-weight: 500;
 }
 
 .category-suggestion-item.create-new {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    color: #00aa5b;
-    font-weight: 600;
-    border-top: 2px solid #dee2e6;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  color: #00aa5b;
+  font-weight: 600;
+  border-top: 2px solid #dee2e6;
 }
 
 .category-suggestion-item.create-new:hover {
-    background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
 }
 
 .category-suggestion-item .suggestion-icon {
-    margin-right: 8px;
-    font-weight: bold;
+  margin-right: 8px;
+  font-weight: bold;
 }
 
 .category-no-results {
-    padding: 12px;
-    text-align: center;
-    color: #6c757d;
-    font-size: 14px;
+  padding: 12px;
+  text-align: center;
+  color: #6c757d;
+  font-size: 14px;
 }
 
 .category-loading {
-    padding: 12px;
-    text-align: center;
-    color: #6c757d;
-    font-size: 14px;
+  padding: 12px;
+  text-align: center;
+  color: #6c757d;
+  font-size: 14px;
 }
 
 .category-loading::after {
-    content: "...";
-    animation: dots 1.5s steps(4, end) infinite;
+  content: "...";
+  animation: dots 1.5s steps(4, end) infinite;
 }
 
 @keyframes dots {
+  0%,
+  20% {
+    content: ".";
+  }
 
-    0%,
-    20% {
-        content: ".";
-    }
+  40% {
+    content: "..";
+  }
 
-    40% {
-        content: "..";
-    }
-
-    60%,
-    100% {
-        content: "...";
-    }
+  60%,
+  100% {
+    content: "...";
+  }
 }
 
 /* Hidden input for form submission */
 .category-hidden-input {
-    display: none;
+  display: none;
 }
 
 /* Empty state */
 .category-tags:empty::before {
-    content: "Type to search or add categories...";
-    color: #999;
-    font-size: 14px;
+  content: "Type to search or add categories...";
+  color: #999;
+  font-size: 14px;
 }
 
 .category-tags:not(:empty)::before {
-    content: none;
+  content: none;
 }
 
 /* Scrollbar styling for suggestions */
 .category-suggestions::-webkit-scrollbar {
-    width: 8px;
+  width: 8px;
 }
 
 .category-suggestions::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 4px;
+  background: #f1f1f1;
+  border-radius: 4px;
 }
 
 .category-suggestions::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 4px;
+  background: #888;
+  border-radius: 4px;
 }
 
 .category-suggestions::-webkit-scrollbar-thumb:hover {
-    background: #555;
+  background: #555;
 }

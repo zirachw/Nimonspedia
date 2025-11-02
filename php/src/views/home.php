@@ -1,6 +1,6 @@
 <?php
 $title = 'Home - Nimonspedia';
-$styles = ['layouts/grid', 'components/card', 'components/breadcrumb', 
+$styles = ['layouts/grid', 'components/card', 
            'components/pagination', 'components/empty-state', 'pages/home', 
            'components/modal'];
 $additionalJS = ['/js/ajax.js', '/js/product-filter.js'];
@@ -10,13 +10,13 @@ require_once __DIR__ . '/components/topup-modal.php';
 ?>
 
 <main class="main-content">
-        <h1 class="page-title-centered">Find products for your needs</h1>
+        <h1 class="page-title">Find products for your needs</h1>
 
-        <div class="search-box-centered">
+        <div class="search-box">
             <input
                 type="text"
                 id="search-input"
-                placeholder="Search products (e.g., laptop, macbook, smartphone)..."
+                placeholder="Search products ..."
                 value="<?= htmlspecialchars($search ?? '') ?>"
             >
         </div>
@@ -37,7 +37,7 @@ require_once __DIR__ . '/components/topup-modal.php';
                                     value="<?= $cat['id'] ?>"
                                     <?= in_array($cat['id'], $categoryIds ?? []) ? 'checked' : '' ?>
                                 >
-                                <?= htmlspecialchars($cat['name']) ?>
+                                <?= $cat['name'] ?>
                             </label>
                         <?php endforeach; ?>
                     </div>
@@ -84,7 +84,7 @@ require_once __DIR__ . '/components/topup-modal.php';
                     ?>
                 <?php endforeach; ?>
             <?php else: ?>
-                <div class="empty-state">
+                <div class="empty-state white-box">
                     <div class="empty-state-icon">🔍</div>
                     <h3>No products found</h3>
                     <p>Try adjusting your search or filters</p>

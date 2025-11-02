@@ -87,28 +87,28 @@
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .toast {
   position: fixed;
-  top: 20px;
+  top: 80px;
   right: 20px;
-  padding: var(--spacing-md) 20px;
+  min-width: 300px;
+  max-width: 400px;
+  background: var(--color-white);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  padding: var(--spacing-md);
+  z-index: 10000;
   opacity: 0;
   transform: translateX(400px);
-  transition: all 0.3s ease;
-  max-width: 350px;
-  min-width: 300px;
-  color: var(--color-white);
-  font-weight: 500;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-sm);
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 .toast.show {
@@ -116,65 +116,242 @@
   transform: translateX(0);
 }
 
-.toast-success {
-  background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%);
-}
-
-.toast-error {
-  background: linear-gradient(135deg, #e57373 0%, #ef5350 100%);
-}
-
-.toast-info {
-  background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
-}
-
-.toast-warning {
-  background: linear-gradient(135deg, #ffb74d 0%, #ffa726 100%);
-}
-
-.toast::before {
-  content: "";
-  font-size: 20px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.toast-success::before {
-  content: "✓";
-  background: rgba(255, 255, 255, 0.3);
-  padding: 4px 8px;
-  border-radius: var(--radius-sm);
-}
-
-.toast-error::before {
-  content: "✗";
-  font-size: 18px;
-}
-
-.toast-info::before {
-  content: "ℹ";
-  background: rgba(255, 255, 255, 0.3);
-  padding: 4px 10px;
-  border-radius: 50%;
-}
-
-.toast-warning::before {
-  content: "⚠";
-  font-size: 18px;
-}
-
 .toast-content {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .toast-title {
+  font-size: 14px;
   font-weight: var(--font-weight-bold);
-  font-size: 16px;
-  margin-bottom: 4px;
+  color: var(--color-text);
 }
 
 .toast-message {
-  font-weight: var(--font-weight-normal);
-  font-size: 14px;
-  opacity: 0.95;
+  font-size: 13px;
+  color: var(--color-text-light);
+  line-height: 1.4;
 }
+
+.toast-success {
+  border-left: 4px solid var(--color-success);
+}
+
+.toast-success .toast-title {
+  color: var(--color-success);
+}
+
+.toast-error {
+  border-left: 4px solid var(--color-danger);
+}
+
+.toast-error .toast-title {
+  color: var(--color-danger);
+}
+
+.toast-warning {
+  border-left: 4px solid var(--color-warning);
+}
+
+.toast-warning .toast-title {
+  color: #d39e00;
+}
+
+.toast-info {
+  border-left: 4px solid var(--color-primary);
+}
+
+.toast-info .toast-title {
+  color: var(--color-primary);
+}
+
+@media (max-width: 640px) {
+  .toast {
+    top: 60px;
+    right: 10px;
+    left: 10px;
+    min-width: auto;
+    max-width: none;
+  }
+}
+
+/* Sticky Wrapper Component */
+.sticky-wrapper {
+  position: sticky;
+  top: 100px;
+  height: fit-content;
+}
+
+@media (max-width: 768px) {
+  .sticky-wrapper {
+    position: static;
+  }
+}
+
+/* White Box Component */
+.white-box {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-md);
+}
+
+.category-badge {
+  background: rgba(180, 180, 180, 0.75);
+  color: #333;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(160, 160, 160, 0.8);
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+}
+
+.category-badge-more {
+  background: rgba(160, 160, 160, 0.85);
+  color: #333;
+  min-width: auto;
+  padding: 4px 6px;
+}
+
+/* Category Dropdown Component */
+.category-dropdown {
+  position: relative;
+}
+
+.category-dropdown-btn {
+  padding: 8px 10px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  font-family: var(--font-family);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: border-color 0.3s;
+}
+
+.category-dropdown-btn:hover {
+  border-color: var(--color-primary);
+}
+
+.dropdown-arrow {
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+
+.category-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  background: var(--color-white);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  max-height: 250px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.category-checkbox-label {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  gap: 8px;
+}
+
+.category-checkbox-label:hover {
+  background-color: var(--color-bg);
+}
+
+.category-checkbox {
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+
+.password-wrapper {
+  position: relative;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  padding: 5px;
+  line-height: 1;
+}
+
+.toggle-password:hover {
+  opacity: 0.7;
+}
+
+
+/* Login & Register */
+
+.auth-footer {
+  margin-top: var(--spacing-xl);
+  text-align: center;
+}
+
+.auth-footer a {
+  color: #00aa5b;
+  text-decoration: none;
+}
+
+.auth-footer a:hover {
+  text-decoration: underline;
+}
+
+
+.page-title {
+    margin-bottom: var(--spacing-lg);
+}
+
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold);
+    text-transform: capitalize;
+}
+
+.status-waiting-approval {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-approved {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.status-on-delivery {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.status-received {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-rejected {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+

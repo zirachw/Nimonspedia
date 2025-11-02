@@ -8,19 +8,19 @@ require_once __DIR__ . '/../components/head.php';
     <div class="auth-container">
         <div class="auth-card">
             <div class="auth-header">
-                <h1>Welcome Back</h1>
+                <h3>Welcome Back</h3>
                 <p>Login to Nimonspedia</p>
             </div>
 
             <?php if (isset($error)): ?>
                 <div class="alert alert-error">
-                    <?= htmlspecialchars($error) ?>
+                    <?= $error ?>
                 </div>
             <?php endif; ?>
 
             <?php if (isset($success)): ?>
                 <div class="alert alert-success">
-                    <?= htmlspecialchars($success) ?>
+                    <?= $success ?>
                 </div>
             <?php endif; ?>
 
@@ -32,8 +32,8 @@ require_once __DIR__ . '/../components/head.php';
                         id="email"
                         name="email"
                         autocomplete="email"
-                        required
                         placeholder="Enter your email"
+                        required
                     >
                     <span class="error-message" id="email-error"></span>
                 </div>
@@ -46,8 +46,8 @@ require_once __DIR__ . '/../components/head.php';
                             id="password"
                             name="password"
                             autocomplete="current-password"
-                            required
                             placeholder="Enter your password"
+                            required
                         >
                         <button type="button" class="toggle-password">👁️‍🗨️</button>
                     </div>
@@ -65,10 +65,5 @@ require_once __DIR__ . '/../components/head.php';
         </div>
     </div>
 
-    <?php if (isset($additionalJS)): ?>
-        <?php foreach ($additionalJS as $js): ?>
-            <script src="<?= $js ?>"></script>
-        <?php endforeach; ?>
-    <?php endif; ?>
 </body>
 </html>

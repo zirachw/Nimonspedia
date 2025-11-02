@@ -1,6 +1,6 @@
 <?php
-$title = htmlspecialchars($store['name']) . ' - Nimonspedia';
-$styles = ['layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail', 'pages/home', 'components/modal'];
+$title = $store['name'] . ' - Nimonspedia';
+$styles = ['layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail', 'components/modal'];
 $additionalJS = ['/js/ajax.js', '/js/store-filter.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';
@@ -15,31 +15,29 @@ require_once __DIR__ . '/components/navbar.php';
     require_once __DIR__ . '/components/breadcrumb.php';
     ?>
 
-        <div class="store-card">
-            <?php if (!empty($store['logo'])): ?>
-                <img
-                    src="<?= htmlspecialchars($store['logo']) ?>"
-                    alt="<?= htmlspecialchars($store['name']) ?>"
-                    class="store-logo"
-                >
-            <?php else: ?>
-                <div class="store-logo-placeholder">🏪</div>
-            <?php endif; ?>
+        <div class="store-card white-box">
+            <img
+                src="<?= $store['logo'] ?? '/assets/logo-placeholder.png' ?>"
+                alt="<?= $store['name'] ?>"
+                class="store-logo"
+            >
             <div class="store-info">
-                <h1><?= htmlspecialchars($store['name']) ?></h1>
+                <h1><?= $store['name'] ?></h1>
             </div>
         </div>
 
-        <?php if (!empty($store['description'])): ?>
-            <div class="store-description-section">
-                <h3 class="store-description-title">Store Description</h3>
-                <div class="store-description-content">
+        <div class="store-description">
+            <h3>Store Description</h3>
+            <div class="description">
+                <?php if (!empty($store['description'])): ?>
                     <?= $store['description'] ?>
-                </div>
+                <?php else: ?>
+                    <p class="no-description">No description available yet.</p>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
+        </div>
 
-        <h2 class="products-section-title">All Products</h2>
+        <h3 class="all-products">All Products</h3>
 
         <div class="store-content-wrapper">
             <div class="products-container">
@@ -66,18 +64,18 @@ require_once __DIR__ . '/components/navbar.php';
                 </div>
             </div>
 
-            <aside class="filter-sidebar">
-                <h3 class="filter-title">Find in this store:</h3>
+            <aside class="filter-sidebar sticky-wrapper white-box">
+                <h6 class="filter-title">Find in this store:</h6>
                 
                 <input
                     type="text"
                     id="search-input"
                     class="filter-search-input"
                     placeholder="Search products..."
-                    value="<?= htmlspecialchars($search ?? '') ?>"
+                    value="<?= $search ?? '' ?>"
                 >
 
-                <h4 class="filter-subtitle">Filters:</h4>
+                <h6 class="filter-title">Filters:</h6>
 
                 <div class="category-dropdown">
                     <button type="button" id="category-dropdown-btn" class="category-dropdown-btn">
@@ -93,7 +91,7 @@ require_once __DIR__ . '/components/navbar.php';
                                     value="<?= $cat['id'] ?>"
                                     <?= in_array($cat['id'], $categoryIds ?? []) ? 'checked' : '' ?>
                                 >
-                                <?= htmlspecialchars($cat['name']) ?>
+                                <?= $cat['name'] ?>
                             </label>
                         <?php endforeach; ?>
                     </div>

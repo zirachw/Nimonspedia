@@ -1,15 +1,13 @@
 <?php
-$title = 'Products - ' . htmlspecialchars($data['store']['name']);
-$styles = ['base/typography', 'components/buttons', 'components/card', 'components/empty-state', 'layouts/grid', 'pages/seller-common', 'pages/seller-products', 'pages/store-detail'];
+$title = 'Products - ' . $data['store']['name'];
+$styles = ['components/card', 'components/empty-state', 'layouts/grid', 'pages/seller-products', 'pages/store-detail'];
 $additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/seller-products.js'];
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar.php';
 ?>
 
 <main class="main-content">
-        <div class="page-header">
-            <h1>Product Management</h1>
-        </div>
+        <h1 class="page-title">Product Management</h1>
 
         <?php if (isset($_SESSION['success'])): ?>
             <div class="alert alert-success">
@@ -32,17 +30,13 @@ require_once __DIR__ . '/../../components/navbar.php';
                         <?php foreach ($data['products'] as $product): ?>
                             <div class="seller-product-wrapper <?= !empty($product['deleted_at']) ? 'deleted-product' : '' ?>">
                                 <?php
-                                // Use the card component with seller-specific actions
                                 $showStore = false;
                                 include __DIR__ . '/../../components/card.php';
                                 ?>
-                                <?php if (!empty($product['deleted_at'])): ?>
-                                    <div class="deleted-label">DELETED</div>
-                                <?php endif; ?>
                                 <div class="seller-card-actions">
                                     <?php if (empty($product['deleted_at'])): ?>
-                                        <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-sm btn-primary">Edit</a>
-                                        <button class="btn btn-sm btn-danger" data-id="<?= $product['id'] ?>" onclick="deleteProduct(<?= $product['id'] ?>)">Delete</button>
+                                        <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-primary">Edit</a>
+                                        <button class="btn btn-danger" data-id="<?= $product['id'] ?>" onclick="deleteProduct(<?= $product['id'] ?>)">Delete</button>
                                     <?php else: ?>
                                         <span class="deleted-text">This product has been deleted</span>
                                     <?php endif; ?>
@@ -50,7 +44,7 @@ require_once __DIR__ . '/../../components/navbar.php';
                             </div>
                         <?php endforeach; ?>
                     <?php else: ?>
-                        <div class="empty-state">
+                        <div class="empty-state white-box">
                             <div class="empty-state-icon">🔍</div>
                             <h3>No products found</h3>
                             <p>Try adjusting your search or filters</p>
@@ -64,19 +58,25 @@ require_once __DIR__ . '/../../components/navbar.php';
                 </div>
             </div>
 
-            <div class="sidebar-wrapper">
-                <aside class="filter-sidebar">
-                    <h3 class="filter-title">Find Products:</h3>
-                    
-                    <input
-                        type="text"
-                        id="search-input"
-                        class="filter-search-input"
-                        placeholder="Search products..."
-                        value="<?= htmlspecialchars($data['search'] ?? '') ?>"
-                    >
+            <div class="sidebar-wrapper sticky-wrapper">
+                <div class="add-product-section white-box">
+                    <a href="/seller/products/create" class="btn btn-primary btn-add-product">
+                        + Add New Product
+                    </a>
+                </div>
 
-                <h4 class="filter-subtitle">Filters:</h4>
+                <aside class="filter-sidebar white-box">
+                    <h6 class="filter-title">Find in this store:</h6>
+                
+                <input
+                    type="text"
+                    id="search-input"
+                    class="filter-search-input"
+                    placeholder="Search products..."
+                    value="<?= $search ?? '' ?>"
+                >
+
+                <h6 class="filter-title">Filters:</h6>
 
                 <div class="category-dropdown">
                     <button type="button" id="category-dropdown-btn" class="category-dropdown-btn">
@@ -84,15 +84,15 @@ require_once __DIR__ . '/../../components/navbar.php';
                         <span class="dropdown-arrow">▼</span>
                     </button>
                     <div id="category-dropdown-menu" class="category-dropdown-menu">
-                        <?php foreach ($data['categories'] ?? [] as $cat): ?>
+                        <?php foreach ($categories ?? [] as $cat): ?>
                             <label class="category-checkbox-label">
                                 <input
                                     type="checkbox"
                                     class="category-checkbox"
                                     value="<?= $cat['id'] ?>"
-                                    <?= in_array($cat['id'], $data['categoryIds'] ?? []) ? 'checked' : '' ?>
+                                    <?= in_array($cat['id'], $categoryIds ?? []) ? 'checked' : '' ?>
                                 >
-                                <?= htmlspecialchars($cat['name']) ?>
+                                <?= $cat['name'] ?>
                             </label>
                         <?php endforeach; ?>
                     </div>
@@ -110,7 +110,7 @@ require_once __DIR__ . '/../../components/navbar.php';
                     </label>
                 </div>
 
-                <h4 class="filter-subtitle">Sort By:</h4>
+                <h6 class="filter-title">Sort By:</h6>
 
                 <div class="sort-controls">
                     <select id="sort-filter" class="filter-select sort-select">
@@ -131,12 +131,6 @@ require_once __DIR__ . '/../../components/navbar.php';
                     <button id="clear-filters" class="btn btn-secondary">Clear</button>
                 </div>
                 </aside>
-
-                <div class="add-product-section">
-                    <a href="/seller/products/create" class="btn btn-primary btn-add-product">
-                        + Add New Product
-                    </a>
-                </div>
             </div>
         </div>
 

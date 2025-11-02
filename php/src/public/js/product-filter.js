@@ -205,10 +205,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let html = "";
 
-    const prevUrl = page > 1 ? buildPaginationUrl(page - 1) : "#";
     const prevDisabled = page <= 1 ? " disabled" : "";
+    const prevDisabledAttr = page <= 1 ? ' disabled' : "";
     const prevAria = page <= 1 ? ' aria-disabled="true"' : "";
-    html += `<div><a href="${prevUrl}" class="pagination-link${prevDisabled}"${prevAria}>Previous</a></div>`;
+    html += `<button class="pagination-btn${prevDisabled}" data-page="${page - 1}"${prevDisabledAttr}${prevAria}>Previous</button>`;
 
     const maxButtons = 5;
     let startPage = Math.max(1, page - Math.floor(maxButtons / 2));
@@ -219,8 +219,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (startPage > 1) {
-      const url1 = buildPaginationUrl(1);
-      html += `<div><a href="${url1}" class="pagination-link">1</a></div>`;
+      html += `<button class="pagination-btn" data-page="1">1</button>`;
       if (startPage > 2) {
         html += `<span class="pagination-ellipsis">...</span>`;
       }
@@ -229,22 +228,20 @@ document.addEventListener("DOMContentLoaded", function () {
     for (let i = startPage; i <= endPage; i++) {
       const activeClass = i === page ? " active" : "";
       const ariaCurrent = i === page ? ' aria-current="page"' : "";
-      const pageUrl = buildPaginationUrl(i);
-      html += `<div><a href="${pageUrl}" class="pagination-link${activeClass}"${ariaCurrent}>${i}</a></div>`;
+      html += `<button class="pagination-btn${activeClass}" data-page="${i}"${ariaCurrent}>${i}</button>`;
     }
 
     if (endPage < totalPages) {
       if (endPage < totalPages - 1) {
         html += `<span class="pagination-ellipsis">...</span>`;
       }
-      const urlLast = buildPaginationUrl(totalPages);
-      html += `<div><a href="${urlLast}" class="pagination-link">${totalPages}</a></div>`;
+      html += `<button class="pagination-btn" data-page="${totalPages}">${totalPages}</button>`;
     }
 
-    const nextUrl = page < totalPages ? buildPaginationUrl(page + 1) : "#";
     const nextDisabled = page >= totalPages ? " disabled" : "";
+    const nextDisabledAttr = page >= totalPages ? ' disabled' : "";
     const nextAria = page >= totalPages ? ' aria-disabled="true"' : "";
-    html += `<div><a href="${nextUrl}" class="pagination-link${nextDisabled}"${nextAria}>Next</a></div>`;
+    html += `<button class="pagination-btn${nextDisabled}" data-page="${page + 1}"${nextDisabledAttr}${nextAria}>Next</button>`;
 
     paginationContainer.innerHTML = html;
   }
@@ -319,19 +316,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   document.addEventListener("click", (e) => {
-    if (e.target.classList.contains("pagination-link")) {
-      if (e.target.classList.contains("disabled")) {
-        e.preventDefault();
-        return;
-      }
-
-      e.preventDefault();
-      const url = new URL(e.target.href, window.location.origin);
-      const page = parseInt(url.searchParams.get("page"));
-      if (page) goToPage(page);
-      return;
-    }
-
     if (e.target.classList.contains("pagination-btn") && !e.target.disabled) {
       const page = parseInt(e.target.dataset.page);
       if (page) goToPage(page);

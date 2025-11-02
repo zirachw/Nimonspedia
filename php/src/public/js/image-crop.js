@@ -62,8 +62,8 @@ class ImageCropper {
           </div>
           
           <div class="crop-modal-actions">
-            <button type="button" class="btn-crop-cancel" id="btnCropCancel">Remove Image</button>
-            <button type="button" class="btn-crop-save" id="btnCropSave">Save</button>
+            <button type="button" class="btn btn-danger" id="btnCropCancel">Remove Image</button>
+            <button type="button" class="btn btn-primary" id="btnCropSave">Save</button>
           </div>
         </div>
       </div>

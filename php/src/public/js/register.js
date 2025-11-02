@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const passwordField = registerForm.querySelector('[name="password"]');
   if (passwordField) {
     passwordField.addEventListener("input", function () {
-      updatePasswordStrength(this.value);
+      validatePasswordRequirements(this.value);
 
       const confirmField = registerForm.querySelector('[name="password_confirmation"]');
       if (confirmField && confirmField.value) {
@@ -310,41 +310,27 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function updatePasswordStrength(password) {
-    const strengthBar = registerForm.querySelector(".strength-bar");
-    const strengthText = registerForm.querySelector(".strength-text");
+  function validatePasswordRequirements(password) {
+    const requirements = {
+      length: password.length >= 8,
+      uppercase: /[A-Z]/.test(password),
+      lowercase: /[a-z]/.test(password),
+      number: /[0-9]/.test(password),
+      symbol: /[^A-Za-z0-9]/.test(password)
+    };
 
-    if (!strengthBar || !strengthText) return;
+    Object.keys(requirements).forEach(key => {
+      const item = registerForm.querySelector(`.requirement-item[data-requirement="${key}"]`);
+      if (item) {
+        if (requirements[key]) {
+          item.classList.add('met');
+        } else {
+          item.classList.remove('met');
+        }
+      }
+    });
 
-    if (!password) {
-      strengthBar.className = "strength-bar";
-      strengthText.textContent = "";
-      return;
-    }
-
-    let strength = 0;
-    if (password.length >= 8) strength++;
-    if (/[A-Z]/.test(password)) strength++;
-    if (/[a-z]/.test(password)) strength++;
-    if (/[0-9]/.test(password)) strength++;
-    if (/[^A-Za-z0-9]/.test(password)) strength++;
-
-    strengthBar.className = "strength-bar";
-    strengthText.className = "strength-text";
-
-    if (strength < 3) {
-      strengthBar.classList.add("weak");
-      strengthText.classList.add("weak");
-      strengthText.textContent = "Weak password";
-    } else if (strength < 5) {
-      strengthBar.classList.add("medium");
-      strengthText.classList.add("medium");
-      strengthText.textContent = "Medium password";
-    } else {
-      strengthBar.classList.add("strong");
-      strengthText.classList.add("strong");
-      strengthText.textContent = "Strong password";
-    }
+    return Object.values(requirements).every(v => v);
   }
 
   function showCroppedPreview(dataUrl) {
@@ -373,12 +359,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (field) field.value = "";
     });
 
-    const strengthBar = registerForm.querySelector(".strength-bar");
-    const strengthText = registerForm.querySelector(".strength-text");
     const charCounter = registerForm.querySelector(".char-counter");
+    const requirementItems = registerForm.querySelectorAll(".requirement-item");
 
-    if (strengthBar) strengthBar.className = "strength-bar";
-    if (strengthText) strengthText.textContent = "";
+    requirementItems.forEach(item => item.classList.remove("met"));
     if (charCounter) charCounter.textContent = "0/100";
 
     croppedImageFile = null;

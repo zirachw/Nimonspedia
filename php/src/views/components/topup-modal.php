@@ -1,7 +1,7 @@
 <div class="modal" id="topup-modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Top-up Saldo</h3>
+            <h3>Top-up Balance</h3>
             <button class="modal-close" id="close-topup-modal">&times;</button>
         </div>
         <div class="modal-body">

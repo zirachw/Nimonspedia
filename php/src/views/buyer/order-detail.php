@@ -1,6 +1,6 @@
 <?php
 $title = 'Detail Transaksi - Nimonspedia';
-$styles = ['pages/orders', 'pages/checkout', 'components/modal', 'components/breadcrumb'];
+$styles = ['pages/order', 'pages/checkout', 'components/breadcrumb'];
 $additionalJS = ['/js/toast.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
@@ -18,61 +18,57 @@ require_once __DIR__ . '/../components/navbar.php';
         <div class="order-detail-layout">
             
             <div class="order-detail-main">
-                <div class="detail-section">
+                <div class="detail-section white-box">
                     <div class="section-header-row">
-                        <h2 class="section-title">Detail Transaksi</h2>
+                        <h2 class="section-title">Status Transaksi</h2>
                         <span class="status-badge status-<?= strtolower(str_replace('_', '-', $order['status'])) ?>">
                             <?= ucwords(str_replace('_', ' ', $order['status'])) ?>
                         </span>
                     </div>
                     <div class="order-detail-info">
                         <div class="info-row">
-                            <span class="info-label">No. Invoice:</span>
-                            <span class="info-value">INV/<?= date('Ymd', strtotime($order['created_at'])) ?>/<?= str_pad($order['id'], 10, '0', STR_PAD_LEFT) ?></span>
+                            <span class="info-label">Order ID:</span>
+                            <span class="info-value"><?= $order['id'] ?></span>
                         </div>
                         <div class="info-row">
-                            <span class="info-label">Tanggal Pembelian:</span>
+                            <span class="info-label">Waktu Pembelian:</span>
                             <span class="info-value"><?= date('d M Y H:i', strtotime($order['created_at'])) ?></span>
                         </div>
                         <div class="info-row">
-                            <span class="info-label">Toko:</span>
-                            <span class="info-value"><?= htmlspecialchars($order['store_name']) ?></span>
+                            <span class="info-label">Waktu Konfirmasi:</span>
+                            <span class="info-value"><?= $order['confirmed_at'] ? date('d M Y H:i', strtotime($order['confirmed_at'])) : '-' ?></span>
                         </div>
-                        <?php if ($order['confirmed_at']): ?>
-                            <div class="info-row">
-                                <span class="info-label">Waktu Konfirmasi:</span>
-                                <span class="info-value"><?= date('d M Y H:i', strtotime($order['confirmed_at'])) ?></span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if ($order['received_at']): ?>
-                            <div class="info-row">
-                                <span class="info-label">Waktu Diterima:</span>
-                                <span class="info-value"><?= date('d M Y H:i', strtotime($order['received_at'])) ?></span>
-                            </div>
-                        <?php endif; ?>
+                        <div class="info-row">
+                            <span class="info-label">Waktu Diterima:</span>
+                            <span class="info-value"><?= $order['received_at'] ? date('d M Y H:i', strtotime($order['received_at'])) : '-' ?></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Toko:</span>
+                            <span class="info-value"><?= $order['store_name'] ?></span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="detail-section">
+                <div class="detail-section white-box">
                     <h3 class="section-subtitle">Alamat Pengiriman</h3>
                     <div class="address-box">
-                        <strong><?= htmlspecialchars($order['buyer_name']) ?></strong>
-                        <p><?= htmlspecialchars($order['buyer_address']) ?></p>
+                        <strong><?= $order['buyer_name'] ?></strong>
+                        <p><?= $order['buyer_address'] ?></p>
                     </div>
                 </div>
 
-                <div class="detail-section store-section">
+                <div class="detail-section store-section white-box">
                     <div class="store-header">
-                        <h3 class="store-name"><?= htmlspecialchars($order['store_name']) ?></h3>
+                        <h3 class="store-name"><?= $order['store_name'] ?></h3>
                     </div>
                     <?php foreach ($orderItems as $item): ?>
                         <div class="checkout-item">
                             <div class="item-image">
-                                <img src="<?= htmlspecialchars($item['product_image'] ?? '/images/placeholder.png') ?>"
-                                     alt="<?= htmlspecialchars($item['product_name']) ?>">
+                                <img src="<?= $item['product_image'] ?? '/images/placeholder.png' ?>"
+                                     alt="<?= $item['product_name'] ?>">
                             </div>
                             <div class="item-details">
-                                <h4 class="item-name"><?= htmlspecialchars($item['product_name']) ?></h4>
+                                <p class="item-name"><?= $item['product_name'] ?></p>
                                 <p class="item-quantity">Jumlah: <?= $item['quantity'] ?></p>
                             </div>
                             <div class="item-pricing">
@@ -85,7 +81,7 @@ require_once __DIR__ . '/../components/navbar.php';
 
             </div>
 
-            <div class="order-detail-sidebar">
+            <div class="order-detail-sidebar sticky-wrapper">
                 <?php if ($order['status'] === 'waiting_approval'): ?>
                     <div class="status-info-box status-info-waiting">
                         <div class="status-info-icon">⏳</div>
@@ -111,7 +107,6 @@ require_once __DIR__ . '/../components/navbar.php';
                                 <?php
                                 $deliveryDate = new DateTime($order['delivery_time']);
                                 $estimatedArrival = clone $deliveryDate;
-                                $estimatedArrival->modify('+3 days');
                                 ?>
                                 <p>Estimasi waktu sampai: <strong><?= $estimatedArrival->format('d M Y') ?></strong></p>
                             <?php else: ?>
@@ -137,49 +132,47 @@ require_once __DIR__ . '/../components/navbar.php';
                     </div>
                 <?php endif; ?>
 
-                <div class="detail-section">
+                <div class="detail-section white-box">
                     <h3 class="section-subtitle">Ringkasan Pembayaran</h3>
-                    <div class="payment-summary-detail">
-                        <div class="summary-row">
-                            <span>Total Harga Produk:</span>
-                            <span>Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></span>
-                        </div>
-                        <div class="summary-row">
-                            <span>Total Ongkos Kirim:</span>
-                            <span>Rp0</span>
-                        </div>
-                        <hr class="summary-divider">
-                        <div class="summary-row summary-total">
-                            <strong>Total Pembayaran:</strong>
-                            <strong class="total-amount">Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></strong>
-                        </div>
+                    <div class="summary-row summary-total">
+                        <strong>Total Pembayaran:</strong>
+                        <strong class="total-amount">Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></strong>
                     </div>
-                </div>
-                
-                <div class="detail-actions">
-                    <?php if ($order['status'] === 'on_delivery'): ?>
-                        <?php
-                        $canConfirm = false;
-                        if ($order['delivery_time']) {
-                            $deliveryDate = new DateTime($order['delivery_time']);
-                            $currentDate = new DateTime();
-                            $canConfirm = $currentDate >= $deliveryDate;
-                        }
-                        ?>
+
+                    <?php
+                    $canConfirm = false;
+                    $isCompleted = $order['status'] === 'received';
+                    $isRejected = $order['status'] === 'rejected';
+                    $isOnDelivery = $order['status'] === 'on_delivery';
+
+                    if ($order['delivery_time'] && $isOnDelivery) {
+                        $deliveryDate = new DateTime($order['delivery_time']);
+                        $currentDate = new DateTime();
+                        $canConfirm = $currentDate >= $deliveryDate;
+                    }
+
+                    $btnClass = 'btn-primary';
+                    $btnText = 'Konfirmasi Diterima';
+                    if ($isCompleted) {
+                        $btnClass = 'btn-completed';
+                        $btnText = 'Pesanan telah selesai ✓';
+                    } elseif ($isRejected) {
+                        $btnClass = 'btn-completed';
+                        $btnText = 'Dana telah dikembalikan';
+                    }
+                    ?>
+
+                    <div class="detail-actions">
                         <button
-                            class="btn btn-primary btn-large confirm-btn"
+                            class="btn <?= $btnClass ?> btn-large confirm-btn"
                             data-order-id="<?= $order['id'] ?>"
                             data-delivery-time="<?= $order['delivery_time'] ? date('Y-m-d H:i:s', strtotime($order['delivery_time'])) : '' ?>"
-                            <?= !$canConfirm ? 'disabled title="Konfirmasi tersedia setelah tanggal pengiriman"' : '' ?>
+                            <?= (!$canConfirm && !$isCompleted && !$isRejected) ? 'disabled' : '' ?>
+                            <?= ($isCompleted || $isRejected) ? 'disabled' : '' ?>
                         >
-                            Konfirmasi Diterima
+                            <?= $btnText ?>
                         </button>
-                        <?php if (!$canConfirm && $order['delivery_time']): ?>
-                            <p class="confirm-note">
-                                Tombol konfirmasi akan aktif pada <?= date('d M Y H:i', strtotime($order['delivery_time'])) ?>
-                            </p>
-                        <?php endif; ?>
-                    <?php endif; ?>
+                    </div>
                 </div>
             </div>
 
@@ -211,15 +204,15 @@ require_once __DIR__ . '/../components/navbar.php';
                 <?php if (!empty($order['reject_reason'])): ?>
                     <div class="rejection-reason-box">
                         <strong>Alasan dari Penjual:</strong>
-                        <p class="rejection-reason-text"><?= nl2br(htmlspecialchars($order['reject_reason'])) ?></p>
+                        <p class="rejection-reason-text"><?= htmlspecialchars($order['reject_reason']) ?></p>
                     </div>
                 <?php endif; ?>
                 <p class="rejection-message">Dana sebesar <strong>Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></strong> telah dikembalikan ke saldo Anda.</p>
                 <p class="rejection-note">Jika Anda memiliki pertanyaan, silakan hubungi penjual.</p>
             </div>
-        </div>
-        <div class="modal-footer">
-            <button class="btn btn-primary" id="close-rejection-btn">Mengerti</button>
+            <div class="modal-footer-centered">
+                <button class="btn btn-primary" id="close-rejection-btn">Mengerti</button>
+            </div>
         </div>
     </div>
 </div>

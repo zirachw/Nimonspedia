@@ -1,47 +1,39 @@
 <?php
-$title = 'Seller Dashboard - ' . htmlspecialchars($data['store']['name']);
-$styles = ['base/typography', 'pages/seller-common', 'pages/seller-dashboard', 'pages/store-detail', 'components/modal'];
+$title = 'Seller Dashboard - ' . $data['store']['name'];
+$styles = ['pages/store-detail', 'pages/dashboard', 'pages/orders-seller'];
 $additionalJS = ['/js/toast.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-        <div class="dashboard-header">
-            <h1>Dashboard</h1>
-        </div>
+        <h1 class="page-title">Dashboard</h1>
 
-
-        <div class="store-card">
-            <?php if (!empty($data['store']['logo'])): ?>
-                <img
-                    src="<?= htmlspecialchars($data['store']['logo']) ?>"
-                    alt="<?= htmlspecialchars($data['store']['name']) ?>"
-                    class="store-logo"
-                >
-            <?php else: ?>
-                <div class="store-logo-placeholder">🏪</div>
-            <?php endif; ?>
+        <div class="store-card white-box">
+            <img
+                src="<?= $store['logo'] ?? '/assets/logo-placeholder.png' ?>"
+                alt="<?= $store['name'] ?>"
+                class="store-logo"
+            >
             <div class="store-info">
-                <h1><?= htmlspecialchars($data['store']['name']) ?></h1>
+                <h1><?= $store['name'] ?></h1>
             </div>
         </div>
 
-        <?php if (!empty($data['store']['description'])): ?>
-            <div class="store-description-section">
-                <h3 class="store-description-title">Store Description</h3>
-                <div class="store-description-content">
-                    <?= $data['store']['description'] ?>
-                </div>
+        <div class="store-description">
+            <h3>Store Description</h3>
+            <div class="description">
+                <?php if (!empty($store['description'])): ?>
+                    <?= $store['description'] ?>
+                <?php else: ?>
+                    <p class="no-description">No description available yet.</p>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
-
+        </div>
 
         <div class="statistics-section">
-            <div class="performance-header">
-                <h2>Shop Performance</h2>
-                </div>
-            <div class="performance-card">
+            <h3 class="page-title">Shop Performance</h3>
+            <div class="white-box">
                 <div class="performance-grid">
                     <div class="performance-item">
                         <div class="performance-icon">💵</div>
@@ -76,7 +68,7 @@ require_once __DIR__ . '/../components/navbar.php';
 
 
             <div class="orders-summary">
-                <h2>Orders Summary</h2>
+                <h3 class="page-title">Orders Summary</h3>
                 <div class="stats-grid">
                     <div class="stat-card pending">
                         <div class="stat-icon">⏳</div>
@@ -123,26 +115,26 @@ require_once __DIR__ . '/../components/navbar.php';
 
 
         <div class="quick-actions">
-            <h2>Quick Actions</h2>
+            <h3 class="page-title">Quick Actions</h3>
             <div class="action-buttons-grid">
                 <a href="/seller/products" class="action-btn action-btn-primary">
                     <div class="action-btn-icon">📦</div>
                     <div class="action-btn-content">
-                        <h3>Kelola Produk</h3>
+                        <h5>Products</h5>
                         <p>Manage your product inventory</p>
                     </div>
                 </a>
                 <a href="/seller/orders" class="action-btn action-btn-info">
                     <div class="action-btn-icon">📋</div>
                     <div class="action-btn-content">
-                        <h3>Lihat Orders</h3>
+                        <h5>Orders</h5>
                         <p>View and manage orders</p>
                     </div>
                 </a>
                 <a href="/seller/products/create" class="action-btn action-btn-success">
                     <div class="action-btn-icon">➕</div>
                     <div class="action-btn-content">
-                        <h3>Tambah Produk Baru</h3>
+                        <h5>Add Product</h5>
                         <p>Add a new product to your store</p>
                     </div>
                 </a>
@@ -152,7 +144,7 @@ require_once __DIR__ . '/../components/navbar.php';
         
         <div class="recent-orders">
             <div class="section-header">
-                <h2>Recent Orders</h2>
+                <h3 class="page-title">Recent Orders</h3>
                 <a href="/seller/orders" class="btn-link">View All →</a>
             </div>
 
@@ -161,7 +153,7 @@ require_once __DIR__ . '/../components/navbar.php';
                     <p>No orders yet</p>
                 </div>
             <?php else: ?>
-                <div class="orders-table">
+                <div class="orders-table white-box">
                     <table>
                         <thead>
                             <tr>
@@ -180,10 +172,10 @@ require_once __DIR__ . '/../components/navbar.php';
                                 <?php if ($count >= $limit) break; ?>
                                 <tr>
                                     <td>#<?= $order['id'] ?></td>
-                                    <td><?= htmlspecialchars($order['buyer_name']) ?></td>
+                                    <td><?= $order['buyer_name'] ?></td>
                                     <td>Rp <?= number_format($order['total_amount'], 0, ',', '.') ?></td>
                                     <td>
-                                        <span class="status-badge status-<?= $order['status'] ?>">
+                                        <span class="status-badge status-<?= strtolower(str_replace('_', '-', $order['status'])) ?>">
                                             <?= ucwords(str_replace('_', ' ', $order['status'])) ?>
                                         </span>
                                     </td>

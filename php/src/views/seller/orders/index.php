@@ -1,41 +1,36 @@
 <?php
-$title = 'Orders - ' . htmlspecialchars($data['store']['name']);
-$styles = ['base/typography', 'components/buttons', 'components/card', 'components/empty-state', 'components/pagination', 'components/modal', 'pages/seller-common', 'pages/seller-orders'];
+$title = 'Orders - ' . $data['store']['name'];
+$styles = ['pages/order', 'pages/orders-seller', 'components/empty-state', 'components/pagination'];
 $additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/seller-orders.js'];
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar.php';
 ?>
 
 <main class="main-content">
-        <div class="page-header">
-            <h1>Order Management</h1>
-        </div>
+        <h1 class="page-title">Order Management</h1>
 
-        <!-- Filter and Search Container -->
         <div class="filter-search-container">
-            <!-- Filter tabs -->
-            <div class="order-filters">
-                <a href="/seller/orders" class="filter-tab <?= !isset($data['currentStatus']) ? 'active' : '' ?>">
+            <div class="status-tabs">
+                <button class="status-tab <?= empty($currentStatus) ? 'active' : '' ?>" data-status="">
                     All Orders
-                </a>
-                <a href="/seller/orders?status=waiting_approval" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'waiting_approval' ? 'active' : '' ?>">
+                </button>
+                <button class="status-tab <?= $currentStatus === 'waiting_approval' ? 'active' : '' ?>" data-status="waiting_approval">
                     Waiting Approval
-                </a>
-                <a href="/seller/orders?status=approved" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'approved' ? 'active' : '' ?>">
+                </button>
+                <button class="status-tab <?= $currentStatus === 'approved' ? 'active' : '' ?>" data-status="approved">
                     Approved
-                </a>
-                <a href="/seller/orders?status=on_delivery" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'on_delivery' ? 'active' : '' ?>">
+                </button>
+                <button class="status-tab <?= $currentStatus === 'on_delivery' ? 'active' : '' ?>" data-status="on_delivery">
                     On Delivery
-                </a>
-                <a href="/seller/orders?status=received" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'received' ? 'active' : '' ?>">
-                    Completed
-                </a>
-                <a href="/seller/orders?status=rejected" class="filter-tab <?= ($data['currentStatus'] ?? '') === 'rejected' ? 'active' : '' ?>">
+                </button>
+                <button class="status-tab <?= $currentStatus === 'received' ? 'active' : '' ?>" data-status="received">
+                    Received
+                </button>
+                <button class="status-tab <?= $currentStatus === 'rejected' ? 'active' : '' ?>" data-status="rejected">
                     Rejected
-                </a>
+                </button>
             </div>
 
-            <!-- Search filter -->
             <div class="order-search">
                 <input
                     type="text"
@@ -57,7 +52,7 @@ require_once __DIR__ . '/../../components/navbar.php';
         <?php endif; ?>
 
         <?php if (empty($data['orders'])): ?>
-            <div class="empty-state">
+            <div class="empty-state white-box">
                 <div class="empty-state-icon">📦</div>
                 <?php
                 $emptyMessages = [
@@ -74,7 +69,7 @@ require_once __DIR__ . '/../../components/navbar.php';
                 <p>Orders will appear here when customers make purchases</p>
             </div>
         <?php else: ?>
-            <div class="orders-table">
+            <div class="orders-table white-box">
                 <table>
                     <thead>
                         <tr>
@@ -92,14 +87,14 @@ require_once __DIR__ . '/../../components/navbar.php';
                             <tr>
                                 <td>#<?= $order['id'] ?></td>
                                 <td><?= date('d M Y', strtotime($order['created_at'])) ?></td>
-                                <td><?= htmlspecialchars($order['buyer_name']) ?></td>
+                                <td><?= $order['buyer_name'] ?></td>
                                 <td>
                                     <div class="product-list">
                                         <?php if (!empty($order['items'])): ?>
                                             <?php foreach ($order['items'] as $index => $item): ?>
                                                 <?php if ($index < 2): ?>
                                                     <div class="product-item-small">
-                                                        <?= htmlspecialchars($item['product_name']) ?> (×<?= $item['quantity'] ?>)
+                                                        <?= $item['product_name'] ?> (×<?= $item['quantity'] ?>)
                                                     </div>
                                                 <?php endif; ?>
                                             <?php endforeach; ?>
@@ -113,23 +108,23 @@ require_once __DIR__ . '/../../components/navbar.php';
                                 </td>
                                 <td>Rp <?= number_format($order['total_amount'], 0, ',', '.') ?></td>
                                 <td>
-                                    <span class="status-badge status-<?= $order['status'] ?>">
+                                    <span class="status-badge status-<?= strtolower(str_replace('_', '-', $order['status'])) ?>">
                                         <?= ucwords(str_replace('_', ' ', $order['status'])) ?>
                                     </span>
                                 </td>
                                 <td>
                                     <div class="action-buttons">
-                                        <a href="/seller/orders/<?= $order['id'] ?>" class="btn-sm">View</a>
+                                        <button href="/seller/orders/<?= $order['id'] ?>" class="btn btn-primary">View</button>
                                         
                                         <?php if ($order['status'] === 'waiting_approval'): ?>
-                                            <button class="btn-sm btn-success approve-btn" data-id="<?= $order['id'] ?>">
+                                            <button class="btn btn-success approve-btn" data-id="<?= $order['id'] ?>">
                                                 Approve
                                             </button>
-                                            <button class="btn-sm btn-danger reject-btn" data-id="<?= $order['id'] ?>">
+                                            <button class="btn btn-danger reject-btn" data-id="<?= $order['id'] ?>">
                                                 Reject
                                             </button>
                                         <?php elseif ($order['status'] === 'approved'): ?>
-                                            <button class="btn-sm btn-primary ship-btn" data-id="<?= $order['id'] ?>">
+                                            <button class="btn btn-primary ship-btn" data-id="<?= $order['id'] ?>">
                                                 Ship
                                             </button>
                                         <?php endif; ?>
@@ -142,7 +137,6 @@ require_once __DIR__ . '/../../components/navbar.php';
             </div>
         <?php endif; ?>
 
-        <!-- Pagination - Only visible when more than 1 page -->
         <?php if (($pagination['totalPages'] ?? 1) > 1): ?>
             <?php require_once __DIR__ . '/../../components/pagination.php'; ?>
         <?php endif; ?>

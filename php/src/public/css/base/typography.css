@@ -10,6 +10,4 @@ h4 { font-size: 20px; }
 h5 { font-size: 18px; }
 h6 { font-size: 16px; }
 
-p {
-  margin-bottom: var(--spacing-md);
-}
+p  { font-size: 14px; color: #666; }

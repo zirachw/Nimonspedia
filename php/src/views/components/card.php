@@ -27,7 +27,7 @@ $remainingCount = count($cardCategories) - 1;
                 alt="<?= $productName ?>"
                 class="product-image"
                 loading="lazy"
-                onerror="this.onerror=null; this.src='/assets/placeholder.png';"
+                onerror="this.onerror=null; this.src='/assets/product-placeholder.png';"
             >
         </div>
         <div class="product-info">

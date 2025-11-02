@@ -1,12 +1,12 @@
 <?php
 $title = 'Register - Nimonspedia';
-$styles = ['utilities/common', 'components/buttons', 'pages/register', 'utilities/image-crop'];
+$styles = ['utilities/common', 'utilities/image-crop', 'components/buttons', 'pages/register'];
 $externalStyles = ['https://cdn.quilljs.com/1.3.6/quill.snow.css'];
 $externalScripts = ['https://cdn.quilljs.com/1.3.6/quill.min.js'];
 $additionalJS = ['/js/validation.js', '/js/ajax.js', '/js/toast.js', '/js/auth-shared.js', '/js/rich-text.js', '/js/image-crop.js', '/js/register.js'];
 require_once __DIR__ . '/../components/head.php';
 ?>
-<body>
+<main class="main-content">
     <div class="register-container">
         <div class="register-card">
             <form id="register-form" method="POST" action="/register" enctype="multipart/form-data" novalidate>
@@ -14,23 +14,23 @@ require_once __DIR__ . '/../components/head.php';
 
                 <div class="step-content active" data-step="1">
                     <div class="role-header">
-                        <h1>Join Nimonspedia Today</h1>
-                        <p>Choose your account type to get started</p>
+                        <h3>Join Nimonspedia Today</h3>
+                        <p>Choose your account type</p>
                     </div>
                     
                     <div class="role-cards">
                         <div class="role-card" data-role="BUYER">
-                            <div class="card-icon">👤</div>
-                            <h3>Are you a Buyer?</h3>
+                            <h1>👤</h1>
+                            <h5>Are you a Buyer?</h5>
                             <p>Browse and purchase products from sellers</p>
-                            <button type="button">Click here</button>
+                            <button type="button" class="btn btn-primary">Click here</button>
                         </div>
                         
                         <div class="role-card" data-role="SELLER">
-                            <div class="card-icon">🏪</div>
-                            <h3>Are you a Seller?</h3>
+                            <h1>🏪</h1>
+                            <h5>Are you a Seller?</h5>
                             <p>Sell your products and grow your business</p>
-                            <button type="button">Click here</button>
+                            <button type="button" class="btn btn-primary">Click here</button>
                         </div>
                     </div>                    <input type="hidden" name="role" id="role">
                     
@@ -77,13 +77,33 @@ require_once __DIR__ . '/../components/head.php';
                                 id="password"
                                 name="password"
                                 required
-                                placeholder="At least 8 characters with uppercase, lowercase, number, and symbol"
+                                placeholder="Enter your password"
                             >
                             <button type="button" class="toggle-password">👁️‍🗨️</button>
                         </div>
-                        <div class="password-strength">
-                            <div class="strength-bar"></div>
-                            <span class="strength-text"></span>
+                        <div class="password-requirements">
+                            <ul class="requirement-list">
+                                <li class="requirement-item" data-requirement="length">
+                                    <span class="requirement-icon"></span>
+                                    Minimal 8 karakter
+                                </li>
+                                <li class="requirement-item" data-requirement="uppercase">
+                                    <span class="requirement-icon"></span>
+                                    Huruf besar (A-Z)
+                                </li>
+                                <li class="requirement-item" data-requirement="lowercase">
+                                    <span class="requirement-icon"></span>
+                                    Huruf kecil (a-z)
+                                </li>
+                                <li class="requirement-item" data-requirement="number">
+                                    <span class="requirement-icon"></span>
+                                    Angka (0-9)
+                                </li>
+                                <li class="requirement-item" data-requirement="symbol">
+                                    <span class="requirement-icon"></span>
+                                    Simbol (!@#$%^&*)
+                                </li>
+                            </ul>
                         </div>
                         <span class="error-message" id="password-error"></span>
                     </div>
@@ -146,10 +166,10 @@ require_once __DIR__ . '/../components/head.php';
                         <label for="store_logo">Store Logo</label>
                         <div class="logo-upload-container">
                             <div class="logo-preview">
-                                <img src="/assets/placeholder.png" alt="Store logo preview" id="logoPreviewImg">
+                                <img src="/assets/logo-placeholder.png" alt="Store logo preview" id="logoPreviewImg">
                             </div>
                             <div class="logo-actions">
-                                <button type="button" class="btn-edit-logo" id="btnEditLogo">
+                                <button type="button" class="btn btn-primary" id="btnEditLogo">
                                     Edit Logo
                                 </button>
                             </div>
@@ -181,5 +201,5 @@ require_once __DIR__ . '/../components/head.php';
         </div>
     </div>
 
-</body>
+</main>
 </html>

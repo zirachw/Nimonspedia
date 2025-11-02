@@ -1,20 +1,16 @@
 <?php
-$title = 'Add New Product - ' . htmlspecialchars($data['store']['name']);
-$styles = ['base/typography', 'components/buttons', 'components/category-selector', 'utilities/common', 'pages/seller-products', 'utilities/image-crop'];
+$title = 'Add New Product - ' . $data['store']['name'];
+$styles = ['pages/product', 'utilities/image-crop', 'components/category-selector'];
 $externalStyles = ['https://cdn.quilljs.com/1.3.6/quill.snow.css'];
 $externalScripts = ['https://cdn.quilljs.com/1.3.6/quill.min.js'];
-$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/validation.js', '/js/rich-text.js', '/js/image-crop.js', '/js/category-selector.js'];
+$additionalJS = ['/js/toast.js', '/js/validation.js', '/js/rich-text.js', '/js/image-crop.js', '/js/category-selector.js'];
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar.php';
 ?>
 
 <main class="main-content">
-        <div class="page-header">
-            <h1>Add New Product</h1>
-            <a href="/seller/products" class="btn btn-secondary">← Back to Products</a>
-        </div>
-
-        <div class="form-container">
+        <div class="form-container white-box">
+            <h1 class="page-title">Add New Product</h1>
             <form id="productForm" method="POST" action="/seller/products/create" enctype="multipart/form-data">
                 <div class="form-group">
                     <label for="name">Product Name *</label>
@@ -49,9 +45,12 @@ require_once __DIR__ . '/../../components/navbar.php';
                 <div class="form-group">
                     <label for="image">Product Image (max 2 MB)</label>
                     <input type="file" id="image" name="image" accept="image/jpeg,image/jpg,image/png,image/webp" style="display: none;">
-                    <div class="image-upload-wrapper">
-                        <div id="imagePreview" class="image-preview">
-                            <button type="button" class="btn btn-secondary" onclick="document.getElementById('image').click()">
+                    <div class="image-upload-container">
+                        <div class="image-preview-display">
+                            <img src="/assets/product-placeholder.png" alt="Product image preview" id="productImagePreview">
+                        </div>
+                        <div class="image-actions">
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('image').click()">
                                 Choose Image
                             </button>
                         </div>
@@ -67,10 +66,8 @@ require_once __DIR__ . '/../../components/navbar.php';
         </div>
 
     <script>
-        // Initialize validator
         const validator = new Validator();
 
-        // Initialize rich text editor for product description
         const productDescriptionTextarea = document.querySelector('textarea[name="description"]');
         const descriptionCounter = document.getElementById('description-counter');
         const descriptionError = document.getElementById('description-error');
@@ -135,27 +132,14 @@ require_once __DIR__ . '/../../components/navbar.php';
                 croppedImageFile = file;
                 document.getElementById('croppedImage').value = dataUrl;
                 
-                // Show preview
-                const preview = document.getElementById('imagePreview');
-                preview.innerHTML = `
-                    <div style="position: relative; width: 200px; height: 200px;">
-                        <img src="${dataUrl}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
-                        <button type="button" class="btn btn-sm btn-secondary" onclick="document.getElementById('image').click()" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);">
-                            Change Image
-                        </button>
-                    </div>
-                `;
+                // Update preview image
+                const previewImg = document.getElementById('productImagePreview');
+                previewImg.src = dataUrl;
             },
             onCancel: () => {
                 croppedImageFile = null;
                 document.getElementById('image').value = '';
                 document.getElementById('croppedImage').value = '';
-                const preview = document.getElementById('imagePreview');
-                preview.innerHTML = `
-                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('image').click()">
-                        Choose Image
-                    </button>
-                `;
             },
             onClose: () => {
                 // Just close without removing
@@ -186,35 +170,34 @@ require_once __DIR__ . '/../../components/navbar.php';
             }
         });
 
-        document.getElementById('productForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
+        document.getElementById('productForm').addEventListener('submit', function(e) {
             // Client-side validation
             const formData = new FormData(this);
             const name = formData.get('name');
             const price = parseFloat(formData.get('price'));
             const stock = parseInt(formData.get('stock'));
             const description = formData.get('description');
-            
+
             // Validate required fields
             const errors = [];
-            
+
             if (!name || name.trim() === '') {
                 errors.push('Product name is required');
             }
-            
+
             if (!price || price < 1000) {
                 errors.push('Price must be at least Rp 1,000');
             }
-            
+
             if (isNaN(stock) || stock < 0) {
                 errors.push('Stock must be a non-negative number');
             }
-            
+
             // Validate description length using Quill's getText() to get plain text
             if (productQuill) {
                 const textLength = productQuill.getText().trim().length;
                 if (textLength > MAX_DESCRIPTION_LENGTH) {
+                    e.preventDefault();
                     descriptionError.textContent = `Description must not exceed ${MAX_DESCRIPTION_LENGTH} characters`;
                     descriptionError.style.display = 'block';
                     // Scroll to description field
@@ -222,59 +205,39 @@ require_once __DIR__ . '/../../components/navbar.php';
                     return;
                 }
             }
-            
+
             // Validate image if selected
             const imageInput = document.getElementById('image');
             if (imageInput.files.length > 0) {
                 const imageFile = imageInput.files[0];
-                
+
                 // Validate file size
                 const validationResult = validator.validate(
                     { image: imageFile },
                     { image: 'fileSize:2|fileType:jpg,jpeg,png,webp' }
                 );
-                
+
                 if (!validationResult.valid) {
                     Object.values(validationResult.errors).forEach(errorArray => {
                         errors.push(...errorArray);
                     });
                 }
             }
-            
+
             if (errors.length > 0) {
+                e.preventDefault();
                 showToast(errors.join('<br>'), 'error');
                 return;
             }
-            
+
             // Replace the original image with the cropped one if available
             if (croppedImageFile) {
-                formData.delete('image');
-                formData.append('image', croppedImageFile, 'product-image.jpg');
+                const dt = new DataTransfer();
+                dt.items.add(croppedImageFile);
+                imageInput.files = dt.files;
             }
-            
-            try {
-                const response = await fetch('/seller/products/create', {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
 
-                const result = await response.json();
-
-                if (result.success) {
-                    showToast('Product created successfully!', 'success');
-                    setTimeout(() => {
-                        window.location.href = '/seller/products';
-                    }, 1000);
-                } else {
-                    const errors = result.errors || [result.message];
-                    showToast(errors.join(', '), 'error');
-                }
-            } catch (error) {
-                showToast('An error occurred. Please try again.', 'error');
-            }
+            // Form will submit normally
         });
     </script>
 </main>

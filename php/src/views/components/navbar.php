@@ -84,11 +84,11 @@ if ($isSeller) {
                         <?php 
                         if ($navbarStore && !empty($navbarStore['logo'])):
                         ?>
-                            <img src="<?= htmlspecialchars($navbarStore['logo']) ?>" alt="<?= htmlspecialchars($navbarStore['name'] ?? 'Store') ?>" class="navbar-avatar">
+                            <img src="<?= $navbarStore['logo'] ?>" class="navbar-avatar">
                         <?php else: ?>
                             <span class="user-icon">🏪</span>
                         <?php endif; ?>
-                        <span><?= htmlspecialchars('My Store') ?></span>
+                        <span><?= 'My Store' ?></span>
                     </button>
                     <div class="navbar-dropdown" id="seller-dropdown">
                         <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>

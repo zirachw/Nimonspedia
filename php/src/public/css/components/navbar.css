@@ -191,7 +191,7 @@
 }
 
 
-@media (max-width: 480px) {
+@media (max-width: 700px) {
     .navbar-container {
         padding: 0 15px;
         height: 56px;

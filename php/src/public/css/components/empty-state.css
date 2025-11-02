@@ -1,22 +1,21 @@
 .empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--color-text-light);
+    padding: var(--spacing-xl) var(--spacing-lg);
+    text-align: center;
 }
 
-.empty-state-icon {
-  font-size: 64px;
-  margin-bottom: 20px;
-  opacity: 0.5;
+.empty-icon {
+    font-size: 80px;
+    margin-bottom: var(--spacing-md);
 }
 
 .empty-state h3 {
-  font-size: 24px;
-  margin-bottom: 10px;
-  color: var(--color-text);
+    font-size: 20px;
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-text);
 }
 
 .empty-state p {
-  font-size: 16px;
-  color: var(--color-text-lighter);
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-lg);
 }

@@ -56,3 +56,36 @@
     font-size: 13px;
   }
 }
+
+
+.results-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+  gap: var(--spacing-md);
+}
+
+.results-info p {
+  margin: 0;
+}
+
+.results-info select {
+  padding: 10px 12px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.results-info select:hover {
+  border-color: var(--color-primary);
+}
+
+.results-info select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}

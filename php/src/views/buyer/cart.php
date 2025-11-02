@@ -1,6 +1,6 @@
 <?php
 $title = 'Keranjang - Nimonspedia';
-$styles = ['pages/cart', 'components/modal'];
+$styles = ['utilities/common', 'pages/cart', 'components/modal'];
 $additionalJS = ['/js/cart.js', '/js/toast.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
@@ -10,7 +10,7 @@ require_once __DIR__ . '/../components/navbar.php';
         <h1 class="page-title">Keranjang</h1>
 
         <div class="cart-layout">
-            <div class="cart-items-section">
+            <div class="cart-section">
                 <?php if (empty($cartItems)): ?>
                     <div class="empty-cart">
                         <div class="empty-cart-icon"></div>
@@ -29,18 +29,18 @@ require_once __DIR__ . '/../components/navbar.php';
                             </div>
 
                             <div class="cart-item-image">
-                                <img src="<?= htmlspecialchars($item['image_path'] ?? '/images/placeholder.png') ?>"
-                                     alt="<?= htmlspecialchars($item['name']) ?>">
+                                <img src="<?= $item['image_path'] ?? '/assets/product-placeholder.png' ?>"
+                                     alt="<?= $item['name'] ?>">
                             </div>
 
                             <div class="cart-item-details">
-                                <h3 class="cart-item-name"><?= htmlspecialchars($item['name']) ?></h3>
-                                <p class="cart-item-store"><?= htmlspecialchars($item['store_name']) ?></p>
+                                <h6 class="cart-item-name"><?= $item['name'] ?></h6>
+                                <p class="cart-item-store"><?= $item['store_name'] ?></p>
                                 <p class="cart-item-price">Rp<?= number_format($item['price'], 0, ',', '.') ?></p>
 
-                                <div class="cart-item-stock">
+                                <p class="cart-item-stock">
                                     Stok: <?= number_format($item['stock']) ?>
-                                </div>
+                                </p>
                             </div>
 
                             <div class="cart-item-actions">
@@ -68,18 +68,16 @@ require_once __DIR__ . '/../components/navbar.php';
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
-            <div class="cart-summary">
-                <h2 class="summary-title">Ringkasan belanja</h2>
+            <div class="cart-summary sticky-wrapper white-box">
+                <h5 class="summary-title">Ringkasan belanja</h5>
 
                 <div class="summary-row">
                     <span class="summary-label">Total</span>
                     <span class="summary-value" id="cart-total"><?= !empty($cartItems) ? 'Rp' . number_format($total ?? 0, 0, ',', '.') : '-' ?></span>
                 </div>
 
-                <hr class="summary-divider">
-
                 <div class="balance-info">
-                    <span class="balance-label">Saldo Anda:</span>
+                    <span class="balance-label">Your Balance:</span>
                     <span class="balance-value">Rp<?= number_format($user['balance'] ?? 0, 0, ',', '.') ?></span>
                 </div>
 

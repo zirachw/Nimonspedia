@@ -267,7 +267,6 @@ function updateProductGrid(products) {
 function renderProductCard(product) {
     const isDeleted = product.deleted_at ? true : false;
     const deletedClass = isDeleted ? ' deleted-product' : '';
-    const deletedLabel = isDeleted ? '<div class="deleted-label">DELETED</div>' : '';
 
     const outOfStock = product.stock == 0 ? ' out-of-stock' : '';
     const imageSrc = product.image_path || '/assets/placeholder.png';
@@ -311,7 +310,6 @@ function renderProductCard(product) {
                     </div>
                 </a>
             </div>
-            ${deletedLabel}
             <div class="seller-card-actions">
                 ${actions}
             </div>
