@@ -160,18 +160,18 @@ class ProfileController extends Controller
         $amount = floatval($_POST['amount'] ?? 0);
 
         if ($amount <= 0) {
-            $this->json(['success' => false, 'error' => 'Jumlah harus lebih dari 0'], 400);
+            $this->json(['success' => false, 'error' => 'Amount must be greater than 0'], 400);
             return;
         }
 
         if ($amount > 10000000) {
-            $this->json(['success' => false, 'error' => 'Maksimal top-up Rp10.000.000'], 400);
+            $this->json(['success' => false, 'error' => 'Maximum top-up is Rp10,000,000'], 400);
             return;
         }
 
         $user = $this->userModel->find($userId);
         if (!$user) {
-            $this->json(['success' => false, 'error' => 'User tidak ditemukan'], 404);
+            $this->json(['success' => false, 'error' => 'User not found'], 404);
             return;
         }
 
@@ -184,11 +184,11 @@ class ProfileController extends Controller
         if ($success) {
             $this->json([
                 'success' => true,
-                'message' => 'Top-up berhasil',
+                'message' => 'Top-up successful',
                 'newBalance' => $newBalance
             ]);
         } else {
-            $this->json(['success' => false, 'error' => 'Gagal melakukan top-up'], 500);
+            $this->json(['success' => false, 'error' => 'Failed to process top-up'], 500);
         }
     }
 

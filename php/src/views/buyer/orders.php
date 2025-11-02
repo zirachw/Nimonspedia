@@ -1,5 +1,5 @@
 <?php
-$title = 'Daftar Transaksi - Nimonspedia';
+$title = 'Transaction List - Nimonspedia';
 $styles = ['pages/order', 'pages/orders-buyer', 'components/pagination', 'components/empty-state'];
 $additionalJS = ['js/ajax.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
@@ -7,7 +7,7 @@ require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-        <h1 class="page-title">Daftar Transaksi</h1>
+        <h1 class="page-title">Transaction List</h1>
         <div class="status-tabs">
             <button class="status-tab <?= empty($currentStatus) ? 'active' : '' ?>" data-status="">
                 All Orders
@@ -43,9 +43,9 @@ require_once __DIR__ . '/../components/navbar.php';
             <?php if (empty($orders)): ?>
                 <div class="empty-state white-box">
                     <div class="empty-icon">📦</div>
-                    <h3>Belum ada transaksi</h3>
-                    <p>Yuk, mulai belanja sekarang!</p>
-                    <a href="/" class="btn btn-primary">Mulai Belanja</a>
+                    <h3>No transactions yet</h3>
+                    <p>Start shopping now!</p>
+                    <a href="/" class="btn btn-primary">Start Shopping</a>
                 </div>
             <?php else: ?>
                 <?php foreach ($orders as $order): ?>
@@ -66,15 +66,15 @@ require_once __DIR__ . '/../components/navbar.php';
                             </div>
                         </div>
                         <div class="order-preview">
-                            <p><?= $order['item_count'] ?> Produk</p>
+                            <p><?= $order['item_count'] ?> Product(s)</p>
                         </div>
                         <div class="order-footer">
                             <div class="order-total">
-                                <p class="total-label">Total Harga</p>
+                                <p class="total-label">Total Price</p>
                                 <span class="total-value">Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></span>
                             </div>
                             <button class="btn btn-link view-detail-btn" data-order-id="<?= $order['id'] ?>">
-                                Lihat Detail Transaksi
+                                View Transaction Details
                             </button>
                         </div>
                     </div>

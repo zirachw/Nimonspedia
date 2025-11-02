@@ -85,23 +85,23 @@ require_once __DIR__ . '/../components/head.php';
                             <ul class="requirement-list">
                                 <li class="requirement-item" data-requirement="length">
                                     <span class="requirement-icon"></span>
-                                    Minimal 8 karakter
+                                    At least 8 characters
                                 </li>
                                 <li class="requirement-item" data-requirement="uppercase">
                                     <span class="requirement-icon"></span>
-                                    Huruf besar (A-Z)
+                                    Uppercase letter (A-Z)
                                 </li>
                                 <li class="requirement-item" data-requirement="lowercase">
                                     <span class="requirement-icon"></span>
-                                    Huruf kecil (a-z)
+                                    Lowercase letter (a-z)
                                 </li>
                                 <li class="requirement-item" data-requirement="number">
                                     <span class="requirement-icon"></span>
-                                    Angka (0-9)
+                                    Number (0-9)
                                 </li>
                                 <li class="requirement-item" data-requirement="symbol">
                                     <span class="requirement-icon"></span>
-                                    Simbol (!@#$%^&*)
+                                    Symbol (!@#$%^&*)
                                 </li>
                             </ul>
                         </div>

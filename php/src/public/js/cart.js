@@ -59,7 +59,7 @@ function setupQuantityControls() {
       if (currentValue < maxStock) {
         updateQuantity(cartId, currentValue + 1, input);
       } else {
-        showToast("Stok tidak mencukupi", "warning");
+        showToast("Insufficient stock", "warning");
       }
     });
   });
@@ -71,14 +71,14 @@ function setupQuantityControls() {
       const max = parseInt(this.getAttribute("max"));
 
       if (newValue <= 0 || isNaN(newValue)) {
-        if (confirm("Hapus produk ini dari keranjang?")) {
+        if (confirm("Remove this product from cart?")) {
           removeItem(cartId);
         } else {
           this.value = 1;
         }
       } else if (newValue > max) {
         this.value = max;
-        showToast("Stok tidak mencukupi", "warning");
+        showToast("Insufficient stock", "warning");
         updateQuantity(cartId, max, this);
       } else {
         updateQuantity(cartId, newValue, this);
@@ -101,10 +101,10 @@ function updateQuantity(cartId, quantity, inputElement) {
       if (data.productCount !== undefined) {
         updateCartCount(data.productCount);
       }
-      showToast(data.message || "Jumlah berhasil diperbarui", "success");
+      showToast(data.message || "Quantity updated successfully", "success");
     },
     onError: function (error) {
-      showToast(error || "Gagal memperbarui jumlah", "error");
+      showToast(error || "Failed to update quantity", "error");
       location.reload();
     },
   });
@@ -171,10 +171,10 @@ function removeItem(cartId) {
       if (data.productCount !== undefined) {
         updateCartCount(data.productCount);
       }
-      showToast(data.message || "Produk dihapus dari keranjang", "success");
+      showToast(data.message || "Product removed from cart", "success");
     },
     onError: function (error) {
-      showToast(error || "Gagal menghapus produk", "error");
+      showToast(error || "Failed to remove product", "error");
     },
   });
 }
@@ -185,9 +185,9 @@ function showEmptyCart() {
     cartItemsSection.innerHTML = `
             <div class="empty-cart">
                 <div class="empty-cart-icon"></div>
-                <h2>Wah, keranjang belanjamu kosong</h2>
-                <p>Yuk, isi dengan barang-barang impianmu!</p>
-                <a href="/" class="btn btn-primary">Mulai Belanja</a>
+                <h2>Your cart is empty</h2>
+                <p>Add your favorite items to get started!</p>
+                <a href="/" class="btn btn-primary">Start Shopping</a>
             </div>
         `;
   }
@@ -199,7 +199,7 @@ function showEmptyCart() {
 
   const checkoutBtn = document.getElementById("checkout-btn");
   if (checkoutBtn) {
-    checkoutBtn.textContent = "Beli (0)";
+    checkoutBtn.textContent = "Buy (0)";
     checkoutBtn.disabled = true;
   }
 }
@@ -233,7 +233,7 @@ function updateCartTotals() {
   const checkedItems = document.querySelectorAll(".item-checkbox:checked").length;
   const checkoutBtn = document.getElementById("checkout-btn");
   if (checkoutBtn) {
-    checkoutBtn.textContent = `Beli (${checkedItems})`;
+    checkoutBtn.textContent = `Buy (${checkedItems})`;
     checkoutBtn.disabled = checkedItems === 0;
   }
 }
@@ -251,7 +251,7 @@ function setupCheckoutButton() {
       });
 
       if (selectedItems.length === 0) {
-        showToast("Pilih minimal 1 produk untuk checkout", "warning");
+        showToast("Select at least 1 product to checkout", "warning");
         return;
       }
 

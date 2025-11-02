@@ -50,7 +50,7 @@ function setupAddressEdit() {
       const address = document.getElementById("edit-address").value.trim();
 
       if (!fullName || !address) {
-        showToast("Nama dan alamat tidak boleh kosong", "error");
+        showToast("Name and address cannot be empty", "error");
         return;
       }
 
@@ -65,7 +65,7 @@ function setupAddressEdit() {
       addressDisplay.style.display = "block";
       addressForm.style.display = "none";
 
-      showToast("Alamat berhasil diperbarui", "success");
+      showToast("Address updated successfully", "success");
     });
   }
 }
@@ -77,7 +77,7 @@ function setupCheckoutButton() {
   if (checkoutBtn) {
     checkoutBtn.addEventListener("click", function () {
       if (this.disabled) {
-        showToast("Saldo tidak mencukupi. Silakan top-up terlebih dahulu.", "warning");
+        showToast("Insufficient balance. Please top-up first.", "warning");
         return;
       }
       // Show modal directly - validation happens on process
@@ -127,7 +127,7 @@ function processCheckout() {
     }),
     onSuccess: function (data) {
       modal.classList.remove("show");
-      showToast("Checkout berhasil! Mengarahkan ke halaman pesanan...", "success");
+      showToast("Checkout successful! Redirecting to orders page...", "success");
       const cartCountElement = document.getElementById("cart-count");
       if (cartCountElement) {
         cartCountElement.textContent = "0";
@@ -138,7 +138,7 @@ function processCheckout() {
     },
     onError: function (error, response) {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = "Ya, Lanjutkan";
+      confirmBtn.textContent = "Yes, Continue";
       modal.classList.remove("show");
 
       if (response && response.invalidProducts && response.invalidProducts.length > 0) {

@@ -148,11 +148,11 @@ function processTopup() {
   const amount = parseInt(amountInput.value) || 0;
 
   if (amount < 10000) {
-    showToast("Minimal top-up Rp10.000", "error");
+    showToast("Minimum top-up Rp10,000", "error");
     return;
   }
   if (amount > 10000000) {
-    showToast("Maksimal top-up Rp10.000.000", "error");
+    showToast("Maximum top-up Rp10,000,000", "error");
     return;
   }
   const confirmBtn = document.getElementById("confirm-topup");
@@ -168,7 +168,7 @@ function processTopup() {
     method: "POST",
     body: formData,
     onSuccess: function (data) {
-      showToast(data.message || "Top-up berhasil!", "success");
+      showToast(data.message || "Top-up successful!", "success");
       updateAllBalanceDisplays(data.newBalance);
       const topUpEvent = new CustomEvent("topUpSuccess", {
         detail: { newBalance: data.newBalance },
@@ -181,7 +181,7 @@ function processTopup() {
       btnLoading.style.display = "none";
     },
     onError: function (error) {
-      showToast(error || "Gagal melakukan top-up", "error");
+      showToast(error || "Failed to top-up", "error");
       confirmBtn.disabled = false;
       btnText.style.display = "inline";
       btnLoading.style.display = "none";

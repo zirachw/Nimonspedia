@@ -53,7 +53,7 @@ require_once __DIR__ . '/../components/navbar.php';
                                 </div>
                                 <div class="item-details">
                                     <p class="item-name"><?= $item['name'] ?></p>
-                                    <p class="item-quantity">Jumlah: <?= $item['quantity'] ?></p>
+                                    <p class="item-quantity">Quantity: <?= $item['quantity'] ?></p>
                                 </div>
                                 <div class="item-pricing">
                                     <p class="item-price">Rp<?= number_format($item['price'], 0, ',', '.') ?></p>
@@ -62,14 +62,14 @@ require_once __DIR__ . '/../components/navbar.php';
                             </div>
                         <?php endforeach; ?>
                         <div class="store-total">
-                            <span class="store-total-label">Total per toko:</span>
+                            <span class="store-total-label">Total per store:</span>
                             <span class="store-total-value">Rp<?= number_format($storeGroup['subtotal'], 0, ',', '.') ?></span>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
             <div class="checkout-sidebar sticky-wrapper white-box">
-                <h6 class="summary-title">Ringkasan Pembayaran</h6>
+                <h6 class="summary-title">Payment Summary</h6>
                 <?php
                 $totalItems = 0;
                 foreach ($cartItemsGrouped as $group) {
@@ -79,11 +79,11 @@ require_once __DIR__ . '/../components/navbar.php';
                 ?>
                 <div class="balance-section">
                     <div class="balance-row">
-                        <span class="balance-label">Saldo Saat Ini:</span>
+                        <span class="balance-label">Current Balance:</span>
                         <span class="balance-value" id="current-balance">Rp<?= number_format($user['balance'], 0, ',', '.') ?></span>
                     </div>
                     <div class="balance-row">
-                        <span class="balance-label">Total Harga<?= !$isEmpty ? " ($totalItems Barang)" : '' ?>:</span>
+                        <span class="balance-label">Total Price<?= !$isEmpty ? " ($totalItems Item(s))" : '' ?>:</span>
                         <span class="balance-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
                     </div>
                     <?php if (!$isEmpty): ?>
@@ -92,7 +92,7 @@ require_once __DIR__ . '/../components/navbar.php';
                                 <div class="balance-success-content">
                                     <span class="success-icon">✓</span>
                                     <div class="success-text">
-                                        <span>Saldo Setelah Checkout:</span>
+                                        <span>Balance After Checkout:</span>
                                         <strong class="balance-after-amount">Rp<?= number_format($user['balance'] - $grandTotal, 0, ',', '.') ?></strong>
                                     </div>
                                 </div>
@@ -102,7 +102,7 @@ require_once __DIR__ . '/../components/navbar.php';
                                 <div class="balance-warning-content">
                                     <span class="warning-icon">⚠️</span>
                                     <div class="warning-text">
-                                        <strong>Saldo tidak mencukupi!</strong>
+                                        <strong>Insufficient balance!</strong>
                                         <a href="#" class="topup-link" onclick="openTopupModal(); return false;">Top-up Balance</a>
                                     </div>
                                 </div>
@@ -113,7 +113,7 @@ require_once __DIR__ . '/../components/navbar.php';
 
                 <div class="total-section">
                     <div class="total-row">
-                        <span class="total-label">Total Tagihan</span>
+                        <span class="total-label">Total Bill</span>
                         <span class="total-value"><?= !$isEmpty ? 'Rp' . number_format($grandTotal, 0, ',', '.') : '-' ?></span>
                     </div>
                 </div>
@@ -123,7 +123,7 @@ require_once __DIR__ . '/../components/navbar.php';
                     id="checkout-btn"
                     <?= $isEmpty || $user['balance'] < $grandTotal ? 'disabled' : '' ?>
                 >
-                    Bayar Sekarang
+                    Pay Now
                 </button>
             </div>
         </div>

@@ -1,5 +1,5 @@
 <?php
-$title = 'Keranjang - Nimonspedia';
+$title = 'Shopping Cart - Nimonspedia';
 $styles = ['utilities/common', 'pages/cart'];
 $additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/cart.js'];
 require_once __DIR__ . '/../components/head.php';
@@ -7,16 +7,16 @@ require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-        <h1 class="page-title">Keranjang</h1>
+        <h1 class="page-title">Shopping Cart</h1>
 
         <div class="cart-layout">
             <div class="cart-section">
                 <?php if (empty($cartItems)): ?>
                     <div class="empty-cart">
                         <div class="empty-cart-icon"></div>
-                        <h2>Wah, keranjang belanjamu kosong</h2>
-                        <p>Yuk, isi dengan barang-barang impianmu!</p>
-                        <a href="/" class="btn btn-primary">Mulai Belanja</a>
+                        <h2>Your shopping cart is empty</h2>
+                        <p>Start adding items to your cart!</p>
+                        <a href="/" class="btn btn-primary">Start Shopping</a>
                     </div>
                 <?php else: ?>
                     <?php foreach ($cartItems as $item): ?>
@@ -39,7 +39,7 @@ require_once __DIR__ . '/../components/navbar.php';
                                 <p class="cart-item-price">Rp<?= number_format($item['price'], 0, ',', '.') ?></p>
 
                                 <p class="cart-item-stock">
-                                    Stok: <?= number_format($item['stock']) ?>
+                                    Stock: <?= number_format($item['stock']) ?>
                                 </p>
                             </div>
 
@@ -57,7 +57,7 @@ require_once __DIR__ . '/../components/navbar.php';
 
                                 <button class="btn-remove" data-cart-id="<?= $item['id'] ?>">
                                     <span class="remove-icon"></span>
-                                    Hapus
+                                    Remove
                                 </button>
                             </div>
 
@@ -69,7 +69,7 @@ require_once __DIR__ . '/../components/navbar.php';
                 <?php endif; ?>
             </div>
             <div class="cart-summary sticky-wrapper white-box">
-                <h5 class="summary-title">Ringkasan belanja</h5>
+                <h5 class="summary-title">Shopping Summary</h5>
 
                 <div class="summary-row">
                     <span class="summary-label">Total</span>
@@ -82,7 +82,7 @@ require_once __DIR__ . '/../components/navbar.php';
                 </div>
 
                 <button class="btn btn-primary btn-checkout" id="checkout-btn" <?= empty($cartItems) ? 'disabled' : '' ?>>
-                    Beli (<?= !empty($cartItems) ? count($cartItems) : 0 ?>)
+                    Buy (<?= !empty($cartItems) ? count($cartItems) : 0 ?>)
                 </button>
 
             </div>

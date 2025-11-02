@@ -53,9 +53,9 @@ function loadOrdersWithoutHistory(status = "") {
           ordersList.innerHTML = `
                         <div class="empty-state white-box">
                             <div class="empty-icon">📦</div>
-                            <h3>Belum ada transaksi</h3>
-                            <p>Yuk, mulai belanja sekarang!</p>
-                            <a href="/" class="btn btn-primary">Mulai Belanja</a>
+                            <h3>No transactions yet</h3>
+                            <p>Start shopping now!</p>
+                            <a href="/" class="btn btn-primary">Start Shopping</a>
                         </div>
                     `;
         }
@@ -66,8 +66,8 @@ function loadOrdersWithoutHistory(status = "") {
       ordersList.innerHTML = `
                 <div class="empty-state white-box">
                     <div class="empty-icon">⚠️</div>
-                    <h3>Gagal memuat pesanan</h3>
-                    <p>Terjadi kesalahan, silakan coba lagi.</p>
+                    <h3>Failed to load orders</h3>
+                    <p>An error occurred, please try again.</p>
                 </div>
             `;
     },
@@ -137,9 +137,9 @@ function loadOrders(status = "", page = 1, limit = null) {
           ordersList.innerHTML = `
                         <div class="empty-state white-box">
                             <div class="empty-icon">📦</div>
-                            <h3>Belum ada transaksi</h3>
-                            <p>Yuk, mulai belanja sekarang!</p>
-                            <a href="/" class="btn btn-primary">Mulai Belanja</a>
+                            <h3>No transactions yet</h3>
+                            <p>Start shopping now!</p>
+                            <a href="/" class="btn btn-primary">Start Shopping</a>
                         </div>
                     `;
         }
@@ -155,8 +155,8 @@ function loadOrders(status = "", page = 1, limit = null) {
       ordersList.innerHTML = `
                 <div class="empty-state white-box">
                     <div class="empty-icon">⚠️</div>
-                    <h3>Gagal memuat pesanan</h3>
-                    <p>Terjadi kesalahan, silakan coba lagi.</p>
+                    <h3>Failed to load orders</h3>
+                    <p>An error occurred, please try again.</p>
                 </div>
             `;
     },
@@ -197,15 +197,15 @@ function renderOrderCard(order) {
                 </div>
             </div>
             <div class="order-preview">
-                <p>${order.item_count} Produk</p>
+                <p>${order.item_count} Product(s)</p>
             </div>
             <div class="order-footer">
                 <div class="order-total">
-                    <p class="total-label">Total Harga</p>
+                    <p class="total-label">Total Price</p>
                     <span class="total-value">Rp${formattedTotal}</span>
                 </div>
                 <button class="btn btn-link view-detail-btn" data-order-id="${order.id}">
-                    Lihat Detail Transaksi
+                    View Transaction Details
                 </button>
             </div>
         </div>
