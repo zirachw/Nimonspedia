@@ -188,16 +188,6 @@ class OrderManagementController extends Controller
             return;
         }
 
-        if (!$rejectReason || trim($rejectReason) === '') {
-            $this->json(['success' => false, 'message' => 'Reject reason is required'], 400);
-            return;
-        }
-
-        if (strlen(trim($rejectReason)) < 10) {
-            $this->json(['success' => false, 'message' => 'Reject reason must be at least 10 characters'], 400);
-            return;
-        }
-
         $store = $this->getSellerStore();
         if (!$store) {
             $this->json(['success' => false, 'message' => 'Store not found'], 404);

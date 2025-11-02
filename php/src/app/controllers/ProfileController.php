@@ -79,22 +79,7 @@ class ProfileController extends Controller
 
         $fullName = trim($_POST['full_name'] ?? '');
         $address = trim($_POST['address'] ?? '');
-        $errors = [];
 
-        if (empty($fullName)) {
-            $errors[] = 'Full name is required';
-        }
-        if (empty($address)) {
-            $errors[] = 'Address is required';
-        }
-
-        if (!empty($errors)) {
-            $_SESSION['error'] = implode(', ', $errors);
-            $this->redirect($this->isSeller() ? '/seller/profile' : '/profile');
-            return;
-        }
-
-        // Update user data
         $success = $this->userModel->update($userId, [
             'full_name' => $fullName,
             'address' => $address,
@@ -125,53 +110,10 @@ class ProfileController extends Controller
             return;
         }
 
-        // Handle both buyer field names (old_password) and seller field names (current_password)
         $oldPassword = $_POST['old_password'] ?? $_POST['current_password'] ?? '';
         $newPassword = $_POST['new_password'] ?? '';
         $confirmPassword = $_POST['confirm_password'] ?? '';
-        $errors = [];
 
-        // Validation
-        if (empty($oldPassword)) {
-            $errors[] = 'Current password is required';
-        }
-        if (empty($newPassword)) {
-            $errors[] = 'New password is required';
-        }
-        if (empty($confirmPassword)) {
-            $errors[] = 'Password confirmation is required';
-        }
-
-        // Strong password validation
-        if (!empty($newPassword)) {
-            if (strlen($newPassword) < 8) {
-                $errors[] = 'Password must be at least 8 characters';
-            }
-            if (!preg_match('/[A-Z]/', $newPassword)) {
-                $errors[] = 'Password must contain at least one uppercase letter';
-            }
-            if (!preg_match('/[a-z]/', $newPassword)) {
-                $errors[] = 'Password must contain at least one lowercase letter';
-            }
-            if (!preg_match('/[0-9]/', $newPassword)) {
-                $errors[] = 'Password must contain at least one number';
-            }
-            if (!preg_match('/[^A-Za-z0-9]/', $newPassword)) {
-                $errors[] = 'Password must contain at least one special character';
-            }
-        }
-
-        if ($newPassword !== $confirmPassword) {
-            $errors[] = 'Password confirmation does not match';
-        }
-
-        if (!empty($errors)) {
-            $_SESSION['error'] = implode(', ', $errors);
-            $this->redirect($this->isSeller() ? '/seller/profile' : '/profile');
-            return;
-        }
-
-        // Verify current password
         $user = $this->userModel->find($userId);
         if (!$user) {
             $_SESSION['error'] = 'User not found';
@@ -185,7 +127,6 @@ class ProfileController extends Controller
             return;
         }
 
-        // Update password
         $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
         $success = $this->userModel->update($userId, [
             'password' => $hashedPassword,
@@ -281,54 +222,32 @@ class ProfileController extends Controller
         $storeDescription = trim($_POST['store_description'] ?? '');
         $removeLogo = isset($_POST['remove_logo']) && $_POST['remove_logo'] === '1';
 
-        $errors = [];
-        if (empty($storeName)) {
-            $errors[] = 'Store name is required';
-        }
-
-        if (!empty($errors)) {
-            $_SESSION['error'] = implode(', ', $errors);
-            $this->redirect('/seller/profile');
-            return;
-        }
-
         $updateData = [
             'name' => $storeName,
             'description' => $storeDescription,
             'updated_at' => date('Y-m-d H:i:s')
         ];
 
-        // Handle logo removal
         if ($removeLogo) {
-            // Delete old logo if exists
             if (!empty($store['logo'])) {
-                $oldLogoPath = __DIR__ . '/../../public' . $store['logo'];
-                if (file_exists($oldLogoPath)) {
-                    unlink($oldLogoPath);
-                }
+                require_once __DIR__ . '/../../utils/image.php';
+                deleteImage($store['logo']);
             }
             $updateData['logo'] = null;
-        }
-        // Handle logo upload
-        else if (isset($_FILES['store_logo']) && $_FILES['store_logo']['error'] === UPLOAD_ERR_OK) {
-            $uploadDir = __DIR__ . '/../../public/uploads/logos/';
-            if (!file_exists($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
-            }
-
-            $extension = pathinfo($_FILES['store_logo']['name'], PATHINFO_EXTENSION);
-            $filename = uniqid('logo_') . '.' . $extension;
-            $targetPath = $uploadDir . $filename;
-
-            if (move_uploaded_file($_FILES['store_logo']['tmp_name'], $targetPath)) {
-                // Delete old logo if exists
+        } else if (isset($_FILES['store_logo']) && $_FILES['store_logo']['error'] === UPLOAD_ERR_OK) {
+            try {
+                require_once __DIR__ . '/../../utils/image.php';
+                $logoPath = uploadImage($_FILES['store_logo'], 'logos', 'logo_');
+                
                 if (!empty($store['logo'])) {
-                    $oldLogoPath = __DIR__ . '/../../public' . $store['logo'];
-                    if (file_exists($oldLogoPath)) {
-                        unlink($oldLogoPath);
-                    }
+                    deleteImage($store['logo']);
                 }
-                $updateData['logo'] = '/uploads/logos/' . $filename;
+                
+                $updateData['logo'] = $logoPath;
+            } catch (Exception $e) {
+                $_SESSION['error'] = $e->getMessage();
+                $this->redirect('/seller/profile');
+                return;
             }
         }
 
