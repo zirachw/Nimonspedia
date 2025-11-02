@@ -50,14 +50,7 @@ function loadOrdersWithoutHistory(status = "") {
           ordersList.innerHTML = data.orders.map((order) => renderOrderCard(order)).join("");
           setupViewDetailButtons();
         } else {
-          ordersList.innerHTML = `
-                        <div class="empty-state white-box">
-                            <div class="empty-icon">📦</div>
-                            <h3>No transactions yet</h3>
-                            <p>Start shopping now!</p>
-                            <a href="/" class="btn btn-primary">Start Shopping</a>
-                        </div>
-                    `;
+          ordersList.innerHTML = renderEmptyState(status);
         }
       }
     },
@@ -134,14 +127,7 @@ function loadOrders(status = "", page = 1, limit = null) {
 
           setupViewDetailButtons();
         } else {
-          ordersList.innerHTML = `
-                        <div class="empty-state white-box">
-                            <div class="empty-icon">📦</div>
-                            <h3>No transactions yet</h3>
-                            <p>Start shopping now!</p>
-                            <a href="/" class="btn btn-primary">Start Shopping</a>
-                        </div>
-                    `;
+          ordersList.innerHTML = renderEmptyState(status);
         }
 
         updatePagination(data.pagination);
@@ -208,6 +194,47 @@ function renderOrderCard(order) {
                     View Transaction Details
                 </button>
             </div>
+        </div>
+    `;
+}
+
+function renderEmptyState(status = "") {
+  const emptyMessages = {
+    waiting_approval: {
+      title: "No orders waiting approval",
+      desc: "Check back soon to see your pending orders",
+    },
+    approved: {
+      title: "No approved orders",
+      desc: "Your approved orders will show up here",
+    },
+    on_delivery: {
+      title: "No orders in delivery",
+      desc: "Track your shipments here once they're on the way",
+    },
+    received: {
+      title: "No completed orders",
+      desc: "Your order history will appear here",
+    },
+    rejected: {
+      title: "No rejected orders",
+      desc: "Rejected transactions will be listed here",
+    },
+  };
+
+  const message = emptyMessages[status] || {
+    title: "Your order list is empty",
+    desc: "Discover amazing products and start shopping!",
+  };
+
+  const showButton = !status;
+
+  return `
+        <div class="empty-state white-box">
+            <div class="empty-icon">🛍️</div>
+            <h3>${message.title}</h3>
+            <p>${message.desc}</p>
+            ${showButton ? '<a href="/" class="btn btn-primary">Browse Products</a>' : ""}
         </div>
     `;
 }

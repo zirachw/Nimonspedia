@@ -42,10 +42,23 @@ require_once __DIR__ . '/../components/navbar.php';
         <div class="orders-list" id="orders-list">
             <?php if (empty($orders)): ?>
                 <div class="empty-state white-box">
-                    <div class="empty-icon">📦</div>
-                    <h3>No transactions yet</h3>
-                    <p>Start shopping now!</p>
-                    <a href="/" class="btn btn-primary">Start Shopping</a>
+                    <div class="empty-icon">🛍️</div>
+                    <?php
+                    $emptyMessages = [
+                        'waiting_approval' => ['title' => 'No orders waiting approval', 'desc' => 'Check back soon to see your pending orders'],
+                        'approved' => ['title' => 'No approved orders', 'desc' => 'Your approved orders will show up here'],
+                        'on_delivery' => ['title' => 'No orders in delivery', 'desc' => 'Track your shipments here once they\'re on the way'],
+                        'received' => ['title' => 'No completed orders', 'desc' => 'Your order history will appear here'],
+                        'rejected' => ['title' => 'No rejected orders', 'desc' => 'Rejected transactions will be listed here']
+                    ];
+                    $currentStatus = $currentStatus ?? null;
+                    $message = $emptyMessages[$currentStatus] ?? ['title' => 'Your order list is empty', 'desc' => 'Discover amazing products and start shopping!'];
+                    ?>
+                    <h3><?= $message['title'] ?></h3>
+                    <p><?= $message['desc'] ?></p>
+                    <?php if (empty($currentStatus)): ?>
+                        <a href="/" class="btn btn-primary">Browse Products</a>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <?php foreach ($orders as $order): ?>

@@ -158,15 +158,11 @@
   gap: var(--spacing-sm);
 }
 
-.btn-approve,
-.btn-reject {
+.btn-approve, .btn-reject, 
+.btn-view, .btn-ship  {
   flex: 1;
 }
 
-.btn-view,
-.btn-ship {
-  width: 100%;
-}
 
 .btn-completed {
   background-color: #fff3cd;

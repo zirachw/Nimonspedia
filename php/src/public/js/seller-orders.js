@@ -526,7 +526,7 @@ function updateOrdersTable(orders) {
 
 function createOrdersTable(orders) {
   return `
-        <div class="orders-table">
+        <div class="orders-table white-box">
             <table>
                 <thead>
                     <tr>
@@ -578,7 +578,7 @@ function createOrderRow(order) {
             <td>${productList}</td>
             <td>Rp ${formatNumber(order.total_amount)}</td>
             <td>
-                <span class="status-badge status-${order.status}">
+                <span class="status-badge status-${order.status.toLowerCase().replace(/_/g, "-")}">
                     ${formatStatus(order.status)}
                 </span>
             </td>
@@ -592,15 +592,15 @@ function createOrderRow(order) {
 }
 
 function createActionButtons(order) {
-  let buttons = `<button class="btn-sm btn-view" data-id="${order.id}" type="button">View</button>`;
+  let buttons = `<button class="btn btn-view" data-id="${order.id}" type="button">View</button>`;
 
   if (order.status === "waiting_approval") {
     buttons += `
-            <button class="btn-sm btn-success btn-approve" data-id="${order.id}" type="button">Approve</button>
-            <button class="btn-sm btn-danger btn-reject" data-id="${order.id}" type="button">Reject</button>
+            <button class="btn btn-success btn-approve" data-id="${order.id}" type="button">Approve</button>
+            <button class="btn btn-danger btn-reject" data-id="${order.id}" type="button">Reject</button>
         `;
   } else if (order.status === "approved") {
-    buttons += `<button class="btn-sm btn-primary btn-ship" data-id="${order.id}" type="button">Ship</button>`;
+    buttons += `<button class="btn btn-primary btn-ship" data-id="${order.id}" type="button">Ship</button>`;
   }
 
   return buttons;
