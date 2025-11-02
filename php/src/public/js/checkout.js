@@ -1,12 +1,22 @@
+let checkoutData = {};
+
 document.addEventListener('DOMContentLoaded', function() {
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+        checkoutData = {
+            userId: parseInt(mainContent.dataset.userId),
+            currentBalance: parseFloat(mainContent.dataset.currentBalance),
+            grandTotal: parseFloat(mainContent.dataset.grandTotal),
+            userFullName: mainContent.dataset.userFullname,
+            userAddress: mainContent.dataset.userAddress
+        };
+    }
     initializeCheckout();
 });
 
 function initializeCheckout() {
     setupAddressEdit();
-
     setupCheckoutButton();
-
     setupModal();
 }
 
@@ -131,18 +141,15 @@ function validateCheckout(callback) {
         return;
     }
 
-    fetch('/api/validate-checkout', {
+    ajax('/api/validate-checkout', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
             product_ids: productIds
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
+        }),
+        onSuccess: function(data) {
             if (data.deletedProducts && data.deletedProducts.length > 0) {
                 errors.push('Beberapa produk sudah tidak tersedia dan akan dihapus dari keranjang');
                 callback(false, errors);
@@ -152,14 +159,10 @@ function validateCheckout(callback) {
             } else {
                 callback(true, []);
             }
-        } else {
-            errors.push(data.error || 'Validasi gagal');
-            callback(false, errors);
+        },
+        onError: function(error) {
+            callback(true, []);
         }
-    })
-    .catch(error => {
-        console.error('Validation error:', error);
-        callback(true, []);
     });
 }
 
@@ -169,7 +172,7 @@ function processCheckout() {
     confirmBtn.disabled = true;
     confirmBtn.textContent = 'Memproses...';
 
-    fetch('/checkout', {
+    ajax('/checkout', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -177,11 +180,8 @@ function processCheckout() {
         body: JSON.stringify({
             full_name: checkoutData.userFullName,
             address: checkoutData.userAddress
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
+        }),
+        onSuccess: function(data) {
             modal.classList.remove('show');
             showToast('Checkout berhasil! Mengarahkan ke halaman pesanan...', 'success');
             const cartCountElement = document.getElementById('cart-count');
@@ -191,34 +191,17 @@ function processCheckout() {
             setTimeout(function() {
                 window.location.href = '/orders?success=1';
             }, 1500);
-        } else {
+        },
+        onError: function(error) {
             confirmBtn.disabled = false;
             confirmBtn.textContent = 'Ya, Lanjutkan';
             modal.classList.remove('show');
-            showToast(data.error || 'Checkout gagal', 'error');
-            if (data.error && data.error.includes('balance')) {
-                setTimeout(function() {
-                    location.reload();
-                }, 2000);
-            }
-
-            if (data.error && data.error.includes('stock')) {
+            showToast(error || 'Checkout gagal', 'error');
+            if (error && (error.includes('balance') || error.includes('stock'))) {
                 setTimeout(function() {
                     location.reload();
                 }, 2000);
             }
         }
-    })
-    .catch(error => {
-        console.error('Checkout error:', error);
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = 'Ya, Lanjutkan';
-        modal.classList.remove('show');
-
-        showToast('Terjadi kesalahan saat checkout', 'error');
     });
-}
-
-function formatNumber(num) {
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }

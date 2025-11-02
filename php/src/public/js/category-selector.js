@@ -4,12 +4,10 @@ class CategorySelector {
         if (!this.container) return console.error('Category selector container not found:', containerSelector);
 
         this.options = {
-            placeholder: 'Type to search or add categories...',
+            placeholder: 'Type to search categories...',
             maxSelections: null,
             apiEndpoint: '/seller/api/categories',
-            createEndpoint: '/seller/api/categories/create',
             initialCategories: [],
-            allowCreate: true,
             ...options
         };
 
@@ -22,17 +20,9 @@ class CategorySelector {
     }
 
     init() {
-        console.log('CategorySelector init, initialCategories:', this.options.initialCategories);
         this.render();
         this.attachEventListeners();
-        this.loadCategories().then(() => {
-            console.log('Categories loaded, availableCategories:', this.availableCategories);
-
-            if (this.options.initialCategories && this.options.initialCategories.length > 0) {
-                console.log('Adding initial categories...');
-                this.options.initialCategories.forEach(cat => this.addCategory(cat));
-            }
-        });
+        this.loadCategories();
     }
 
     render() {
@@ -61,25 +51,24 @@ class CategorySelector {
         this.tagsContainer.addEventListener('click', (e) => e.target === this.tagsContainer && this.input.focus());
     }
 
-    async loadCategories() {
+    loadCategories() {
         this.isLoading = true;
-        try {
-            const response = await fetch(this.options.apiEndpoint);
-            const data = await response.json();
-            this.availableCategories = data.success && data.categories ? data.categories : this.getHardcodedCategories();
-        } catch (error) {
-            console.error('Failed to load categories:', error);
-            this.availableCategories = this.getHardcodedCategories();
-        } finally {
-            this.isLoading = false;
-        }
-    }
-
-    getHardcodedCategories() {
-        return ['Electronics', 'Clothing', 'Books', 'Home & Garden', 'Sports & Outdoors',
-            'Toys & Games', 'Beauty & Personal Care', 'Food & Beverages', 'Automotive',
-            'Health & Wellness', 'Office Supplies', 'Pet Supplies', 'Jewelry & Accessories',
-            'Art & Crafts', 'Music & Instruments'].map((name, i) => ({ id: i + 1, name }));
+        const self = this;
+        ajax(this.options.apiEndpoint, {
+            method: 'GET',
+            onSuccess: function(data) {
+                self.availableCategories = data.success && data.categories ? data.categories : [];
+                self.isLoading = false;
+                if (self.options.initialCategories && self.options.initialCategories.length > 0) {
+                    self.options.initialCategories.forEach(cat => self.addCategory(cat));
+                }
+            },
+            onError: function(error) {
+                console.error('Failed to load categories:', error);
+                self.availableCategories = [];
+                self.isLoading = false;
+            }
+        });
     }
 
     handleKeyDown(e) {
@@ -97,8 +86,6 @@ class CategorySelector {
             e.preventDefault();
             if (this.currentFocus > -1 && suggestions[this.currentFocus]) {
                 suggestions[this.currentFocus].click();
-            } else if (this.input.value.trim()) {
-                this.createNewCategory(this.input.value.trim());
             }
         } else if (e.key === 'Escape') {
             this.hideSuggestions();
@@ -142,14 +129,6 @@ class CategorySelector {
                 ${this.highlightMatch(cat.name, query)}
             </div>`).join('');
 
-        // if (query && this.options.allowCreate &&
-        //     !categories.find(cat => cat.name.toLowerCase() === query.toLowerCase())) {
-        //     html += `
-        //         <div class="category-suggestion-item create-new" data-create="true" data-name="${this.escapeHtml(query)}">
-        //             Create "${this.escapeHtml(query)}"
-        //         </div>`;
-        // }
-
         this.suggestionsContainer.innerHTML = html || (query ? '<div class="category-no-results">No matching categories</div>' : '');
         this.attachSuggestionListeners();
         this.suggestionsContainer.classList.add('show');
@@ -164,49 +143,11 @@ class CategorySelector {
     attachSuggestionListeners() {
         this.suggestionsContainer.querySelectorAll('.category-suggestion-item').forEach(item => {
             item.addEventListener('click', () => {
-                if (item.dataset.create === 'true') {
-                    this.createNewCategory(item.dataset.name);
-                } else {
-                    const category = this.availableCategories.find(c => c.id === parseInt(item.dataset.id));
-                    category && this.addCategory(category);
-                }
+                const category = this.availableCategories.find(c => c.id === parseInt(item.dataset.id));
+                category && this.addCategory(category);
             });
         });
     }
-
-    // async createNewCategory(name) {
-    //     if (!name || !this.options.allowCreate) return;
-
-    //     const existing = this.availableCategories.find(c => c.name.toLowerCase() === name.toLowerCase());
-    //     if (existing) return this.addCategory(existing);
-
-    //     this.input.disabled = true;
-    //     this.input.value = 'Creating...';
-
-    //     try {
-    //         const response = await fetch(this.options.createEndpoint, {
-    //             method: 'POST',
-    //             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    //             body: JSON.stringify({ name })
-    //         });
-    //         const result = await response.json();
-
-    //         if (result.success) {
-    //             const newCategory = { id: result.id, name: result.name || name };
-    //             this.availableCategories.push(newCategory);
-    //             this.addCategory(newCategory);
-    //         } else {
-    //             typeof showToast === 'function' && showToast(result.message || 'Failed to create category', 'error');
-    //         }
-    //     } catch (error) {
-    //         console.error('Error creating category:', error);
-    //         typeof showToast === 'function' && showToast('Error creating category', 'error');
-    //     } finally {
-    //         this.input.disabled = false;
-    //         this.input.value = '';
-    //         this.input.focus();
-    //     }
-    // }
 
     addCategory(category) {
         if (this.selectedCategories.find(c => c.id === category.id)) {
@@ -238,23 +179,15 @@ class CategorySelector {
     }
 
     renderTags() {
-        // Clear existing tags (but keep input wrapper)
         const tags = this.tagsContainer.querySelectorAll('.category-tag');
         tags.forEach(tag => tag.remove());
 
-        console.log('renderTags called, selectedCategories:', this.selectedCategories);
-        console.log('tagsContainer:', this.tagsContainer);
-        console.log('inputWrapper:', this.inputWrapper);
-
-        // Render new tags before input wrapper
         this.selectedCategories.forEach(category => {
             const tag = document.createElement('div');
             tag.className = 'category-tag';
-            // Add inline styles to force visibility for debugging
-            tag.style.cssText = 'display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: linear-gradient(135deg, #00aa5b 0%, #008c4c 100%); color: white; border-radius: 20px; font-size: 14px; margin-right: 8px;';
             tag.innerHTML = `
                 <span>${this.escapeHtml(category.name)}</span>
-                <button type="button" class="category-tag-remove" data-id="${category.id}" style="background: none; border: none; color: white; cursor: pointer; font-size: 18px; padding: 0 4px;">×</button>
+                <button type="button" class="category-tag-remove" data-id="${category.id}">×</button>
             `;
 
             const removeBtn = tag.querySelector('.category-tag-remove');
@@ -264,16 +197,13 @@ class CategorySelector {
             });
 
             this.tagsContainer.insertBefore(tag, this.inputWrapper);
-            console.log('Tag rendered for:', category.name, 'DOM element:', tag);
         });
     }
 
     updateHiddenInputs() {
-        // Remove existing hidden inputs
         const existingInputs = this.container.querySelectorAll('.category-hidden-input');
         existingInputs.forEach(input => input.remove());
 
-        // Create hidden inputs for form submission
         this.selectedCategories.forEach((category, index) => {
             const input = document.createElement('input');
             input.type = 'hidden';
@@ -317,12 +247,6 @@ class CategorySelector {
         this.selectedCategories = [];
         this.renderTags();
         this.updateHiddenInputs();
-    }
-
-    escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
     }
 
     escapeRegex(text) {

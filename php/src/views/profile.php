@@ -1,7 +1,7 @@
 <?php
 $isSeller = isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'SELLER';
 $title = 'Profile Settings - Nimonspedia';
-$styles = ['pages/profile', 'components/modal'];
+$styles = ['pages/profile'];
 
 if ($isSeller) {
     $styles[] = 'utilities/image-crop';
@@ -16,7 +16,16 @@ require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';
 ?>
 
-<main class="main-content">
+<main class="main-content" 
+    <?php if (isset($_SESSION['success'])): ?>
+        data-success-message="<?= htmlspecialchars($_SESSION['success']) ?>"
+        <?php unset($_SESSION['success']); ?>
+    <?php endif; ?>
+    <?php if (isset($_SESSION['error'])): ?>
+        data-error-message="<?= htmlspecialchars($_SESSION['error']) ?>"
+        <?php unset($_SESSION['error']); ?>
+    <?php endif; ?>
+>
     <h1 class="page-title">Profile Settings</h1>
 
     <div class="profile-layout">
@@ -284,6 +293,22 @@ require_once __DIR__ . '/components/navbar.php';
         <div class="modal-footer">
             <button class="btn btn-secondary" id="cancel-password-update">Cancel</button>
             <button class="btn btn-primary" id="confirm-password-update">Yes, Change</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="store-confirm-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Confirm Store Changes</h3>
+            <button class="modal-close" id="close-store-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to save store settings changes?</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="cancel-store-update">Cancel</button>
+            <button class="btn btn-primary" id="confirm-store-update">Yes, Save</button>
         </div>
     </div>
 </div>

@@ -2,6 +2,7 @@ const validator = new Validator();
 
 let logoCropper = null;
 let croppedLogoFile = null;
+let storeQuillEditor = null;
 
 document.addEventListener("DOMContentLoaded", function () {
   const isSeller = document.getElementById("store-panel") !== null;
@@ -12,11 +13,10 @@ document.addEventListener("DOMContentLoaded", function () {
   if (isSeller) {
     setupSellerFeatures();
   }
-});
 
-let profileFormData = null;
-let passwordFormData = null;
-let storeQuillEditor = null;
+  // Display session messages as toasts
+  displaySessionMessages();
+});
 
 function initializeProfile() {
   setupPasswordToggles();
@@ -24,6 +24,23 @@ function initializeProfile() {
   setupProfileForm();
   setupPasswordForm();
   setupModals();
+}
+
+function displaySessionMessages() {
+  const mainContent = document.querySelector(".main-content");
+
+  if (mainContent) {
+    const successMessage = mainContent.getAttribute("data-success-message");
+    const errorMessage = mainContent.getAttribute("data-error-message");
+
+    if (successMessage && typeof showToast === "function") {
+      showToast(successMessage, "success");
+    }
+
+    if (errorMessage && typeof showToast === "function") {
+      showToast(errorMessage, "error");
+    }
+  }
 }
 
 function setupTabs(isSeller) {
@@ -158,7 +175,6 @@ function setupProfileForm() {
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      profileFormData = new FormData(form);
       openProfileConfirmModal();
     });
   }
@@ -182,7 +198,6 @@ function setupPasswordForm() {
         return;
       }
 
-      passwordFormData = new FormData(form);
       openPasswordConfirmModal();
     });
   }
@@ -196,6 +211,7 @@ function submitProfileUpdate() {
 
 function submitPasswordUpdate() {
   const form = document.getElementById("password-form");
+  const isSeller = document.getElementById("store-panel") !== null;
 
   // For seller, need to add personal info fields to password update
   if (isSeller) {
@@ -217,6 +233,21 @@ function submitPasswordUpdate() {
   }
 
   closePasswordConfirmModal();
+  form.submit();
+}
+
+function submitStoreUpdate() {
+  const form = document.getElementById("store-form");
+
+  // Add cropped logo file if exists
+  if (croppedLogoFile) {
+    const logoInput = document.getElementById("store-logo");
+    const dt = new DataTransfer();
+    dt.items.add(croppedLogoFile);
+    logoInput.files = dt.files;
+  }
+
+  closeStoreConfirmModal();
   form.submit();
 }
 
@@ -243,6 +274,20 @@ function openPasswordConfirmModal() {
 
 function closePasswordConfirmModal() {
   const modal = document.getElementById("password-confirm-modal");
+  if (modal) {
+    modal.classList.remove("show");
+  }
+}
+
+function openStoreConfirmModal() {
+  const modal = document.getElementById("store-confirm-modal");
+  if (modal) {
+    modal.classList.add("show");
+  }
+}
+
+function closeStoreConfirmModal() {
+  const modal = document.getElementById("store-confirm-modal");
   if (modal) {
     modal.classList.remove("show");
   }
@@ -289,6 +334,29 @@ function setupModals() {
     passwordModal.addEventListener("click", function (e) {
       if (e.target === passwordModal) {
         closePasswordConfirmModal();
+      }
+    });
+  }
+
+  // Store modal
+  const storeModal = document.getElementById("store-confirm-modal");
+  const closeStoreBtn = document.getElementById("close-store-modal");
+  const cancelStoreBtn = document.getElementById("cancel-store-update");
+  const confirmStoreBtn = document.getElementById("confirm-store-update");
+
+  if (closeStoreBtn) {
+    closeStoreBtn.addEventListener("click", closeStoreConfirmModal);
+  }
+  if (cancelStoreBtn) {
+    cancelStoreBtn.addEventListener("click", closeStoreConfirmModal);
+  }
+  if (confirmStoreBtn) {
+    confirmStoreBtn.addEventListener("click", submitStoreUpdate);
+  }
+  if (storeModal) {
+    storeModal.addEventListener("click", function (e) {
+      if (e.target === storeModal) {
+        closeStoreConfirmModal();
       }
     });
   }
@@ -378,17 +446,7 @@ function setupStoreForm() {
   if (storeForm) {
     storeForm.addEventListener("submit", function (e) {
       e.preventDefault();
-
-      // Add cropped logo file if exists
-      if (croppedLogoFile) {
-        const logoInput = document.getElementById("store-logo");
-        const dt = new DataTransfer();
-        dt.items.add(croppedLogoFile);
-        logoInput.files = dt.files;
-      }
-
-      // Form will submit normally
-      this.submit();
+      openStoreConfirmModal();
     });
   }
 }

@@ -4,7 +4,15 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function initializeOrderActions() {
-  const approveButtons = document.querySelectorAll(".approve-btn");
+  const viewButtons = document.querySelectorAll(".btn-view");
+  viewButtons.forEach((button) => {
+    button.addEventListener("click", function () {
+      const orderId = this.getAttribute("data-id");
+      window.location.href = `/seller/orders/${orderId}`;
+    });
+  });
+
+  const approveButtons = document.querySelectorAll(".btn-approve");
   approveButtons.forEach((button) => {
     button.addEventListener("click", function () {
       const orderId = this.getAttribute("data-id");
@@ -14,7 +22,7 @@ function initializeOrderActions() {
     });
   });
 
-  const rejectButtons = document.querySelectorAll(".reject-btn");
+  const rejectButtons = document.querySelectorAll(".btn-reject");
   rejectButtons.forEach((button) => {
     button.addEventListener("click", function () {
       const orderId = this.getAttribute("data-id");
@@ -22,7 +30,7 @@ function initializeOrderActions() {
     });
   });
 
-  const shipButtons = document.querySelectorAll(".ship-btn");
+  const shipButtons = document.querySelectorAll(".btn-ship");
   shipButtons.forEach((button) => {
     button.addEventListener("click", function () {
       const orderId = this.getAttribute("data-id");
@@ -588,15 +596,15 @@ function createOrderRow(order) {
 }
 
 function createActionButtons(order) {
-  let buttons = `<a href="/seller/orders/${order.id}" class="btn-sm">View</a>`;
+  let buttons = `<button class="btn-sm btn-view" data-id="${order.id}" type="button">View</button>`;
 
   if (order.status === "waiting_approval") {
     buttons += `
-            <button class="btn-sm btn-success approve-btn" data-id="${order.id}">Approve</button>
-            <button class="btn-sm btn-danger reject-btn" data-id="${order.id}">Reject</button>
+            <button class="btn-sm btn-success btn-approve" data-id="${order.id}" type="button">Approve</button>
+            <button class="btn-sm btn-danger btn-reject" data-id="${order.id}" type="button">Reject</button>
         `;
   } else if (order.status === "approved") {
-    buttons += `<button class="btn-sm btn-primary ship-btn" data-id="${order.id}">Ship</button>`;
+    buttons += `<button class="btn-sm btn-primary btn-ship" data-id="${order.id}" type="button">Ship</button>`;
   }
 
   return buttons;
@@ -621,21 +629,11 @@ function formatDate(dateString) {
   return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-function formatNumber(num) {
-  return new Intl.NumberFormat("id-ID").format(num);
-}
-
 function formatStatus(status) {
   return status
     .split("_")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
-}
-
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
 }
 
 function generateSkeletonRows(count = 5) {
@@ -684,10 +682,22 @@ function handleOrderAction(orderId, action, button, additionalData = {}) {
       if (result.success) {
         showToast(result.message, "success");
 
-        // Reload current view with AJAX
-        setTimeout(function () {
-          loadOrders(window.location.search);
-        }, 1000);
+        // Check if we're on the detail page or orders list page
+        const isDetailPage =
+          window.location.pathname.includes("/seller/orders/") &&
+          window.location.pathname.split("/").length > 3;
+
+        if (isDetailPage) {
+          // Redirect to orders list if on detail page
+          setTimeout(function () {
+            window.location.href = "/seller/orders";
+          }, 1000);
+        } else {
+          // Reload current view with AJAX if on list page
+          setTimeout(function () {
+            loadOrders(window.location.search);
+          }, 1000);
+        }
       } else {
         showToast(result.message || "Failed to process order", "error");
         button.disabled = false;

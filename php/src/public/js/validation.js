@@ -57,6 +57,18 @@ class Validator {
         }
         break;
 
+      case "minValue":
+        if (value !== null && value !== undefined && parseFloat(value) < parseFloat(param)) {
+          this.addError(field, this.capitalize(field) + ` must be at least ${param}`);
+        }
+        break;
+
+      case "maxValue":
+        if (value !== null && value !== undefined && parseFloat(value) > parseFloat(param)) {
+          this.addError(field, this.capitalize(field) + ` must not exceed ${param}`);
+        }
+        break;
+
       case "alpha":
         if (value && !/^[a-zA-Z]+$/.test(value)) {
           this.addError(field, this.capitalize(field) + " must contain only letters");

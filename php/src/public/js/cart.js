@@ -91,33 +91,22 @@ function updateQuantity(cartId, quantity, inputElement) {
     const formData = new FormData();
     formData.append('quantity', quantity);
 
-    fetch(`/cart/update/${cartId}`, {
+    ajax(`/cart/update/${cartId}`, {
         method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
+        body: formData,
+        onSuccess: function(data) {
             inputElement.value = quantity;
-
             updateItemSubtotal(cartId);
-
             updateCartTotals();
-
             if (data.productCount !== undefined) {
                 updateCartCount(data.productCount);
             }
-
             showToast(data.message || 'Jumlah berhasil diperbarui', 'success');
-        } else {
-            showToast(data.error || 'Gagal memperbarui jumlah', 'error');
+        },
+        onError: function(error) {
+            showToast(error || 'Gagal memperbarui jumlah', 'error');
             location.reload();
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showToast('Terjadi kesalahan saat memperbarui jumlah', 'error');
-        location.reload();
     });
 }
 
@@ -162,19 +151,15 @@ function closeDeleteCartItemModal() {
 }
 
 function removeItem(cartId) {
-    fetch(`/cart/remove/${cartId}`, {
-        method: 'POST'
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
+    ajax(`/cart/remove/${cartId}`, {
+        method: 'POST',
+        onSuccess: function(data) {
             const cartItem = document.querySelector(`.cart-item[data-cart-id="${cartId}"]`);
             if (cartItem) {
                 cartItem.style.transition = 'opacity 0.3s';
                 cartItem.style.opacity = '0';
                 setTimeout(() => {
                     cartItem.remove();
-
                     const remainingItems = document.querySelectorAll('.cart-item');
                     if (remainingItems.length === 0) {
                         showEmptyCart();
@@ -183,19 +168,14 @@ function removeItem(cartId) {
                     }
                 }, 300);
             }
-
             if (data.productCount !== undefined) {
                 updateCartCount(data.productCount);
             }
-
             showToast(data.message || 'Produk dihapus dari keranjang', 'success');
-        } else {
-            showToast(data.error || 'Gagal menghapus produk', 'error');
+        },
+        onError: function(error) {
+            showToast(error || 'Gagal menghapus produk', 'error');
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showToast('Terjadi kesalahan saat menghapus produk', 'error');
     });
 }
 
@@ -275,24 +255,18 @@ function setupCheckoutButton() {
                 return;
             }
 
-            fetch('/cart/select-items', {
+            ajax('/cart/select-items', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ selectedItems: selectedItems })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
+                body: JSON.stringify({ selectedItems: selectedItems }),
+                onSuccess: function(data) {
                     window.location.href = '/checkout';
-                } else {
-                    showToast(data.error || 'Gagal menyimpan pilihan item', 'error');
+                },
+                onError: function(error) {
+                    showToast(error || 'Gagal menyimpan pilihan item', 'error');
                 }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                showToast('Terjadi kesalahan', 'error');
             });
         });
     }
@@ -305,17 +279,11 @@ function updateCartCount(count) {
         cartCountElement.style.display = count > 0 ? 'block' : 'none';
     }
 }
-function formatNumber(num) {
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-}
-document.addEventListener('topUpSuccess', function(event) {
-    console.log("HIT")
-    const { newBalance } = event.detail;
-    console.log("New Balance:", newBalance);
-    const userBalance = document.getElementsByClassName('balance-value');
 
-    if (userBalance) {
-        console.log("Updating balance display")
+document.addEventListener('topUpSuccess', function(event) {
+    const { newBalance } = event.detail;
+    const userBalance = document.getElementsByClassName('balance-value');
+    if (userBalance && userBalance[0]) {
         userBalance[0].textContent = `Rp${newBalance.toLocaleString('id-ID')}`;
     }
 });

@@ -155,13 +155,10 @@ function processTopup() {
     const formData = new FormData();
     formData.append('amount', amount);
 
-    fetch('/profile/topup', {
+    ajax('/profile/topup', {
         method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
+        body: formData,
+        onSuccess: function(data) {
             showToast(data.message || 'Top-up berhasil!', 'success');
             updateAllBalanceDisplays(data.newBalance);
             const topUpEvent = new CustomEvent('topUpSuccess', {
@@ -170,18 +167,16 @@ function processTopup() {
             document.dispatchEvent(topUpEvent);
             closeTopupModal();
             document.getElementById('topup-form').reset();
-        } else {
-            showToast(data.error || 'Gagal melakukan top-up', 'error');
+            confirmBtn.disabled = false;
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
+        },
+        onError: function(error) {
+            showToast(error || 'Gagal melakukan top-up', 'error');
+            confirmBtn.disabled = false;
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showToast('Terjadi kesalahan', 'error');
-    })
-    .finally(() => {
-        confirmBtn.disabled = false;
-        btnText.style.display = 'inline';
-        btnLoading.style.display = 'none';
     });
 }
 
@@ -219,8 +214,4 @@ function setupTopupModalControls() {
             }
         });
     }
-}
-
-function formatNumber(num) {
-    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }

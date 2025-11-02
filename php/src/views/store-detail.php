@@ -1,6 +1,6 @@
 <?php
-$title = $store['name'] . ' - Nimonspedia';
-$styles = ['layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail', 'components/modal'];
+$title = $data['store']['name'] . ' - Nimonspedia';
+$styles = ['layouts/grid', 'components/card', 'components/breadcrumb', 'components/empty-state', 'pages/store-detail'];
 $additionalJS = ['/js/ajax.js', '/js/store-filter.js'];
 require_once __DIR__ . '/components/head.php';
 require_once __DIR__ . '/components/navbar.php';

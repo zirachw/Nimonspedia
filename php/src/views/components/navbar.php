@@ -3,7 +3,6 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
-$styles = ['components/modal'];
 
 $cartCount = 0;
 $userBalance = 0;

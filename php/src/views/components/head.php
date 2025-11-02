@@ -38,6 +38,8 @@
         <?php endforeach; ?>
     <?php endif; ?>
 
+    <script src="/js/utils.js"></script>
+
     <?php if (isset($additionalJS)): ?>
         <?php foreach ($additionalJS as $js): ?>
             <script src="<?= $js ?>"></script>

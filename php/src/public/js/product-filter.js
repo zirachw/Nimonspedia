@@ -63,15 +63,6 @@ document.addEventListener("DOMContentLoaded", function () {
     checkbox.addEventListener("change", updateDropdownLabel);
   });
 
-  function debounce(func, delay) {
-    return function () {
-      const context = this;
-      const args = arguments;
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => func.apply(context, args), delay);
-    };
-  }
-
   function getSelectedCategories() {
     return Array.from(categoryCheckboxes)
       .filter((cb) => cb.checked)
@@ -163,19 +154,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
         return `
                 <div class="product-card${outOfStock}">
-                    <a href="/products/${product.id}" style="text-decoration: none; color: inherit;">
+                    <a href="/products/${
+                      product.id
+                    }" style="text-decoration: none; color: inherit;">
                         <div class="product-image-wrapper">
                             ${categoryBadges}
-                            <img src="${imageSrc}" alt="${product.name}" class="product-image"
-                                 onerror="this.onerror=null; this.src='/assets/placeholder.png'">
+                            <img src="${imageSrc}" alt="${escapeHtml(
+          product.name
+        )}" class="product-image"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='/assets/product-placeholder.png';">
                         </div>
                         <div class="product-info">
-                            <h3 class="product-name">${product.name}</h3>
+                            <h3 class="product-name">${escapeHtml(product.name)}</h3>
                             <p class="product-price">${price}</p>
                             <div class="product-meta">
                                 <span class="product-stock">Stock: ${product.stock}</span>
                             </div>
-                            <a href="${storeLink}" class="product-store-tag" onclick="event.stopPropagation()">${storeName}</a>
+                            <a href="${storeLink}" class="product-store-tag" onclick="event.stopPropagation()">${escapeHtml(
+          storeName
+        )}</a>
                         </div>
                     </a>
                 </div>
