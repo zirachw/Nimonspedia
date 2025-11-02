@@ -139,6 +139,13 @@ require_once __DIR__ . '/../components/navbar.php';
                         <p>Add a new product to your store</p>
                     </div>
                 </a>
+                <a href="/seller/dashboard/export" class="action-btn action-btn-warning">
+                    <div class="action-btn-icon">📊</div>
+                    <div class="action-btn-content">
+                        <h5>Export to Excel</h5>
+                        <p>Download store performance data</p>
+                    </div>
+                </a>
             </div>
         </div>
 
