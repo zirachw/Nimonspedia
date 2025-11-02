@@ -49,8 +49,8 @@ class OrderManagementController extends Controller
             $order['items'] = $this->orderModel->getOrderItems($order['id']);
         }
 
-        // Handle AJAX request
-        if ($this->isAjax()) {
+        // Handle AJAX request (check both header and query param)
+        if ($this->isAjax() || isset($_GET['ajax'])) {
             // Capture pagination HTML
             ob_start();
             $pagination = [

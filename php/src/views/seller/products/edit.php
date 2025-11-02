@@ -13,7 +13,7 @@ require_once __DIR__ . '/../../components/navbar.php';
             <h1 class="page-title">Edit Product</h1>
             <form id="productForm"
                   method="POST"
-                  action="/seller/products/<?= $data['product']['id'] ?>/update"
+                  action="/api/seller/products/<?= $data['product']['id'] ?>/update"
                   enctype="multipart/form-data"
                   data-mode="edit"
                   data-categories="<?= htmlspecialchars(json_encode($data['categories']), ENT_QUOTES) ?>"

@@ -26,4 +26,15 @@ abstract class Controller
         return isset($_SERVER['HTTP_X_REQUESTED_WITH']) &&
                $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
     }
+
+    protected function getDashboardUrl(string $role): string
+    {
+        return $role === 'SELLER' ? '/seller/dashboard' : '/';
+    }
+
+    protected function redirectToDashboard(): void
+    {
+        $role = $_SESSION['user_role'] ?? 'BUYER';
+        $this->redirect($this->getDashboardUrl($role));
+    }
 }

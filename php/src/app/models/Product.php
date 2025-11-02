@@ -206,18 +206,15 @@ class Product extends Model
         
         $params = [':store_id' => $filters['store_id']];
 
-        // Include deleted products if specified
         if (empty($filters['include_deleted'])) {
             $query .= " AND p.deleted_at IS NULL";
         }
 
-        // Search filter (case-insensitive, substring)
         if (!empty($filters['search'])) {
             $query .= " AND LOWER(p.name) LIKE LOWER(:search)";
             $params[':search'] = '%' . $filters['search'] . '%';
         }
 
-        // Category filter - multiple categories
         if (!empty($filters['category_ids']) && is_array($filters['category_ids'])) {
             $placeholders = [];
             foreach ($filters['category_ids'] as $index => $categoryId) {
@@ -230,11 +227,9 @@ class Product extends Model
 
         $query .= " GROUP BY p.id, s.name, s.id";
 
-        // Sorting
         $sortBy = $filters['sort_by'] ?? 'created_at';
         $sortOrder = strtoupper($filters['sort_order'] ?? 'DESC');
 
-        // Map sort field names
         $sortField = match($sortBy) {
             'product_name' => 'p.name',
             'price' => 'p.price',
@@ -242,7 +237,6 @@ class Product extends Model
             default => 'p.created_at'
         };
 
-        // Ensure deleted products appear last if included
         if (!empty($filters['include_deleted'])) {
             $query .= " ORDER BY p.deleted_at IS NULL DESC, {$sortField} {$sortOrder}";
         } else {
@@ -251,7 +245,6 @@ class Product extends Model
 
         $stmt = $this->db->prepare($query);
         
-        // Bind parameters
         foreach ($params as $key => $value) {
             if (str_starts_with($key, ':category_id_') || $key === ':store_id') {
                 $stmt->bindValue($key, $value, PDO::PARAM_INT);
@@ -291,24 +284,6 @@ class Product extends Model
         return $result ?: null;
     }
 
-    public function create($data)
-    {
-        $stmt = $this->db->prepare("
-            INSERT INTO products (store_id, name, description, price, stock, image_path)
-            VALUES (:store_id, :name, :description, :price, :stock, :image_path)
-            RETURNING id
-        ");
-        $stmt->execute([
-            ':store_id' => $data['store_id'],
-            ':name' => $data['name'],
-            ':description' => $data['description'],
-            ':price' => $data['price'],
-            ':stock' => $data['stock'],
-            ':image_path' => $data['image_path']
-        ]);
-        return $stmt->fetch()['id'];
-    }
-
     public function updateProduct($id, $data)
     {
         $fields = [];
@@ -326,7 +301,6 @@ class Product extends Model
 
     public function delete(int $id): bool
     {
-        // Soft delete - override parent method
         $stmt = $this->db->prepare("
             UPDATE products SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id
         ");

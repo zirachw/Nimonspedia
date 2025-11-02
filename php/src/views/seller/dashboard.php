@@ -14,6 +14,7 @@ require_once __DIR__ . '/../components/navbar.php';
                 src="<?= $store['logo'] ?? '/assets/logo-placeholder.png' ?>"
                 alt="<?= $store['name'] ?>"
                 class="store-logo"
+                onerror="this.onerror=null; this.src='/assets/logo-placeholder.png';"
             >
             <div class="store-info">
                 <h1><?= $store['name'] ?></h1>

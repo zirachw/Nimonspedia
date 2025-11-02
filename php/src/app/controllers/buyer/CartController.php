@@ -202,53 +202,10 @@ class CartController extends Controller
         }
     }
 
-    public function clear(): void
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            $this->json(['success' => false, 'error' => 'Method not allowed'], 405);
-            return;
-        }
-
-        $userId = $_SESSION['user_id'];
-
-        $success = $this->cartModel->clearByUserId($userId);
-
-        if ($success) {
-            $this->json([
-                'success' => true,
-                'message' => 'Cart cleared',
-                'total' => 0,
-                'itemCount' => 0
-            ]);
-        } else {
-            $this->json(['success' => false, 'error' => 'Failed to clear cart'], 500);
-        }
-    }
-
-    public function count(): void
-    {
-        $userId = $_SESSION['user_id'];
-        $itemCount = $this->cartModel->getItemCount($userId);
-
-        $this->json([
-            'success' => true,
-            'count' => $itemCount
-        ]);
-    }
-
-    public function productCount(): void
-    {
-        $userId = $_SESSION['user_id'];
-        $distinctCount = $this->cartModel->getDistinctProductCount($userId);
-
-        $this->json([
-            'success' => true,
-            'count' => $distinctCount
-        ]);
-    }
-
-    public function selectItems(): void
+    /**
+     * Validate selected cart items for availability and stock, then save to session - API endpoint
+     */
+    public function process(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
@@ -265,17 +222,81 @@ class CartController extends Controller
             return;
         }
 
+        // Get all cart items with product info (including soft-deleted products for validation)
+        $allCartItems = $this->cartModel->getByUserIdWithDeleted($userId);
+        $cartItemsMap = [];
+        foreach ($allCartItems as $item) {
+            $cartItemsMap[$item['id']] = $item;
+        }
+
+        // Validate ownership and stock
+        $invalidProducts = [];
         foreach ($selectedItems as $cartId) {
-            if (!$this->cartModel->belongsToUser((int)$cartId, $userId)) {
-                $this->json(['success' => false, 'error' => 'Unauthorized access to cart item'], 403);
-                return;
+            if (!isset($cartItemsMap[$cartId])) {
+                // Cart item was deleted - treat as invalid product
+                $invalidProducts[] = [
+                    'cart_item_id' => $cartId,
+                    'product_id' => null,
+                    'product_name' => 'Unknown Product',
+                    'error' => 'Product has been removed from cart',
+                    'error_type' => 'not_found'
+                ];
+                continue;
+            }
+
+            $cartItem = $cartItemsMap[$cartId];
+            
+            // Check if product is soft-deleted
+            if ($cartItem['deleted_at'] !== null) {
+                $invalidProducts[] = [
+                    'cart_item_id' => $cartItem['id'],
+                    'product_id' => $cartItem['product_id'],
+                    'product_name' => $cartItem['name'],
+                    'error' => 'Product has been deleted by seller',
+                    'error_type' => 'not_found'
+                ];
+                continue;
+            }
+
+            $product = $this->productModel->getById($cartItem['product_id']);
+
+            if (!$product) {
+                $invalidProducts[] = [
+                    'cart_item_id' => $cartItem['id'],
+                    'product_id' => $cartItem['product_id'],
+                    'product_name' => $cartItem['name'],
+                    'error' => 'Product not found or has been deleted',
+                    'error_type' => 'not_found'
+                ];
+            } elseif ($product['stock'] < $cartItem['quantity']) {
+                $invalidProducts[] = [
+                    'cart_item_id' => $cartItem['id'],
+                    'product_id' => $cartItem['product_id'],
+                    'product_name' => $product['name'],
+                    'requested' => $cartItem['quantity'],
+                    'available' => $product['stock'],
+                    'error' => "Insufficient stock. Available: {$product['stock']}",
+                    'error_type' => 'insufficient_stock'
+                ];
             }
         }
+
+        // If invalid products found, return them
+        if (!empty($invalidProducts)) {
+            $this->json([
+                'success' => false,
+                'error' => 'Some products are no longer available',
+                'invalidProducts' => $invalidProducts
+            ], 400);
+            return;
+        }
+
+        // All valid - save selected items to session
         $_SESSION['selected_cart_items'] = array_map('intval', $selectedItems);
 
         $this->json([
             'success' => true,
-            'message' => 'Selected items saved'
+            'message' => 'Cart validated and items selected'
         ]);
     }
 }

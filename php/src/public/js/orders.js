@@ -37,9 +37,9 @@ function loadOrdersWithoutHistory(status = "") {
 
   ordersList.innerHTML = generateSkeletonCards(3);
 
-  let url = "/orders?ajax=1";
+  let url = "/api/orders";
   if (status) {
-    url += `&status=${status}`;
+    url += `?status=${status}`;
   }
 
   ajax(url, {
@@ -109,27 +109,23 @@ function loadOrders(status = "", page = 1, limit = null) {
 
   ordersList.innerHTML = generateSkeletonCards(3);
 
-  let url = "/orders?ajax=1";
-  if (status) {
-    url += `&status=${status}`;
-  }
-  if (page > 1) {
-    url += `&page=${page}`;
-  }
-  if (limit) {
-    url += `&limit=${limit}`;
-  }
+  let url = "/api/orders";
+  const params = [];
+  if (status) params.push(`status=${status}`);
+  if (page > 1) params.push(`page=${page}`);
+  if (limit) params.push(`limit=${limit}`);
+  if (params.length > 0) url += "?" + params.join("&");
 
   ajax(url, {
     method: "GET",
     onSuccess: function (data) {
       if (data.success) {
         let newUrl = "/orders";
-        const params = [];
-        if (status) params.push(`status=${status}`);
-        if (page > 1) params.push(`page=${page}`);
-        if (limit) params.push(`limit=${limit}`);
-        if (params.length > 0) newUrl += "?" + params.join("&");
+        const urlParams = [];
+        if (status) urlParams.push(`status=${status}`);
+        if (page > 1) urlParams.push(`page=${page}`);
+        if (limit) urlParams.push(`limit=${limit}`);
+        if (urlParams.length > 0) newUrl += "?" + urlParams.join("&");
 
         window.history.pushState({ status: status, page: page, limit: limit }, "", newUrl);
 

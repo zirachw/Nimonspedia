@@ -182,16 +182,15 @@ require_once __DIR__ . '/../components/navbar.php';
 <div class="modal" id="confirm-modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Konfirmasi Penerimaan</h3>
-            <button class="modal-close" id="close-confirm-modal">&times;</button>
+            <h3>Confirm Receipt</h3>
         </div>
         <div class="modal-body">
-            <p>Apakah Anda yakin telah menerima pesanan ini?</p>
-            <p class="modal-note">Dana akan diteruskan ke penjual setelah konfirmasi.</p>
+            <p>Are you sure you have received this order?</p>
+            <p class="modal-note">Funds will be transferred to the seller after confirmation.</p>
         </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" id="cancel-confirm">Batal</button>
-            <button class="btn btn-primary" id="confirm-received">Ya, Sudah Diterima</button>
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
+            <button class="btn btn-secondary" id="cancel-confirm">Cancel</button>
+            <button class="btn btn-primary" id="confirm-received">Yes, Received</button>
         </div>
     </div>
 </div>

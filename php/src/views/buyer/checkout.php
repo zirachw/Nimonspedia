@@ -46,7 +46,7 @@ require_once __DIR__ . '/../components/navbar.php';
                     <div class="checkout-section store-section white-box">
                         <h6 class="store-name"><?= $storeGroup['store_name'] ?></h6>
                         <?php foreach ($storeGroup['items'] as $item): ?>
-                            <div class="checkout-item" data-product-id="<?= $item['product_id'] ?>">
+                            <div class="checkout-item" data-cart-id="<?= $item['id'] ?>" data-product-id="<?= $item['product_id'] ?>">
                                 <div class="item-image">
                                     <img src="<?= $item['image_path'] ?? '/images/placeholder.png' ?>"
                                          alt="<?= $item['name'] ?>">
@@ -132,29 +132,29 @@ require_once __DIR__ . '/../components/navbar.php';
 <div class="modal" id="checkout-modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Konfirmasi Checkout</h3>
-            <button class="modal-close" id="close-modal">&times;</button>
+            <h3>Confirm Checkout</h3>
         </div>
         <div class="modal-body">
-            <p>Apakah Anda yakin ingin melanjutkan checkout?</p>
-            <div class="modal-summary">
-                <div class="modal-summary-row">
-                    <span>Total Tagihan:</span>
-                    <strong>Rp<?= number_format($grandTotal, 0, ',', '.') ?></strong>
+            <p class="modal-description">Are you sure you want to proceed with checkout?</p>
+            <div class="checkout-summary">
+                <div class="summary-row">
+                    <span class="summary-label">Total Amount:</span>
+                    <strong class="summary-value">Rp<?= number_format($grandTotal, 0, ',', '.') ?></strong>
                 </div>
-                <div class="modal-summary-row">
-                    <span>Your Balance:</span>
-                    <strong>Rp<?= number_format($user['balance'], 0, ',', '.') ?></strong>
+                <div class="summary-row">
+                    <span class="summary-label">Your Balance:</span>
+                    <strong class="summary-value">Rp<?= number_format($user['balance'], 0, ',', '.') ?></strong>
                 </div>
-                <div class="modal-summary-row highlight">
-                    <span>Saldo Setelah Checkout:</span>
-                    <strong>Rp<?= number_format($user['balance'] - $grandTotal, 0, ',', '.') ?></strong>
+                <div class="summary-divider"></div>
+                <div class="summary-row summary-total">
+                    <span class="summary-label">Balance After Checkout:</span>
+                    <strong class="summary-value">Rp<?= number_format($user['balance'] - $grandTotal, 0, ',', '.') ?></strong>
                 </div>
             </div>
         </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" id="cancel-checkout">Batal</button>
-            <button class="btn btn-primary" id="confirm-checkout">Ya, Lanjutkan</button>
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
+            <button class="btn btn-secondary" id="cancel-checkout">Cancel</button>
+            <button class="btn btn-primary" id="confirm-checkout">Yes, Continue</button>
         </div>
     </div>
 </div>

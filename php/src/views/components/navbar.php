@@ -64,7 +64,7 @@ if ($isSeller) {
                         <a href="/profile" class="navbar-dropdown-item">Profile</a>
                         <a href="/orders" class="navbar-dropdown-item">Order History</a>
                         <div class="navbar-dropdown-divider"></div>
-                        <form action="/logout" method="POST" style="margin: 0;">
+                        <form action="/api/logout" method="POST" style="margin: 0;">
                             <button type="submit" class="navbar-dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0.75rem 1rem; font-size: inherit; font-family: inherit; color: inherit;">Logout</button>
                         </form>
                     </div>
@@ -83,7 +83,7 @@ if ($isSeller) {
                         <?php 
                         if ($navbarStore && !empty($navbarStore['logo'])):
                         ?>
-                            <img src="<?= $navbarStore['logo'] ?>" class="navbar-avatar">
+                            <img src="<?= $navbarStore['logo'] ?>" class="navbar-avatar" onerror="this.onerror=null; this.src='/assets/logo-placeholder.png';">
                         <?php else: ?>
                             <span class="user-icon">🏪</span>
                         <?php endif; ?>
@@ -93,7 +93,7 @@ if ($isSeller) {
                         <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>
                         <a href="/seller/profile#store" class="navbar-dropdown-item">Store Settings</a>
                         <div class="navbar-dropdown-divider"></div>
-                        <form action="/logout" method="POST" style="margin: 0;">
+                        <form action="/api/logout" method="POST" style="margin: 0;">
                             <button type="submit" class="navbar-dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0.75rem 1rem; font-size: inherit; font-family: inherit; color: inherit;">Logout</button>
                         </form>
                     </div>

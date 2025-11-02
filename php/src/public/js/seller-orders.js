@@ -50,12 +50,11 @@ function showConfirmModal(title, message, onConfirm, isDanger = false) {
             <div class="modal-content">
                 <div class="modal-header">
                     <h3 id="confirmModalTitle"></h3>
-                    <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <p id="confirmModalMessage"></p>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer" style="border-top: none; padding-top: 0;">
                     <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancel</button>
                     <button class="btn ${
                       isDanger ? "btn-danger" : "btn-primary"
@@ -111,7 +110,6 @@ function showRejectModal(orderId, button) {
             <div class="modal-content">
                 <div class="modal-header">
                     <h3>Reject Order</h3>
-                    <button class="modal-close" onclick="closeRejectModal()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <p>Please provide a reason for rejecting this order. The buyer will be refunded.</p>
@@ -127,7 +125,7 @@ function showRejectModal(orderId, button) {
                         <div id="rejectReasonError" style="color: #dc3545; font-size: 0.875rem; margin-top: 0.25rem; display: none;"></div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer" style="border-top: none; padding-top: 0;">
                     <button class="btn btn-secondary" onclick="closeRejectModal()">Cancel</button>
                     <button class="btn btn-danger" id="rejectConfirmBtn">Reject Order</button>
                 </div>
@@ -184,7 +182,6 @@ function showShipModal(orderId, button) {
             <div class="modal-content">
                 <div class="modal-header">
                     <h3>Ship Order</h3>
-                    <button class="modal-close" onclick="closeShipModal()">&times;</button>
                 </div>
                 <div class="modal-body">
                     <p>Please provide the estimated delivery date for this order.</p>
@@ -199,7 +196,7 @@ function showShipModal(orderId, button) {
                         <div id="deliveryDateError" style="color: #dc3545; font-size: 0.875rem; margin-top: 0.25rem; display: none;"></div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer" style="border-top: none; padding-top: 0;">
                     <button class="btn btn-secondary" onclick="closeShipModal()">Cancel</button>
                     <button class="btn btn-primary" id="shipConfirmBtn">Ship Order</button>
                 </div>
@@ -360,9 +357,8 @@ function loadOrders(queryString) {
 
   // Ensure queryString starts with ? or is empty
   const separator = queryString && !queryString.startsWith("?") ? "?" : "";
-  const ajaxParam = queryString ? "&ajax=1" : "?ajax=1";
 
-  ajax("/seller/orders" + separator + queryString + ajaxParam, {
+  ajax("/api/seller/orders" + separator + queryString, {
     method: "GET",
     onSuccess: function (data) {
       if (data.success) {
@@ -672,7 +668,7 @@ function handleOrderAction(orderId, action, button, additionalData = {}) {
     }
   }
 
-  ajax("/seller/orders/" + orderId + "/" + action, {
+  ajax("/api/seller/orders/" + orderId + "/" + action, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",

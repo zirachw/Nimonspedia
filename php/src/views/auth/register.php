@@ -9,7 +9,7 @@ require_once __DIR__ . '/../components/head.php';
 <main class="main-content">
     <div class="register-container">
         <div class="register-card">
-            <form id="register-form" method="POST" action="/register" enctype="multipart/form-data" novalidate>
+            <form id="register-form" method="POST" action="/api/register" enctype="multipart/form-data" novalidate>
                 
 
                 <div class="step-content active" data-step="1">

@@ -93,15 +93,14 @@ require_once __DIR__ . '/../components/navbar.php';
 <div id="deleteCartItemModal" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Hapus Produk</h3>
-            <button class="modal-close" onclick="closeDeleteCartItemModal()">&times;</button>
+            <h3>Delete Product</h3>
         </div>
         <div class="modal-body">
-            <p>Apakah Anda yakin ingin menghapus produk ini dari keranjang?</p>
+            <p>Are you sure you want to remove this product from cart?</p>
         </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" onclick="closeDeleteCartItemModal()">Batal</button>
-            <button type="button" class="btn btn-danger" id="confirmDeleteCartItem">Hapus</button>
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteCartItemModal()">Cancel</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteCartItem">Delete</button>
         </div>
     </div>
 </div>

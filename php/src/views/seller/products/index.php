@@ -142,7 +142,7 @@ require_once __DIR__ . '/../../components/navbar.php';
             <div class="modal-body">
                 <p>Are you sure you want to delete this product?</p>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer" style="border-top: none; padding-top: 0;">
                 <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
                 <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete Product</button>
             </div>

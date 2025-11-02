@@ -188,7 +188,7 @@ require_once __DIR__ . '/components/navbar.php';
                 <?php if ($isSeller): ?>
                 <!-- Store Settings Tab -->
                 <div class="tab-content-panel" id="store-panel">
-                    <form id="store-form" action="/seller/profile/update-store" method="POST" class="profile-form" enctype="multipart/form-data">
+                    <form id="store-form" action="/api/seller/profile/update-store" method="POST" class="profile-form" enctype="multipart/form-data">
                         <div class="form-group">
                             <label for="store-name" class="form-label">Store Name</label>
                             <div class="form-input-group">
@@ -268,12 +268,11 @@ require_once __DIR__ . '/components/navbar.php';
     <div class="modal-content">
         <div class="modal-header">
             <h3>Confirm Changes</h3>
-            <button class="modal-close" id="close-profile-modal">&times;</button>
         </div>
         <div class="modal-body">
             <p>Are you sure you want to save profile changes?</p>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
             <button class="btn btn-secondary" id="cancel-profile-update">Cancel</button>
             <button class="btn btn-primary" id="confirm-profile-update">Yes, Save</button>
         </div>
@@ -284,13 +283,12 @@ require_once __DIR__ . '/components/navbar.php';
     <div class="modal-content">
         <div class="modal-header">
             <h3>Confirm Password Change</h3>
-            <button class="modal-close" id="close-password-modal">&times;</button>
         </div>
         <div class="modal-body">
             <p>Are you sure you want to change your password?</p>
             <p class="modal-note">You will remain logged in after the password is changed.</p>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
             <button class="btn btn-secondary" id="cancel-password-update">Cancel</button>
             <button class="btn btn-primary" id="confirm-password-update">Yes, Change</button>
         </div>
@@ -301,12 +299,11 @@ require_once __DIR__ . '/components/navbar.php';
     <div class="modal-content">
         <div class="modal-header">
             <h3>Confirm Store Changes</h3>
-            <button class="modal-close" id="close-store-modal">&times;</button>
         </div>
         <div class="modal-body">
             <p>Are you sure you want to save store settings changes?</p>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
             <button class="btn btn-secondary" id="cancel-store-update">Cancel</button>
             <button class="btn btn-primary" id="confirm-store-update">Yes, Save</button>
         </div>

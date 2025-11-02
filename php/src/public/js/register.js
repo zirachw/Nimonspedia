@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
       formData.set("store_logo", croppedImageFile, "store-logo.jpg");
     }
 
-    ajax("/register", {
+    ajax("/api/register", {
       method: "POST",
       body: formData,
       onSuccess: function (data) {

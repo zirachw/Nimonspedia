@@ -6,7 +6,7 @@ class CategorySelector {
         this.options = {
             placeholder: 'Type to search categories...',
             maxSelections: null,
-            apiEndpoint: '/seller/api/categories',
+            apiEndpoint: '/api/seller/categories',
             initialCategories: [],
             ...options
         };

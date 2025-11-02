@@ -82,11 +82,6 @@ document.addEventListener("DOMContentLoaded", function () {
     categories.forEach((catId) => params.append("category[]", catId));
     if (minPrice) params.set("min_price", minPrice);
     if (maxPrice) params.set("max_price", maxPrice);
-    if (includeAjax) {
-      params.set("limit", itemsPerLoad);
-      params.set("page", currentPage);
-      params.set("ajax", "1");
-    }
 
     return params.toString();
   }
@@ -106,9 +101,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (maxPrice) params.set("max_price", maxPrice);
     params.set("limit", itemsPerLoad);
     params.set("page", page);
-    params.set("ajax", "1");
 
-    return `/stores/${storeId}/products?${params.toString()}`;
+    return `/api/stores/${storeId}/products?${params.toString()}`;
   }
 
   function renderProductCard(product) {

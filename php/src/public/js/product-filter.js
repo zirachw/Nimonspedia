@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
   let isDropdownOpen = false;
 
   function getApiEndpoint() {
-    return "/products";
+    return "/api/products";
   }
 
   function toggleDropdown() {
@@ -84,13 +84,12 @@ document.addEventListener("DOMContentLoaded", function () {
     if (maxPrice) params.set("max_price", maxPrice);
     if (limit) params.set("limit", limit);
     if (page) params.set("page", page);
-    if (includeAjax) params.set("ajax", "1");
 
     return params.toString();
   }
 
   function getFilterParams() {
-    return buildUrlParams(currentPage, true);
+    return buildUrlParams(currentPage, false);
   }
 
   function buildPaginationUrl(page) {

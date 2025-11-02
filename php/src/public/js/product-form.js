@@ -47,11 +47,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     window.categorySelector = new CategorySelector('#categorySelector', {
-        apiEndpoint: '/seller/api/categories',
-        createEndpoint: '/seller/api/categories/create',
-        allowCreate: true,
+        apiEndpoint: '/api/seller/categories',
+        allowCreate: false,
         maxSelections: null,
-        placeholder: 'Type to search or add categories...',
+        placeholder: 'Type to search categories...',
         initialCategories: existingCategories
     });
 

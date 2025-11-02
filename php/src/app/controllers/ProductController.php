@@ -45,7 +45,8 @@ class ProductController extends Controller
         $total = $this->productModel->countTotal(array_merge($filters, ['search' => $search]));
         $totalPages = ceil($total / $pagination['limit']);
 
-        if (isset($_GET['ajax']) && $_GET['ajax'] === '1') {
+        // Handle API request
+        if ($this->isAjax()) {
             $this->json([
                 'products' => $products,
                 'pagination' => [
@@ -55,6 +56,7 @@ class ProductController extends Controller
                     'totalPages' => $totalPages
                 ]
             ]);
+            return;
         }
 
         $categories = $this->categoryModel->getAll();
@@ -86,8 +88,10 @@ class ProductController extends Controller
             return;
         }
 
-        if (isset($_GET['ajax']) && $_GET['ajax'] === '1') {
+        // Handle API request
+        if ($this->isAjax()) {
             $this->json($product);
+            return;
         }
 
         $this->view('product-detail', [

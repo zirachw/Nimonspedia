@@ -18,59 +18,22 @@ class OrderItem extends Model
         return $this->query($sql, [$orderId]);
     }
 
-    public function createItem(int $orderId, int $productId, int $quantity, float $price): int
-    {
-        $subtotal = $quantity * $price;
-
-        return $this->insert([
-            'order_id' => $orderId,
-            'product_id' => $productId,
-            'quantity' => $quantity,
-            'price' => $price,
-            'subtotal' => $subtotal
-        ]);
-    }
-
     public function createMultipleItems(int $orderId, array $items): bool
     {
         try {
             foreach ($items as $item) {
-                $this->createItem(
-                    $orderId,
-                    $item['product_id'],
-                    $item['quantity'],
-                    $item['price']
-                );
+                $subtotal = $item['quantity'] * $item['price'];
+                $this->insert([
+                    'order_id' => $orderId,
+                    'product_id' => $item['product_id'],
+                    'quantity' => $item['quantity'],
+                    'price' => $item['price'],
+                    'subtotal' => $subtotal
+                ]);
             }
             return true;
         } catch (Exception $e) {
             error_log("Error creating order items: " . $e->getMessage());
-            return false;
-        }
-    }
-
-    public function create(array $data): int
-    {
-        if (!isset($data['subtotal'])) {
-            $data['subtotal'] = $data['price'] * $data['quantity'];
-        }
-
-        return $this->insert($data);
-    }
-
-    public function createBatch(array $items): bool
-    {
-        try {
-            $this->db->beginTransaction();
-
-            foreach ($items as $item) {
-                $this->create($item);
-            }
-
-            $this->db->commit();
-            return true;
-        } catch (Exception $e) {
-            $this->db->rollBack();
             return false;
         }
     }
@@ -113,19 +76,5 @@ class OrderItem extends Model
         $sql = "DELETE FROM {$this->table} WHERE order_id = ?";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([$orderId]);
-    }
-
-    public function getByOrder(int $orderId): array
-    {
-        return $this->where(['order_id' => $orderId]);
-    }
-
-    public function getWithProductDetails(int $orderId): array
-    {
-        $sql = "SELECT oi.*, p.name as product_name, p.image_path
-                FROM {$this->table} oi
-                JOIN products p ON oi.product_id = p.id
-                WHERE oi.order_id = ?";
-        return $this->query($sql, [$orderId]);
     }
 }

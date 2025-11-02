@@ -214,13 +214,10 @@ function applyFilters() {
   showLoadingIndicator();
 
   const urlParams = buildUrlParams();
-  const url = "/seller/products?" + urlParams + "&ajax=1";
+  const url = "/api/seller/products?" + urlParams;
 
   ajax(url, {
     method: 'GET',
-    headers: {
-      "X-Requested-With": "XMLHttpRequest",
-    },
     onSuccess: function(data) {
       const newUrl = urlParams ? "/seller/products?" + urlParams : "/seller/products";
       window.history.pushState({}, "", newUrl);
@@ -355,11 +352,10 @@ function confirmDelete() {
   closeDeleteModal();
   showLoadingIndicator();
 
-  ajax("/seller/products/" + productId + "/delete", {
+  ajax("/api/seller/products/" + productId + "/delete", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "X-Requested-With": "XMLHttpRequest",
     },
     body: "id=" + productId,
     onSuccess: function(result) {

@@ -43,7 +43,8 @@ class OrderController extends Controller
         $statistics = $this->orderModel->getBuyerStatistics($userId);
         $user = $this->userModel->find($userId);
 
-        if ($this->isAjax() || isset($_GET['ajax'])) {
+        // Handle API request
+        if ($this->isAjax()) {
             $this->json([
                 'success' => true,
                 'orders' => $orders,
@@ -129,7 +130,44 @@ class OrderController extends Controller
         ]);
     }
 
-    public function processCheckout(): void
+    /**
+     * Validate a single product for availability and stock
+     */
+    private function validateProduct(array $item, int $productId): array
+    {
+        $product = $this->productModel->getById($productId);
+
+        if (!$product) {
+            return [
+                'valid' => false,
+                'product_id' => $productId,
+                'cart_item_id' => $item['id'] ?? null,
+                'product_name' => $item['name'] ?? 'Unknown Product',
+                'error' => 'Product not found or has been deleted',
+                'error_type' => 'not_found'
+            ];
+        }
+
+        if ($product['stock'] < $item['quantity']) {
+            return [
+                'valid' => false,
+                'product_id' => $productId,
+                'cart_item_id' => $item['id'] ?? null,
+                'product_name' => $product['name'],
+                'requested' => $item['quantity'],
+                'available' => $product['stock'],
+                'error' => "Insufficient stock. Available: {$product['stock']}",
+                'error_type' => 'insufficient_stock'
+            ];
+        }
+
+        return ['valid' => true, 'product' => $product];
+    }
+
+    /**
+     * Process checkout with built-in validation
+     */
+    public function process(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
@@ -139,7 +177,6 @@ class OrderController extends Controller
 
         $userId = $_SESSION['user_id'];
         $user = $this->userModel->find($userId);
-
         $selectedCartItems = $_SESSION['selected_cart_items'] ?? [];
 
         if (empty($selectedCartItems)) {
@@ -147,27 +184,79 @@ class OrderController extends Controller
             return;
         }
 
-        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId, $selectedCartItems);
-        if (empty($cartItemsGrouped)) {
-            $this->json(['success' => false, 'error' => 'Selected items not found'], 400);
+        // Get all cart items with product info (including soft-deleted products for validation)
+        $allCartItems = $this->cartModel->getByUserIdWithDeleted($userId);
+        $cartItemsMap = [];
+        foreach ($allCartItems as $item) {
+            $cartItemsMap[$item['id']] = $item;
+        }
+
+        // Validate all products and calculate total
+        $invalidProducts = [];
+        $grandTotal = 0;
+        
+        foreach ($selectedCartItems as $cartId) {
+            if (!isset($cartItemsMap[$cartId])) {
+                // Cart item was deleted - treat as invalid product
+                $invalidProducts[] = [
+                    'cart_item_id' => $cartId,
+                    'product_id' => null,
+                    'product_name' => 'Unknown Product',
+                    'error' => 'Product has been removed from cart',
+                    'error_type' => 'not_found'
+                ];
+                continue;
+            }
+
+            $item = $cartItemsMap[$cartId];
+            
+            // Check if product is soft-deleted
+            if ($item['deleted_at'] !== null) {
+                $invalidProducts[] = [
+                    'cart_item_id' => $item['id'],
+                    'product_id' => $item['product_id'],
+                    'product_name' => $item['name'],
+                    'error' => 'Product has been deleted by seller',
+                    'error_type' => 'not_found'
+                ];
+                continue;
+            }
+            
+            $validation = $this->validateProduct($item, $item['product_id']);
+            
+            if (!$validation['valid']) {
+                $invalidProducts[] = $validation;
+            } else {
+                $grandTotal += $item['quantity'] * $item['price'];
+            }
+        }
+
+        // Return validation errors if any
+        if (!empty($invalidProducts)) {
+            $this->json([
+                'success' => false,
+                'error' => 'Some products are no longer available',
+                'invalidProducts' => $invalidProducts
+            ], 400);
             return;
         }
 
-        $grandTotal = 0;
-        foreach ($cartItemsGrouped as $group) {
-            $grandTotal += $group['subtotal'];
-        }
+        // Get grouped items for order processing
+        $cartItemsGrouped = $this->cartModel->getByUserIdGroupedByStore($userId, $selectedCartItems);
 
+        // Check balance
         if ($user['balance'] < $grandTotal) {
             $this->json([
                 'success' => false,
                 'error' => 'Insufficient balance. Please top up your account.',
+                'insufficientBalance' => true,
                 'required' => $grandTotal,
                 'current' => $user['balance']
             ], 400);
             return;
         }
 
+        // Process checkout
         try {
             $createdOrders = [];
             foreach ($cartItemsGrouped as $storeGroup) {
@@ -187,14 +276,7 @@ class OrderController extends Controller
                     ];
 
                     $product = $this->productModel->getById($item['product_id']);
-                    if (!$product) {
-                        throw new Exception("Product {$item['product_id']} not found");
-                    }
-
                     $newStock = $product['stock'] - $item['quantity'];
-                    if ($newStock < 0) {
-                        throw new Exception("Insufficient stock for product: {$product['name']}");
-                    }
 
                     $this->productModel->update($item['product_id'], [
                         'stock' => $newStock
@@ -202,18 +284,19 @@ class OrderController extends Controller
                 }
 
                 $this->orderItemModel->createMultipleItems($orderId, $orderItems);
-
                 $createdOrders[] = $orderId;
             }
+
+            // Update user balance
             $newBalance = $user['balance'] - $grandTotal;
             $this->userModel->update($userId, [
                 'balance' => $newBalance
             ]);
 
+            // Clear cart
             foreach ($selectedCartItems as $cartItemId) {
                 $this->cartModel->delete($cartItemId);
             }
-
             unset($_SESSION['selected_cart_items']);
 
             $this->json([

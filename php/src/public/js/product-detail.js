@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
         formData.append('product_id', productId);
         formData.append('quantity', quantity);
 
-        ajax('/cart/add', {
+        ajax('/api/cart/add', {
             method: 'POST',
             body: formData,
             onSuccess: function(data) {
