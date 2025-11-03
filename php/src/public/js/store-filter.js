@@ -82,11 +82,6 @@ document.addEventListener("DOMContentLoaded", function () {
     categories.forEach((catId) => params.append("category[]", catId));
     if (minPrice) params.set("min_price", minPrice);
     if (maxPrice) params.set("max_price", maxPrice);
-    if (includeAjax) {
-      params.set("limit", itemsPerLoad);
-      params.set("page", currentPage);
-      params.set("ajax", "1");
-    }
 
     return params.toString();
   }
@@ -106,9 +101,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (maxPrice) params.set("max_price", maxPrice);
     params.set("limit", itemsPerLoad);
     params.set("page", page);
-    params.set("ajax", "1");
 
-    return `/stores/${storeId}/products?${params.toString()}`;
+    return `/api/stores/${storeId}/products?${params.toString()}`;
   }
 
   function renderProductCard(product) {
@@ -127,7 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const categoryBadges = firstCategory
       ? `
       <div class="product-category-badges">
-        <span class="category-badge">${firstCategory}</span>
+        <span class="category-badge">${escapeHtml(firstCategory)}</span>
         ${
           remainingCount > 0
             ? `<span class="category-badge category-badge-more">+${remainingCount}</span>`
@@ -142,11 +136,12 @@ document.addEventListener("DOMContentLoaded", function () {
         <a href="/products/${product.id}" style="text-decoration: none; color: inherit;">
           <div class="product-image-wrapper">
             ${categoryBadges}
-            <img src="${imageSrc}" alt="${product.name}" class="product-image"
-                 onerror="this.onerror=null; this.src='/assets/placeholder.png'">
+            <img src="${imageSrc}" alt="${escapeHtml(product.name)}" class="product-image"
+                 loading="lazy"
+                 onerror="this.onerror=null; this.src='/assets/product-placeholder.png';">
           </div>
           <div class="product-info">
-            <h3 class="product-name">${product.name}</h3>
+            <h3 class="product-name">${escapeHtml(product.name)}</h3>
             <p class="product-price">${price}</p>
             <div class="product-meta">
               <span class="product-stock">Stock: ${product.stock}</span>
@@ -230,25 +225,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if (distanceFromBottom < scrollThreshold && !loading && hasMore) {
       loadMoreProducts();
     }
-  }
-
-  function throttle(func, delay) {
-    let timeout = null;
-    return function (...args) {
-      if (!timeout) {
-        timeout = setTimeout(() => {
-          func.apply(this, args);
-          timeout = null;
-        }, delay);
-      }
-    };
-  }
-
-  function debounce(func, delay) {
-    return function () {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => func.apply(this, arguments), delay);
-    };
   }
 
   function updateBrowserUrl() {

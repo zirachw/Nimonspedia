@@ -15,21 +15,22 @@ document.addEventListener("DOMContentLoaded", function () {
   const totalCountEl = document.getElementById("total-count");
 
   let currentPage = 1;
-  let debounceTimer;
   let isDropdownOpen = false;
 
   function getApiEndpoint() {
-    return "/products";
+    return "/api/products";
   }
 
   function toggleDropdown() {
     isDropdownOpen = !isDropdownOpen;
     categoryDropdownMenu.style.display = isDropdownOpen ? "block" : "none";
+    categoryDropdownBtn.setAttribute("aria-expanded", isDropdownOpen);
   }
 
   function closeDropdown() {
     isDropdownOpen = false;
     categoryDropdownMenu.style.display = "none";
+    categoryDropdownBtn.setAttribute("aria-expanded", "false");
   }
 
   function updateDropdownLabel() {
@@ -63,22 +64,13 @@ document.addEventListener("DOMContentLoaded", function () {
     checkbox.addEventListener("change", updateDropdownLabel);
   });
 
-  function debounce(func, delay) {
-    return function () {
-      const context = this;
-      const args = arguments;
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => func.apply(context, args), delay);
-    };
-  }
-
   function getSelectedCategories() {
     return Array.from(categoryCheckboxes)
       .filter((cb) => cb.checked)
       .map((cb) => cb.value);
   }
 
-  function buildUrlParams(page, includeAjax) {
+  function buildUrlParams(page) {
     const params = new URLSearchParams();
 
     const search = searchInput.value.trim();
@@ -93,17 +85,16 @@ document.addEventListener("DOMContentLoaded", function () {
     if (maxPrice) params.set("max_price", maxPrice);
     if (limit) params.set("limit", limit);
     if (page) params.set("page", page);
-    if (includeAjax) params.set("ajax", "1");
 
     return params.toString();
   }
 
   function getFilterParams() {
-    return buildUrlParams(currentPage, true);
+    return buildUrlParams(currentPage);
   }
 
   function buildPaginationUrl(page) {
-    return "?" + buildUrlParams(page, false);
+    return "?" + buildUrlParams(page);
   }
 
   function showSkeleton() {
@@ -123,8 +114,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (products.length === 0) {
       productGrid.innerHTML = `
                 <div class="empty-state">
-                    <div class="empty-icon">🔍</div>
-                    <h3>No products found</h3>
+                    <div class="empty-icon" aria-hidden="true">🔍</div>
+                    <p class="empty-title">No products found</p>
                     <p>Try adjusting your search or filters</p>
                 </div>
             `;
@@ -163,19 +154,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
         return `
                 <div class="product-card${outOfStock}">
-                    <a href="/products/${product.id}" style="text-decoration: none; color: inherit;">
+                    <a href="/products/${
+                      product.id
+                    }" style="text-decoration: none; color: inherit;">
                         <div class="product-image-wrapper">
                             ${categoryBadges}
-                            <img src="${imageSrc}" alt="${product.name}" class="product-image"
-                                 onerror="this.onerror=null; this.src='/assets/placeholder.png'">
+                            <img src="${imageSrc}" alt="${escapeHtml(
+          product.name
+        )}" class="product-image"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='/assets/product-placeholder.png';">
                         </div>
                         <div class="product-info">
-                            <h3 class="product-name">${product.name}</h3>
+                            <h2 class="product-name">${escapeHtml(product.name)}</h2>
                             <p class="product-price">${price}</p>
                             <div class="product-meta">
                                 <span class="product-stock">Stock: ${product.stock}</span>
                             </div>
-                            <a href="${storeLink}" class="product-store-tag" onclick="event.stopPropagation()">${storeName}</a>
+                            <a href="${storeLink}" class="product-store-tag" onclick="event.stopPropagation()">${escapeHtml(
+          storeName
+        )}</a>
                         </div>
                     </a>
                 </div>
@@ -270,8 +268,8 @@ document.addEventListener("DOMContentLoaded", function () {
         console.error("Error fetching products:", error);
         productGrid.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-icon">⚠️</div>
-                        <h3>Error loading products</h3>
+                        <div class="empty-icon" aria-hidden="true">⚠️</div>
+                        <p class="empty-title">Error loading products</p>
                         <p>Please try again later</p>
                     </div>
                 `;

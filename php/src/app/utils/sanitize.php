@@ -5,47 +5,6 @@ function sanitizeInput(string $input): string
     return htmlspecialchars(trim($input), ENT_QUOTES, 'UTF-8');
 }
 
-function sanitizeHtml(string $html): string
-{
-    $config = [
-        'allowed_tags' => '<p><br><strong><em><u><a><ul><ol><li><h1><h2><h3><blockquote><code><pre>',
-        'allowed_attributes' => ['href', 'class']
-    ];
-    
-    return strip_tags($html, $config['allowed_tags']);
-}
-
-function sanitizeEmail(string $email): string
-{
-    return filter_var(trim($email), FILTER_SANITIZE_EMAIL);
-}
-
-function sanitizeUrl(string $url): string
-{
-    return filter_var(trim($url), FILTER_SANITIZE_URL);
-}
-
-function sanitizeFileName(string $filename): string
-{
-    $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename);
-    return substr($filename, 0, 255);
-}
-
-function sanitizeArray(array $data): array
-{
-    $sanitized = [];
-    foreach ($data as $key => $value) {
-        if (is_array($value)) {
-            $sanitized[$key] = sanitizeArray($value);
-        } elseif (is_string($value)) {
-            $sanitized[$key] = sanitizeInput($value);
-        } else {
-            $sanitized[$key] = $value;
-        }
-    }
-    return $sanitized;
-}
-
 function validatePagination(int $page, int $limit): array
 {
     $allowedLimits = [5, 10, 15, 20];

@@ -35,17 +35,36 @@
   width: 100%;
   border-collapse: collapse;
   min-width: 800px;
+  font-size: 0.875rem;
 }
 
 .orders-table th,
 .orders-table td {
-  padding: 1rem;
+  padding: 0.75rem 0.5rem;
   text-align: left;
   border-bottom: 1px solid #dee2e6;
 }
 
 .orders-table th {
   font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.orders-table td {
+  font-size: 0.8125rem;
+}
+
+
+.orders-table td:nth-child(3) {
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.orders-table td:nth-child(4) {
+  max-width: 250px;
 }
 
 .product-list {
@@ -56,25 +75,33 @@
 }
 
 .product-item-small {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   color: #495057;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 220px;
 }
 
 .product-more {
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   color: #6c757d;
   font-style: italic;
+}
+
+.buyer-name {
+  display: inline-block;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 
 .action-buttons {
   display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
 }
-
 
 .skeleton {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);

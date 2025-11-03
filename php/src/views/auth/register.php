@@ -9,26 +9,26 @@ require_once __DIR__ . '/../components/head.php';
 <main class="main-content">
     <div class="register-container">
         <div class="register-card">
-            <form id="register-form" method="POST" action="/register" enctype="multipart/form-data" novalidate>
+            <form id="register-form" method="POST" action="/api/register" enctype="multipart/form-data" novalidate>
                 
 
                 <div class="step-content active" data-step="1">
                     <div class="role-header">
-                        <h3>Join Nimonspedia Today</h3>
+                        <h1>Join Nimonspedia Today</h1>
                         <p>Choose your account type</p>
                     </div>
-                    
+
                     <div class="role-cards">
                         <div class="role-card" data-role="BUYER">
-                            <h1>👤</h1>
-                            <h5>Are you a Buyer?</h5>
+                            <div class="role-icon">👤</div>
+                            <h2>Are you a Buyer?</h2>
                             <p>Browse and purchase products from sellers</p>
                             <button type="button" class="btn btn-primary">Click here</button>
                         </div>
-                        
+
                         <div class="role-card" data-role="SELLER">
-                            <h1>🏪</h1>
-                            <h5>Are you a Seller?</h5>
+                            <div class="role-icon">🏪</div>
+                            <h2>Are you a Seller?</h2>
                             <p>Sell your products and grow your business</p>
                             <button type="button" class="btn btn-primary">Click here</button>
                         </div>
@@ -85,23 +85,23 @@ require_once __DIR__ . '/../components/head.php';
                             <ul class="requirement-list">
                                 <li class="requirement-item" data-requirement="length">
                                     <span class="requirement-icon"></span>
-                                    Minimal 8 karakter
+                                    At least 8 characters
                                 </li>
                                 <li class="requirement-item" data-requirement="uppercase">
                                     <span class="requirement-icon"></span>
-                                    Huruf besar (A-Z)
+                                    Uppercase letter (A-Z)
                                 </li>
                                 <li class="requirement-item" data-requirement="lowercase">
                                     <span class="requirement-icon"></span>
-                                    Huruf kecil (a-z)
+                                    Lowercase letter (a-z)
                                 </li>
                                 <li class="requirement-item" data-requirement="number">
                                     <span class="requirement-icon"></span>
-                                    Angka (0-9)
+                                    Number (0-9)
                                 </li>
                                 <li class="requirement-item" data-requirement="symbol">
                                     <span class="requirement-icon"></span>
-                                    Simbol (!@#$%^&*)
+                                    Symbol (!@#$%^&*)
                                 </li>
                             </ul>
                         </div>

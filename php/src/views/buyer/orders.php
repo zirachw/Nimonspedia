@@ -1,5 +1,5 @@
 <?php
-$title = 'Daftar Transaksi - Nimonspedia';
+$title = 'Transaction List - Nimonspedia';
 $styles = ['pages/order', 'pages/orders-buyer', 'components/pagination', 'components/empty-state'];
 $additionalJS = ['js/ajax.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
@@ -7,7 +7,7 @@ require_once __DIR__ . '/../components/navbar.php';
 ?>
 
 <main class="main-content">
-        <h1 class="page-title">Daftar Transaksi</h1>
+        <h1 class="page-title">Transaction List</h1>
         <div class="status-tabs">
             <button class="status-tab <?= empty($currentStatus) ? 'active' : '' ?>" data-status="">
                 All Orders
@@ -32,7 +32,8 @@ require_once __DIR__ . '/../components/navbar.php';
         <?php if (!empty($orders)): ?>
         <div class="results-info">
             <p>Showing <span id="results-count"><?= count($orders) ?></span> of <span id="total-count"><?= $totalOrders ?></span> orders</p>
-            <select id="items-per-page">
+            <label for="items-per-page" class="sr-only">Items per page</label>
+            <select id="items-per-page" aria-label="Items per page">
                 <option value="5" <?= ($currentLimit ?? 5) == 5 ? 'selected' : '' ?>>5 per page</option>
                 <option value="10" <?= ($currentLimit ?? 5) == 10 ? 'selected' : '' ?>>10 per page</option>
             </select>
@@ -42,10 +43,23 @@ require_once __DIR__ . '/../components/navbar.php';
         <div class="orders-list" id="orders-list">
             <?php if (empty($orders)): ?>
                 <div class="empty-state white-box">
-                    <div class="empty-icon">📦</div>
-                    <h3>Belum ada transaksi</h3>
-                    <p>Yuk, mulai belanja sekarang!</p>
-                    <a href="/" class="btn btn-primary">Mulai Belanja</a>
+                    <div class="empty-icon">🛍️</div>
+                    <?php
+                    $emptyMessages = [
+                        'waiting_approval' => ['title' => 'No orders waiting approval', 'desc' => 'Check back soon to see your pending orders'],
+                        'approved' => ['title' => 'No approved orders', 'desc' => 'Your approved orders will show up here'],
+                        'on_delivery' => ['title' => 'No orders in delivery', 'desc' => 'Track your shipments here once they\'re on the way'],
+                        'received' => ['title' => 'No completed orders', 'desc' => 'Your order history will appear here'],
+                        'rejected' => ['title' => 'No rejected orders', 'desc' => 'Rejected transactions will be listed here']
+                    ];
+                    $currentStatus = $currentStatus ?? null;
+                    $message = $emptyMessages[$currentStatus] ?? ['title' => 'Your order list is empty', 'desc' => 'Discover amazing products and start shopping!'];
+                    ?>
+                    <h3><?= $message['title'] ?></h3>
+                    <p><?= $message['desc'] ?></p>
+                    <?php if (empty($currentStatus)): ?>
+                        <a href="/" class="btn btn-primary">Browse Products</a>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <?php foreach ($orders as $order): ?>
@@ -66,15 +80,15 @@ require_once __DIR__ . '/../components/navbar.php';
                             </div>
                         </div>
                         <div class="order-preview">
-                            <p><?= $order['item_count'] ?> Produk</p>
+                            <p><?= $order['item_count'] ?> Product(s)</p>
                         </div>
                         <div class="order-footer">
                             <div class="order-total">
-                                <p class="total-label">Total Harga</p>
+                                <p class="total-label">Total Price</p>
                                 <span class="total-value">Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></span>
                             </div>
                             <button class="btn btn-link view-detail-btn" data-order-id="<?= $order['id'] ?>">
-                                Lihat Detail Transaksi
+                                View Transaction Details
                             </button>
                         </div>
                     </div>

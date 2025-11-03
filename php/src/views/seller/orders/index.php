@@ -114,17 +114,17 @@ require_once __DIR__ . '/../../components/navbar.php';
                                 </td>
                                 <td>
                                     <div class="action-buttons">
-                                        <button href="/seller/orders/<?= $order['id'] ?>" class="btn btn-primary">View</button>
+                                        <button class="btn btn-view" data-id="<?= $order['id'] ?>">View</button>
                                         
                                         <?php if ($order['status'] === 'waiting_approval'): ?>
-                                            <button class="btn btn-success approve-btn" data-id="<?= $order['id'] ?>">
+                                            <button class="btn btn-success btn-approve" data-id="<?= $order['id'] ?>">
                                                 Approve
                                             </button>
-                                            <button class="btn btn-danger reject-btn" data-id="<?= $order['id'] ?>">
+                                            <button class="btn btn-danger btn-reject" data-id="<?= $order['id'] ?>">
                                                 Reject
                                             </button>
                                         <?php elseif ($order['status'] === 'approved'): ?>
-                                            <button class="btn btn-primary ship-btn" data-id="<?= $order['id'] ?>">
+                                            <button class="btn btn-primary btn-ship" data-id="<?= $order['id'] ?>">
                                                 Ship
                                             </button>
                                         <?php endif; ?>

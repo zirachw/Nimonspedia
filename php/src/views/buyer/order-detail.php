@@ -1,7 +1,7 @@
 <?php
-$title = 'Detail Transaksi - Nimonspedia';
+$title = 'Transaction Details - Nimonspedia';
 $styles = ['pages/order', 'pages/checkout', 'components/breadcrumb'];
-$additionalJS = ['/js/toast.js', '/js/orders.js'];
+$additionalJS = ['/js/ajax.js', '/js/toast.js', '/js/orders.js'];
 require_once __DIR__ . '/../components/head.php';
 require_once __DIR__ . '/../components/navbar.php';
 ?>
@@ -9,8 +9,8 @@ require_once __DIR__ . '/../components/navbar.php';
 <main class="main-content">
     <?php
     $breadcrumbs = [
-        ['label' => 'Daftar Transaksi', 'url' => '/orders'],
-        ['label' => 'Detail Transaksi']
+        ['label' => 'Transaction List', 'url' => '/orders'],
+        ['label' => 'Transaction Details']
     ];
     require_once __DIR__ . '/../components/breadcrumb.php';
     ?>
@@ -20,7 +20,7 @@ require_once __DIR__ . '/../components/navbar.php';
             <div class="order-detail-main">
                 <div class="detail-section white-box">
                     <div class="section-header-row">
-                        <h2 class="section-title">Status Transaksi</h2>
+                        <h2 class="section-title">Transaction Status</h2>
                         <span class="status-badge status-<?= strtolower(str_replace('_', '-', $order['status'])) ?>">
                             <?= ucwords(str_replace('_', ' ', $order['status'])) ?>
                         </span>
@@ -31,26 +31,26 @@ require_once __DIR__ . '/../components/navbar.php';
                             <span class="info-value"><?= $order['id'] ?></span>
                         </div>
                         <div class="info-row">
-                            <span class="info-label">Waktu Pembelian:</span>
+                            <span class="info-label">Purchase Time:</span>
                             <span class="info-value"><?= date('d M Y H:i', strtotime($order['created_at'])) ?></span>
                         </div>
                         <div class="info-row">
-                            <span class="info-label">Waktu Konfirmasi:</span>
+                            <span class="info-label">Confirmation Time:</span>
                             <span class="info-value"><?= $order['confirmed_at'] ? date('d M Y H:i', strtotime($order['confirmed_at'])) : '-' ?></span>
                         </div>
                         <div class="info-row">
-                            <span class="info-label">Waktu Diterima:</span>
+                            <span class="info-label">Received Time:</span>
                             <span class="info-value"><?= $order['received_at'] ? date('d M Y H:i', strtotime($order['received_at'])) : '-' ?></span>
                         </div>
                         <div class="info-row">
-                            <span class="info-label">Toko:</span>
+                            <span class="info-label">Store:</span>
                             <span class="info-value"><?= $order['store_name'] ?></span>
                         </div>
                     </div>
                 </div>
 
                 <div class="detail-section white-box">
-                    <h3 class="section-subtitle">Alamat Pengiriman</h3>
+                    <h3 class="section-subtitle">Shipping Address</h3>
                     <div class="address-box">
                         <strong><?= $order['buyer_name'] ?></strong>
                         <p><?= $order['buyer_address'] ?></p>
@@ -69,7 +69,7 @@ require_once __DIR__ . '/../components/navbar.php';
                             </div>
                             <div class="item-details">
                                 <p class="item-name"><?= $item['product_name'] ?></p>
-                                <p class="item-quantity">Jumlah: <?= $item['quantity'] ?></p>
+                                <p class="item-quantity">Quantity: <?= $item['quantity'] ?></p>
                             </div>
                             <div class="item-pricing">
                                 <p class="item-price">Rp<?= number_format($item['price'], 0, ',', '.') ?></p>
@@ -86,31 +86,31 @@ require_once __DIR__ . '/../components/navbar.php';
                     <div class="status-info-box status-info-waiting">
                         <div class="status-info-icon">⏳</div>
                         <div class="status-info-content">
-                            <h3>Menunggu Persetujuan</h3>
-                            <p>Pesanan Anda sedang menunggu persetujuan dari penjual</p>
+                            <h3>Waiting for Approval</h3>
+                            <p>Your order is awaiting seller approval</p>
                         </div>
                     </div>
                 <?php elseif ($order['status'] === 'approved'): ?>
                     <div class="status-info-box status-info-approved">
                         <div class="status-info-icon">✓</div>
                         <div class="status-info-content">
-                            <h3>Pesanan Disetujui</h3>
-                            <p>Penjual telah menyetujui pesanan Anda dan akan segera mengirim</p>
+                            <h3>Order Approved</h3>
+                            <p>Seller has approved your order and will ship soon</p>
                         </div>
                     </div>
                 <?php elseif ($order['status'] === 'on_delivery'): ?>
                     <div class="status-info-box status-info-delivery">
                         <div class="status-info-icon">🚚</div>
                         <div class="status-info-content">
-                            <h3>Pesanan Sedang Dikirim</h3>
+                            <h3>Order in Delivery</h3>
                             <?php if ($order['delivery_time']): ?>
                                 <?php
                                 $deliveryDate = new DateTime($order['delivery_time']);
                                 $estimatedArrival = clone $deliveryDate;
                                 ?>
-                                <p>Estimasi waktu sampai: <strong><?= $estimatedArrival->format('d M Y') ?></strong></p>
+                                <p>Estimated arrival time: <strong><?= $estimatedArrival->format('d M Y') ?></strong></p>
                             <?php else: ?>
-                                <p>Estimasi pengiriman: 2-3 hari kerja</p>
+                                <p>Estimated delivery: 2-3 business days</p>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -118,24 +118,24 @@ require_once __DIR__ . '/../components/navbar.php';
                     <div class="status-info-box status-info-received">
                         <div class="status-info-icon">📦</div>
                         <div class="status-info-content">
-                            <h3>Pesanan Diterima</h3>
-                            <p>Terima kasih telah berbelanja di Nimonspedia!</p>
+                            <h3>Order Received</h3>
+                            <p>Thank you for shopping at Nimonspedia!</p>
                         </div>
                     </div>
                 <?php elseif ($order['status'] === 'rejected'): ?>
                     <div class="status-info-box status-info-rejected">
                         <div class="status-info-icon">❌</div>
                         <div class="status-info-content">
-                            <h3>Wah pesanan mu ditolak</h3>
-                            <a href="#" class="view-rejection-reason" id="view-rejection-reason">Lihat alasan</a>
+                            <h3>Your order was rejected</h3>
+                            <a href="#" class="view-rejection-reason" id="view-rejection-reason">View reason</a>
                         </div>
                     </div>
                 <?php endif; ?>
 
                 <div class="detail-section white-box">
-                    <h3 class="section-subtitle">Ringkasan Pembayaran</h3>
+                    <h3 class="section-subtitle">Payment Summary</h3>
                     <div class="summary-row summary-total">
-                        <strong>Total Pembayaran:</strong>
+                        <strong>Total Payment:</strong>
                         <strong class="total-amount">Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></strong>
                     </div>
 
@@ -152,13 +152,13 @@ require_once __DIR__ . '/../components/navbar.php';
                     }
 
                     $btnClass = 'btn-primary';
-                    $btnText = 'Konfirmasi Diterima';
+                    $btnText = 'Confirm Receipt';
                     if ($isCompleted) {
                         $btnClass = 'btn-completed';
-                        $btnText = 'Pesanan telah selesai ✓';
+                        $btnText = 'Order Completed ✓';
                     } elseif ($isRejected) {
                         $btnClass = 'btn-completed';
-                        $btnText = 'Dana telah dikembalikan';
+                        $btnText = 'Funds Refunded';
                     }
                     ?>
 
@@ -182,16 +182,15 @@ require_once __DIR__ . '/../components/navbar.php';
 <div class="modal" id="confirm-modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Konfirmasi Penerimaan</h3>
-            <button class="modal-close" id="close-confirm-modal">&times;</button>
+            <h3>Confirm Receipt</h3>
         </div>
         <div class="modal-body">
-            <p>Apakah Anda yakin telah menerima pesanan ini?</p>
-            <p class="modal-note">Dana akan diteruskan ke penjual setelah konfirmasi.</p>
+            <p>Are you sure you have received this order?</p>
+            <p class="modal-note">Funds will be transferred to the seller after confirmation.</p>
         </div>
-        <div class="modal-footer">
-            <button class="btn btn-secondary" id="cancel-confirm">Batal</button>
-            <button class="btn btn-primary" id="confirm-received">Ya, Sudah Diterima</button>
+        <div class="modal-footer" style="border-top: none; padding-top: 0;">
+            <button class="btn btn-secondary" id="cancel-confirm">Cancel</button>
+            <button class="btn btn-primary" id="confirm-received">Yes, Received</button>
         </div>
     </div>
 </div>
@@ -203,15 +202,15 @@ require_once __DIR__ . '/../components/navbar.php';
                 <div class="rejection-icon-large">❌</div>
                 <?php if (!empty($order['reject_reason'])): ?>
                     <div class="rejection-reason-box">
-                        <strong>Alasan dari Penjual:</strong>
+                        <strong>Reason from Seller:</strong>
                         <p class="rejection-reason-text"><?= htmlspecialchars($order['reject_reason']) ?></p>
                     </div>
                 <?php endif; ?>
-                <p class="rejection-message">Dana sebesar <strong>Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></strong> telah dikembalikan ke saldo Anda.</p>
-                <p class="rejection-note">Jika Anda memiliki pertanyaan, silakan hubungi penjual.</p>
+                <p class="rejection-message">Funds of <strong>Rp<?= number_format($order['total_amount'], 0, ',', '.') ?></strong> have been refunded to your balance.</p>
+                <p class="rejection-note">If you have questions, please contact the seller.</p>
             </div>
             <div class="modal-footer-centered">
-                <button class="btn btn-primary" id="close-rejection-btn">Mengerti</button>
+                <button class="btn btn-primary" id="close-rejection-btn">Understood</button>
             </div>
         </div>
     </div>

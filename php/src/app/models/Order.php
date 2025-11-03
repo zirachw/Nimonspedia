@@ -50,34 +50,6 @@ class Order extends Model
         return (int)($result['total'] ?? 0);
     }
 
-    public function getByStoreId(int $storeId, array $filters = []): array
-    {
-        $sql = "SELECT o.*,
-                       u.full_name as buyer_name,
-                       u.address as buyer_address,
-                       COUNT(oi.id) as item_count
-                FROM {$this->table} o
-                JOIN users u ON o.user_id = u.id
-                LEFT JOIN order_items oi ON o.id = oi.order_id
-                WHERE o.store_id = ?";
-        $params = [$storeId];
-        if (!empty($filters['status'])) {
-            $sql .= " AND o.status = ?";
-            $params[] = $filters['status'];
-        }
-        $sql .= " GROUP BY o.id, u.full_name, u.address
-                  ORDER BY o.created_at DESC";
-        if (isset($filters['limit'])) {
-            $sql .= " LIMIT ?";
-            $params[] = $filters['limit'];
-        }
-        if (isset($filters['offset'])) {
-            $sql .= " OFFSET ?";
-            $params[] = $filters['offset'];
-        }
-
-        return $this->query($sql, $params);
-    }
 
     public function getById(int $orderId): ?array
     {
@@ -193,25 +165,6 @@ class Order extends Model
         return $this->query($sql, $params);
     }
 
-    public function getByUser(int $userId, ?string $status = null): array
-    {
-        $sql = "SELECT o.*, s.name as store_name
-                FROM {$this->table} o
-                JOIN stores s ON o.store_id = s.id
-                WHERE o.user_id = ?";
-        
-        $params = [$userId];
-
-        if ($status !== null) {
-            $sql .= " AND o.status = ?";
-            $params[] = $status;
-        }
-
-        $sql .= " ORDER BY o.created_at DESC";
-
-        return $this->query($sql, $params);
-    }
-
     public function getWithDetails(int $orderId): ?array
     {
         $sql = "SELECT o.*, u.full_name as buyer_name, u.email as buyer_email,
@@ -227,7 +180,6 @@ class Order extends Model
             return null;
         }
 
-        // Get order items
         $sql = "SELECT oi.*, p.name as product_name, p.image_path
                 FROM order_items oi
                 JOIN products p ON oi.product_id = p.id

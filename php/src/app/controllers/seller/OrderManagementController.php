@@ -37,21 +37,17 @@ class OrderManagementController extends Controller
         $limit = isset($_GET['limit']) ? max(5, min(20, (int)$_GET['limit'])) : 10;
         $offset = ($page - 1) * $limit;
 
-        // Get total count for pagination
         $totalOrders = $this->orderModel->countByStore($store['id'], $status, $search);
         $totalPages = ceil($totalOrders / $limit);
 
-        // Get orders with pagination
         $orders = $this->orderModel->getByStoreWithPagination($store['id'], $status, $limit, $offset, $search);
 
-        // Get order items for each order
         foreach ($orders as &$order) {
             $order['items'] = $this->orderModel->getOrderItems($order['id']);
         }
 
-        // Handle AJAX request
-        if ($this->isAjax()) {
-            // Capture pagination HTML
+        if ($this->isAjax() || isset($_GET['ajax'])) {
+
             ob_start();
             $pagination = [
                 'page' => $page,
@@ -92,7 +88,7 @@ class OrderManagementController extends Controller
         ]);
     }
 
-    public function show(string $id = null): void
+    public function show(?string $id = null): void
     {
         $orderId = $id ?? $_GET['id'] ?? null;
 
@@ -122,7 +118,7 @@ class OrderManagementController extends Controller
         ]);
     }
 
-    public function approve(string $id = null): void
+    public function approve(?string $id = null): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/seller/orders');
@@ -154,18 +150,30 @@ class OrderManagementController extends Controller
             return;
         }
 
-        $success = $this->orderModel->update((int)$orderId, [
-            'status' => 'approved',
-            'confirmed_at' => date('Y-m-d H:i:s')
-        ]);
+        try {
+            $success = $this->orderModel->update((int)$orderId, [
+                'status' => 'approved',
+                'confirmed_at' => date('Y-m-d H:i:s')
+            ]);
 
-        $this->json([
-            'success' => $success,
-            'message' => $success ? 'Order approved successfully' : 'Failed to approve order'
-        ]);
+            if (!$success) {
+                throw new Exception("Failed to update order status");
+            }
+
+            $this->json([
+                'success' => true,
+                'message' => 'Order approved successfully'
+            ]);
+        } catch (Exception $e) {
+            error_log("Error approving order: " . $e->getMessage());
+            $this->json([
+                'success' => false,
+                'message' => 'Failed to approve order: ' . $e->getMessage()
+            ], 500);
+        }
     }
 
-    public function reject(string $id = null): void
+    public function reject(?string $id = null): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/seller/orders');
@@ -177,16 +185,6 @@ class OrderManagementController extends Controller
 
         if (!$orderId) {
             $this->json(['success' => false, 'message' => 'Order ID required'], 400);
-            return;
-        }
-
-        if (!$rejectReason || trim($rejectReason) === '') {
-            $this->json(['success' => false, 'message' => 'Reject reason is required'], 400);
-            return;
-        }
-
-        if (strlen(trim($rejectReason)) < 10) {
-            $this->json(['success' => false, 'message' => 'Reject reason must be at least 10 characters'], 400);
             return;
         }
 
@@ -209,16 +207,13 @@ class OrderManagementController extends Controller
         }
 
         try {
-            // Begin transaction
             $this->orderModel->beginTransaction();
 
-            // Update order status with reject reason
             $this->orderModel->update((int)$orderId, [
                 'status' => 'rejected',
                 'reject_reason' => trim($rejectReason)
             ]);
 
-            // Refund buyer
             $this->userModel->updateBalance($order['user_id'], $order['total_amount']);
 
             $this->orderModel->commit();
@@ -236,7 +231,7 @@ class OrderManagementController extends Controller
         }
     }
 
-    public function ship(string $id = null): void
+    public function ship(?string $id = null): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->redirect('/seller/orders');
@@ -256,7 +251,6 @@ class OrderManagementController extends Controller
             return;
         }
 
-        // Validate date format and that it's not in the past
         $deliveryDate = strtotime($deliveryTime);
         if (!$deliveryDate) {
             $this->json(['success' => false, 'message' => 'Invalid date format'], 400);
@@ -287,19 +281,15 @@ class OrderManagementController extends Controller
         }
 
         try {
-            // Begin transaction
             $this->orderModel->beginTransaction();
 
-            // Convert delivery date to timestamp format
             $deliveryTimestamp = date('Y-m-d H:i:s', strtotime($deliveryTime));
 
-            // Update order status with delivery time
             $this->orderModel->update((int)$orderId, [
                 'status' => 'on_delivery',
                 'delivery_time' => $deliveryTimestamp
             ]);
 
-            // Transfer amount to store balance
             $this->storeModel->updateBalance($store['id'], $order['total_amount']);
 
             $this->orderModel->commit();

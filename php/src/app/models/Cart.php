@@ -21,6 +21,24 @@ class Cart extends Model
         return $this->query($sql, [$userId]);
     }
 
+    public function getByUserIdWithDeleted(int $userId): array
+    {
+        $sql = "SELECT c.*,
+                       p.name,
+                       p.price,
+                       p.stock,
+                       p.image_path,
+                       p.deleted_at,
+                       s.name as store_name,
+                       s.id as store_id
+                FROM {$this->table} c
+                JOIN products p ON c.product_id = p.id
+                JOIN stores s ON p.store_id = s.id
+                WHERE c.user_id = ?
+                ORDER BY c.created_at DESC";
+        return $this->query($sql, [$userId]);
+    }
+
     public function getByUserAndProduct(int $userId, int $productId): ?array
     {
         $sql = "SELECT c.*, p.name, p.price, p.stock

@@ -87,15 +87,4 @@ class RegisterController extends Controller
             ], 400);
         }
     }
-
-    private function getDashboardUrl(string $role): string
-    {
-        return $role === 'SELLER' ? '/seller/dashboard' : '/';
-    }
-
-    private function redirectToDashboard(): void
-    {
-        $role = $_SESSION['user_role'] ?? 'BUYER';
-        $this->redirect($this->getDashboardUrl($role));
-    }
 }

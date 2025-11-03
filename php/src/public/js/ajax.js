@@ -13,15 +13,15 @@ function ajax(url, options = {}) {
       } else {
         try {
           const errorData = JSON.parse(this.responseText);
-          if (typeof showToast === "function") {
-            showToast(errorData.message || "An error occurred", "error");
+          if (!errorData.invalidProducts && typeof showToast === "function") {
+            showToast(errorData.error || errorData.message || "An error occurred", "error");
           }
-          onError(errorData);
+          onError(errorData.error || errorData.message || "An error occurred", errorData);
         } catch (e) {
           if (typeof showToast === "function") {
             showToast("Internal server error occurred. Please try again.", "error");
           }
-          onError({ message: "Server error" });
+          onError("Server error", { message: "Server error" });
         }
       }
     }

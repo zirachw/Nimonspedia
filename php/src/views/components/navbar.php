@@ -3,7 +3,6 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
-$styles = ['components/modal'];
 
 $cartCount = 0;
 $userBalance = 0;
@@ -17,7 +16,7 @@ if ($isLoggedIn && $isBuyer) {
     }
 }
 
-// Always fetch the logged-in seller's own store data for navbar display
+
 $navbarStore = null;
 $storeBalance = 0;
 if ($isSeller) {
@@ -33,9 +32,13 @@ if ($isSeller) {
 }
 ?>
 
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <nav class="navbar">
     <div class="navbar-container">
-        <a href="/" class="navbar-logo">Nimonspedia</a>
+        <a href="/" class="navbar-logo">
+            <img src="/assets/nimonspedia.png" alt="" class="navbar-logo-img">
+            <span>Nimonspedia</span>
+        </a>
 
         <button class="navbar-toggle" id="navbar-toggle">☰</button>
 
@@ -65,7 +68,7 @@ if ($isSeller) {
                         <a href="/profile" class="navbar-dropdown-item">Profile</a>
                         <a href="/orders" class="navbar-dropdown-item">Order History</a>
                         <div class="navbar-dropdown-divider"></div>
-                        <form action="/logout" method="POST" style="margin: 0;">
+                        <form action="/api/logout" method="POST" style="margin: 0;">
                             <button type="submit" class="navbar-dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0.75rem 1rem; font-size: inherit; font-family: inherit; color: inherit;">Logout</button>
                         </form>
                     </div>
@@ -81,10 +84,10 @@ if ($isSeller) {
                 </div>
                 <div class="navbar-user">
                     <button class="navbar-user-toggle" id="seller-toggle">
-                        <?php 
+                        <?php
                         if ($navbarStore && !empty($navbarStore['logo'])):
                         ?>
-                            <img src="<?= $navbarStore['logo'] ?>" class="navbar-avatar">
+                            <img src="<?= $navbarStore['logo'] ?>" alt="<?= htmlspecialchars($navbarStore['name'] ?? 'Store logo') ?>" class="navbar-avatar" onerror="this.onerror=null; this.src='/assets/logo-placeholder.png';">
                         <?php else: ?>
                             <span class="user-icon">🏪</span>
                         <?php endif; ?>
@@ -94,7 +97,7 @@ if ($isSeller) {
                         <a href="/seller/profile" class="navbar-dropdown-item">My Profile</a>
                         <a href="/seller/profile#store" class="navbar-dropdown-item">Store Settings</a>
                         <div class="navbar-dropdown-divider"></div>
-                        <form action="/logout" method="POST" style="margin: 0;">
+                        <form action="/api/logout" method="POST" style="margin: 0;">
                             <button type="submit" class="navbar-dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0.75rem 1rem; font-size: inherit; font-family: inherit; color: inherit;">Logout</button>
                         </form>
                     </div>

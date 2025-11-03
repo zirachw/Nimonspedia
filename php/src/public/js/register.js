@@ -93,13 +93,13 @@ document.addEventListener("DOMContentLoaded", () => {
         showCroppedPreview(dataUrl);
       },
       onCancel: function () {
-        // "Remove Image" button clicked - reset to placeholder
+        // "remove image" button clicked - reset to placeholder
         logoField.value = "";
         croppedImageFile = null;
         resetLogoToPlaceholder();
       },
       onClose: function () {
-        // X button clicked - keep current state, don't save changes
+        // X button - keep current state, don't save changes
         logoField.value = "";
       },
     });
@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
       formData.set("store_logo", croppedImageFile, "store-logo.jpg");
     }
 
-    ajax("/register", {
+    ajax("/api/register", {
       method: "POST",
       body: formData,
       onSuccess: function (data) {

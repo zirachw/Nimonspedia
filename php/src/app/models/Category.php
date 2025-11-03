@@ -9,37 +9,6 @@ class Category extends Model
         return $this->query("SELECT * FROM {$this->table} ORDER BY name ASC");
     }
 
-    public function getById(int $id): ?array
-    {
-        return $this->find($id);
-    }
-
-    public function findByName(string $name): ?array
-    {
-        $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE name = :name");
-        $stmt->execute(['name' => $name]);
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $result ?: null;
-    }
-
-    // public function createCategory(string $name): int
-    // {
-    //     $stmt = $this->db->prepare("INSERT INTO {$this->table} (name) VALUES (:name)");
-    //     $stmt->execute(['name' => $name]);
-    //     return (int)$this->db->lastInsertId();
-    // }
-
-    public function findOrCreate(string $name): array
-    {
-        $existing = $this->findByName($name);
-        if ($existing) {
-            return $existing;
-        }
-
-        $id = $this->createCategory($name);
-        return $this->find($id);
-    }
-
     public function attachToProduct(int $productId, int $categoryId): bool
     {
         try {
@@ -77,14 +46,11 @@ class Category extends Model
 
     public function syncProductCategories(int $productId, array $categoryIds): void
     {
-        // Remove all existing categories for this product
         $stmt = $this->db->prepare("DELETE FROM category_items WHERE product_id = :product_id");
         $stmt->execute(['product_id' => $productId]);
 
-        // Remove duplicates from input
         $categoryIds = array_unique($categoryIds);
 
-        // Add new categories
         foreach ($categoryIds as $categoryId) {
             if (!empty($categoryId)) {
                 $this->attachToProduct($productId, (int)$categoryId);

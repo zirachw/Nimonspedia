@@ -16,32 +16,27 @@ function initializeCategoryDropdown() {
 
   if (!categoryDropdownBtn || !categoryDropdownMenu) return;
 
-  // Toggle dropdown
   categoryDropdownBtn.addEventListener("click", function (e) {
     e.stopPropagation();
     toggleDropdown();
   });
 
-  // Close dropdown when clicking outside
   document.addEventListener("click", function (e) {
     if (!categoryDropdownMenu.contains(e.target) && e.target !== categoryDropdownBtn) {
       closeDropdown();
     }
   });
 
-  // Prevent dropdown from closing when clicking inside
   categoryDropdownMenu.addEventListener("click", function (e) {
     e.stopPropagation();
   });
 
-  // Update label when checkboxes change
   categoryCheckboxes.forEach((checkbox) => {
     checkbox.addEventListener("change", function () {
       updateDropdownLabel();
     });
   });
 
-  // Initialize dropdown label
   updateDropdownLabel();
 }
 
@@ -88,7 +83,6 @@ function initializeFilters() {
   const applyButton = document.getElementById("apply-filters");
   const clearButton = document.getElementById("clear-filters");
 
-  // Debounced search
   if (searchInput) {
     searchInput.addEventListener("input", function () {
       clearTimeout(debounceTimer);
@@ -98,12 +92,10 @@ function initializeFilters() {
     });
   }
 
-  // Apply filters button
   if (applyButton) {
     applyButton.addEventListener("click", applyFilters);
   }
 
-  // Clear filters button
   if (clearButton) {
     clearButton.addEventListener("click", function () {
       if (searchInput) searchInput.value = "";
@@ -119,22 +111,18 @@ function initializeFilters() {
     });
   }
 
-  // Auto-apply on category checkbox change
   categoryCheckboxes.forEach((checkbox) => {
     checkbox.addEventListener("change", applyFilters);
   });
 
-  // Auto-apply on include deleted checkbox change
   if (includeDeletedCheckbox) {
     includeDeletedCheckbox.addEventListener("change", applyFilters);
   }
 
-  // Auto-apply on sort dropdown change
   if (sortFilter) {
     sortFilter.addEventListener("change", applyFilters);
   }
 
-  // Toggle sort order button
   if (sortOrderBtn) {
     sortOrderBtn.addEventListener("click", function () {
       const currentOrder = this.getAttribute("data-order");
@@ -206,7 +194,7 @@ function dimProductGrid() {
   }
 }
 
-async function applyFilters() {
+function applyFilters() {
   if (isLoading) return;
 
   isLoading = true;
@@ -214,35 +202,25 @@ async function applyFilters() {
   showLoadingIndicator();
 
   const urlParams = buildUrlParams();
-  const url = "/seller/products?" + urlParams + "&ajax=1";
+  const url = "/api/seller/products?" + urlParams;
 
-  try {
-    const response = await fetch(url, {
-      headers: {
-        "X-Requested-With": "XMLHttpRequest",
-      },
-    });
-
-    const data = await response.json();
-
-    if (data.success) {
-      // Update URL without reloading
+  ajax(url, {
+    method: 'GET',
+    onSuccess: function(data) {
       const newUrl = urlParams ? "/seller/products?" + urlParams : "/seller/products";
       window.history.pushState({}, "", newUrl);
-
-      // Update product grid
       updateProductGrid(data.products);
-    } else {
-      showToast("Failed to load products", "error");
+      isLoading = false;
+      hideLoadingIndicator();
+      showProductGrid();
+    },
+    onError: function(error) {
+      showToast(error || "An error occurred while loading products", "error");
+      isLoading = false;
+      hideLoadingIndicator();
+      showProductGrid();
     }
-  } catch (error) {
-    console.error("Error loading products:", error);
-    showToast("An error occurred while loading products", "error");
-  } finally {
-    isLoading = false;
-    hideLoadingIndicator();
-    showProductGrid();
-  }
+  });
 }
 
 function updateProductGrid(products) {
@@ -283,7 +261,7 @@ function renderProductCard(product) {
   const categoryBadges = firstCategory
     ? `
         <div class="product-category-badges">
-            <span class="category-badge">${firstCategory}</span>
+            <span class="category-badge">${escapeHtml(firstCategory)}</span>
             ${
               remainingCount > 0
                 ? `<span class="category-badge category-badge-more">+${remainingCount}</span>`
@@ -295,8 +273,8 @@ function renderProductCard(product) {
 
   const actions = isDeleted
     ? '<span class="deleted-text">This product has been deleted</span>'
-    : `<a href="/seller/products/${product.id}/edit" class="btn btn-sm btn-primary">Edit</a>
-         <button class="btn btn-sm btn-danger delete-btn" data-id="${product.id}">Delete</button>`;
+    : `<a href="/seller/products/${product.id}/edit" class="btn btn-primary">Edit</a>
+         <button class="btn btn-danger delete-btn" data-id="${product.id}">Delete</button>`;
 
   return `
         <div class="seller-product-wrapper${deletedClass}">
@@ -307,7 +285,8 @@ function renderProductCard(product) {
                         <img src="${imageSrc}" alt="${escapeHtml(
     product.name
   )}" class="product-image"
-                             onerror="this.onerror=null; this.src='/assets/placeholder.png'">
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src='/assets/product-placeholder.png';">
                     </div>
                     <div class="product-info">
                         <h3 class="product-name">${escapeHtml(product.name)}</h3>
@@ -323,12 +302,6 @@ function renderProductCard(product) {
             </div>
         </div>
     `;
-}
-
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
 }
 
 function initializeDeleteButtons() {
@@ -353,7 +326,7 @@ function closeDeleteModal() {
   pendingDeleteProductId = null;
 }
 
-async function confirmDelete() {
+function confirmDelete() {
   if (!pendingDeleteProductId) return;
 
   const productId = pendingDeleteProductId;
@@ -367,45 +340,31 @@ async function confirmDelete() {
   closeDeleteModal();
   showLoadingIndicator();
 
-  try {
-    const response = await fetch("/seller/products/" + productId + "/delete", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "X-Requested-With": "XMLHttpRequest",
-      },
-      body: "id=" + productId,
-    });
-
-    const result = await response.json();
-
-    if (result.success) {
+  ajax("/api/seller/products/" + productId + "/delete", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: "id=" + productId,
+    onSuccess: function(result) {
       showToast("Product deleted successfully!", "success");
-
-      // Reload products with current filters
+      hideLoadingIndicator();
       setTimeout(() => {
         applyFilters();
       }, 500);
-    } else {
-      showToast(result.message || "Failed to delete product", "error");
+    },
+    onError: function(error) {
+      showToast(error || "An error occurred. Please try again.", "error");
       if (deleteButton) {
         deleteButton.disabled = false;
         deleteButton.textContent = "Delete";
       }
+      hideLoadingIndicator();
     }
-  } catch (error) {
-    console.error("Error:", error);
-    showToast("An error occurred. Please try again.", "error");
-    if (deleteButton) {
-      deleteButton.disabled = false;
-      deleteButton.textContent = "Delete";
-    }
-  } finally {
-    hideLoadingIndicator();
-  }
+  });
 }
 
-// Close modal when clicking outside
+
 window.addEventListener("click", function (event) {
   const modal = document.getElementById("deleteModal");
   if (event.target === modal) {

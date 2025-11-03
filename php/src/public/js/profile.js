@@ -2,9 +2,10 @@ const validator = new Validator();
 
 let logoCropper = null;
 let croppedLogoFile = null;
+let storeQuillEditor = null;
 
 document.addEventListener("DOMContentLoaded", function () {
-  const isSeller = document.getElementById("store-panel") !== null;
+  const isSeller = document.getElementById("store") !== null;
 
   initializeProfile();
   setupTabs(isSeller);
@@ -12,11 +13,9 @@ document.addEventListener("DOMContentLoaded", function () {
   if (isSeller) {
     setupSellerFeatures();
   }
-});
 
-let profileFormData = null;
-let passwordFormData = null;
-let storeQuillEditor = null;
+  displaySessionMessages();
+});
 
 function initializeProfile() {
   setupPasswordToggles();
@@ -26,46 +25,84 @@ function initializeProfile() {
   setupModals();
 }
 
+function displaySessionMessages() {
+  const mainContent = document.querySelector(".main-content");
+
+  if (mainContent) {
+    const successMessage = mainContent.getAttribute("data-success-message");
+    const errorMessage = mainContent.getAttribute("data-error-message");
+
+    if (successMessage && typeof showToast === "function") {
+      showToast(successMessage, "success");
+    }
+
+    if (errorMessage && typeof showToast === "function") {
+      showToast(errorMessage, "error");
+    }
+  }
+}
+
 function setupTabs(isSeller) {
   const tabLinks = document.querySelectorAll(".tab-link");
   const tabContentPanels = document.querySelectorAll(".tab-content-panel");
+
+  function switchToTab(targetTab) {
+    tabLinks.forEach((item) => item.classList.remove("active"));
+    tabContentPanels.forEach((panel) => panel.classList.remove("active"));
+
+    const targetLink = document.querySelector(`[data-tab="${targetTab}"]`);
+    const targetPanel = document.getElementById(targetTab);
+
+    if (targetLink && targetPanel) {
+      targetLink.classList.add("active");
+      targetPanel.classList.add("active");
+
+      window.history.replaceState(null, null, `#${targetTab}`);
+    }
+
+    if (targetTab === "store" && isSeller) {
+      const editorElement = document.getElementById("store-description-editor");
+
+      if (editorElement && typeof initRichTextEditor === "function") {
+        if (!storeQuillEditor && !editorElement.classList.contains("ql-container")) {
+          storeQuillEditor = initRichTextEditor("store-description-editor", {
+            placeholder: "Enter your store description...",
+          });
+
+          const storeDescriptionTextarea = document.getElementById("store-description-textarea");
+          const initialContent = storeDescriptionTextarea.value;
+          if (initialContent) {
+            storeQuillEditor.root.innerHTML = initialContent;
+          }
+
+          storeQuillEditor.on("text-change", function () {
+            storeDescriptionTextarea.value = storeQuillEditor.root.innerHTML;
+          });
+        } else if (!storeQuillEditor && editorElement.querySelector(".ql-editor")) {
+          storeQuillEditor = editorElement.__quill;
+        }
+      }
+    }
+  }
 
   tabLinks.forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       const targetTab = link.getAttribute("data-tab");
-      tabLinks.forEach((item) => item.classList.remove("active"));
-      tabContentPanels.forEach((panel) => panel.classList.remove("active"));
-      link.classList.add("active");
-      document.getElementById(targetTab).classList.add("active");
-
-      // Initialize Quill when store tab is opened (same pattern as register.js step 3)
-      if (targetTab === "store-panel" && isSeller) {
-        const editorElement = document.getElementById("store-description-editor");
-
-        if (editorElement && typeof initRichTextEditor === "function") {
-          if (!storeQuillEditor && !editorElement.classList.contains("ql-container")) {
-            storeQuillEditor = initRichTextEditor("store-description-editor", {
-              placeholder: "Enter your store description...",
-            });
-
-            // Set initial content from textarea
-            const storeDescriptionTextarea = document.getElementById("store-description-textarea");
-            const initialContent = storeDescriptionTextarea.value;
-            if (initialContent) {
-              storeQuillEditor.root.innerHTML = initialContent;
-            }
-
-            // Sync Quill content to hidden textarea
-            storeQuillEditor.on("text-change", function () {
-              storeDescriptionTextarea.value = storeQuillEditor.root.innerHTML;
-            });
-          } else if (!storeQuillEditor && editorElement.querySelector(".ql-editor")) {
-            storeQuillEditor = editorElement.__quill;
-          }
-        }
-      }
+      switchToTab(targetTab);
     });
+  });
+
+  const hash = window.location.hash.substring(1);
+  if (hash && document.getElementById(hash)) {
+    switchToTab(hash);
+  }
+
+  window.addEventListener('hashchange', function() {
+    const newHash = window.location.hash.substring(1);
+    if (newHash && document.getElementById(newHash)) {
+      switchToTab(newHash);
+    }
   });
 }
 
@@ -158,7 +195,6 @@ function setupProfileForm() {
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      profileFormData = new FormData(form);
       openProfileConfirmModal();
     });
   }
@@ -182,7 +218,6 @@ function setupPasswordForm() {
         return;
       }
 
-      passwordFormData = new FormData(form);
       openPasswordConfirmModal();
     });
   }
@@ -196,12 +231,11 @@ function submitProfileUpdate() {
 
 function submitPasswordUpdate() {
   const form = document.getElementById("password-form");
+  const isSeller = document.getElementById("store-panel") !== null;
 
-  // For seller, need to add personal info fields to password update
   if (isSeller) {
     const personalForm = document.getElementById("profile-form");
     if (personalForm) {
-      // Create hidden inputs for personal info
       const fullNameInput = document.createElement("input");
       fullNameInput.type = "hidden";
       fullNameInput.name = "full_name";
@@ -217,6 +251,20 @@ function submitPasswordUpdate() {
   }
 
   closePasswordConfirmModal();
+  form.submit();
+}
+
+function submitStoreUpdate() {
+  const form = document.getElementById("store-form");
+
+  if (croppedLogoFile) {
+    const logoInput = document.getElementById("store-logo");
+    const dt = new DataTransfer();
+    dt.items.add(croppedLogoFile);
+    logoInput.files = dt.files;
+  }
+
+  closeStoreConfirmModal();
   form.submit();
 }
 
@@ -243,6 +291,20 @@ function openPasswordConfirmModal() {
 
 function closePasswordConfirmModal() {
   const modal = document.getElementById("password-confirm-modal");
+  if (modal) {
+    modal.classList.remove("show");
+  }
+}
+
+function openStoreConfirmModal() {
+  const modal = document.getElementById("store-confirm-modal");
+  if (modal) {
+    modal.classList.add("show");
+  }
+}
+
+function closeStoreConfirmModal() {
+  const modal = document.getElementById("store-confirm-modal");
   if (modal) {
     modal.classList.remove("show");
   }
@@ -292,33 +354,50 @@ function setupModals() {
       }
     });
   }
+
+  const storeModal = document.getElementById("store-confirm-modal");
+  const closeStoreBtn = document.getElementById("close-store-modal");
+  const cancelStoreBtn = document.getElementById("cancel-store-update");
+  const confirmStoreBtn = document.getElementById("confirm-store-update");
+
+  if (closeStoreBtn) {
+    closeStoreBtn.addEventListener("click", closeStoreConfirmModal);
+  }
+  if (cancelStoreBtn) {
+    cancelStoreBtn.addEventListener("click", closeStoreConfirmModal);
+  }
+  if (confirmStoreBtn) {
+    confirmStoreBtn.addEventListener("click", submitStoreUpdate);
+  }
+  if (storeModal) {
+    storeModal.addEventListener("click", function (e) {
+      if (e.target === storeModal) {
+        closeStoreConfirmModal();
+      }
+    });
+  }
 }
 
 function setupSellerFeatures() {
   initializeImageCropper();
   setupLogoUpload();
   setupStoreForm();
-
-  // Don't initialize on page load - wait for tab to be clicked
-  // The setupTabs() function will handle initialization when store tab is opened
 }
 
 function initializeImageCropper() {
   logoCropper = new ImageCropper({
     targetWidth: 400,
     targetHeight: 400,
-    aspectRatio: 1, // Square
+    aspectRatio: 1,
     onSave: (file, dataUrl) => {
       croppedLogoFile = file;
       document.getElementById("croppedLogoData").value = dataUrl;
 
-      // Update logo preview
       const logoPreviewImg = document.getElementById("logoPreviewImg");
       if (logoPreviewImg) {
         logoPreviewImg.src = dataUrl;
       }
 
-      // Update button text
       const editBtn = document.getElementById("btnEditLogo");
       if (editBtn) {
         editBtn.textContent = "Change Logo";
@@ -328,7 +407,6 @@ function initializeImageCropper() {
       showToast('Logo cropped successfully. Click "Update Store" to save.', "success");
     },
     onCancel: () => {
-      // Remove logo - reset to placeholder
       const logoPreviewImg = document.getElementById("logoPreviewImg");
       if (logoPreviewImg) {
         logoPreviewImg.src = "/assets/logo-placeholder.png";
@@ -345,13 +423,12 @@ function initializeImageCropper() {
       showToast('Logo will be removed. Click "Update Store" to save changes.', "info");
     },
     onClose: () => {
-      // Just close without doing anything
     },
   });
 }
 
 function setupLogoUpload() {
-  // Edit logo button
+
   const editLogoBtn = document.getElementById("btnEditLogo");
   if (editLogoBtn) {
     editLogoBtn.addEventListener("click", function () {
@@ -359,7 +436,6 @@ function setupLogoUpload() {
     });
   }
 
-  // Handle file selection
   const storeLogoInput = document.getElementById("store-logo");
   if (storeLogoInput) {
     storeLogoInput.addEventListener("change", function (e) {
@@ -367,7 +443,6 @@ function setupLogoUpload() {
       if (file && logoCropper) {
         logoCropper.open(file);
       }
-      // Reset the input so the same file can be selected again
       e.target.value = "";
     });
   }
@@ -378,17 +453,7 @@ function setupStoreForm() {
   if (storeForm) {
     storeForm.addEventListener("submit", function (e) {
       e.preventDefault();
-
-      // Add cropped logo file if exists
-      if (croppedLogoFile) {
-        const logoInput = document.getElementById("store-logo");
-        const dt = new DataTransfer();
-        dt.items.add(croppedLogoFile);
-        logoInput.files = dt.files;
-      }
-
-      // Form will submit normally
-      this.submit();
+      openStoreConfirmModal();
     });
   }
 }

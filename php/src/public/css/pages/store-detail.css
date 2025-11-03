@@ -24,16 +24,20 @@
   margin-bottom: var(--spacing-xl);
 }
 
-.store-description h3 {
+.store-description h2 {
   margin-bottom: 16px;
+  font-size: 1.75rem;
 }
 
 .all-products {
   margin: var(--spacing-xl) 0 var(--spacing-xl) 0;
+  font-size: 1.75rem;
 }
 
 .filter-title {
   margin-bottom: var(--spacing-sm);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
 }
 
 .store-content-wrapper {

@@ -39,7 +39,7 @@ function handleLoginSubmit(e) {
 
   const formData = new FormData(form);
 
-  ajax("/login", {
+  ajax("/api/login", {
     method: "POST",
     body: formData,
     onSuccess: function (data) {

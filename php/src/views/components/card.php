@@ -31,7 +31,7 @@ $remainingCount = count($cardCategories) - 1;
             >
         </div>
         <div class="product-info">
-            <h3 class="product-name"><?= $productName ?></h3>
+            <h2 class="product-name"><?= $productName ?></h2>
             <p class="product-price">Rp <?= $productPrice ?></p>
 
             <div class="product-meta">

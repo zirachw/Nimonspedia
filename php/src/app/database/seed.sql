@@ -9,13 +9,13 @@ INSERT INTO categories (name) VALUES
 -- Seed Users (password: <user>@ITB1920)
 INSERT INTO users (email, password, full_name, address, role, balance) VALUES
 ('salman@wbd.com', '$2y$10$hJafe7PQAuz.v9gICtwOt.utP23vQYch0l3pkWoxCfyUfDWc6UYlS', 'salman', 'Jl. Asia Afrika No. 5, Bandung', 'SELLER', 0),
-('razi@wbd.com', '$2y$10$hJafe7PQAuz.v9gICtwOt.utP23vQYch0l3pkWoxCfyUfDWc6UYlS', 'razi', 'Jl. Sekeloa Tengah, Bandung', 'SELLER', 0),
+('razi@wbd.com', '$2y$10$nC.5fr2WzC8hmwf4K3QvvOU.YCbsfeH8toyz2MXXPGNeIeJ7H4ppe', 'razi', 'Jl. Sekeloa Tengah, Bandung', 'SELLER', 0),
 ('aram@wbd.com', '$2y$10$XPVgacZDj7PZwEK6pYrb6.Pfyy4PPYlrenBdeepXO520YHOmnRUSa', 'aram', 'Jl. Thamrin No. 15, Jakarta', 'BUYER', 100000000);
 
 -- Seed Stores
 INSERT INTO stores (user_id, name, description, logo, balance) VALUES
-(1, 'TechMart', '<p>Your one-stop shop for all electronic needs. We sell laptops, smartphones, and accessories.</p>', '/uploads/logos/store_6903a1ff1249e_1761845759.jpg', 10000000),
-(2, 'StyleHub', '<p>Premium fashion store offering trendy <b>clothing and accessories</b> for men and women.</p>', '/uploads/logos/store_6903a1ff1249e_1761845759.jpg', 5000000);
+(1, 'TechMart', '<p>Your one-stop shop for all electronic needs. We sell laptops, smartphones, and accessories.</p>', '/uploads/logos/store_69074bc942c30_1762085833.jpg', 10000000),
+(2, 'StyleHub', '<p>Premium fashion store offering trendy <b>clothing and accessories</b> for men and women.</p>', '/uploads/logos/store_69034838acd3b_1761822776.jpg', 5000000);
 
 -- Seed Products
 INSERT INTO products (store_id, name, description, price, stock, image_path) VALUES

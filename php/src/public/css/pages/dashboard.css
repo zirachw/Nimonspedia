@@ -51,6 +51,11 @@
     min-width: 0;
 }
 
+.performance-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0.5rem 0 0 0;
+}
 
 .warning-text {
     color: #ffc107;
@@ -92,6 +97,11 @@
     font-size: 2.5rem;
 }
 
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0;
+}
 
 .stat-card.pending {
     border-left: 4px solid #ffc107;
@@ -121,15 +131,15 @@
 
 .action-buttons-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(4, 1fr);
     gap: 1.5rem;
 }
 
 .action-btn {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
-    padding: 1.5rem;
+    gap: 1rem;
+    padding: 1.25rem;
     background: white;
     border: 2px solid #dee2e6;
     border-radius: 12px;
@@ -141,29 +151,38 @@
 .action-btn:hover {
     transform: translateY(-4px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-}
-
-.action-btn-icon {
-    font-size: 3rem;
-    flex-shrink: 0;
-    width: 60px;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background: #f8f9fa;
-}
-
-
-.action-btn:hover {
     border-color: #20a03e;
     background: #f0f7ff;
 }
 
 .action-btn-icon {
+    font-size: 1.75rem;
+    flex-shrink: 0;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
     background: linear-gradient(135deg, #2cb34b 0%, #20a03e 100%);
     color: white;
+}
+
+.action-btn-content p {
+    font-size: 0.75rem;
+    margin: 0;
+    color: #6c757d;
+}
+
+.action-btn-content p.action-btn-title {
+    font-size: 18px;
+    font-weight: var(--font-weight-bold);
+    margin: 0 0 0.25rem 0;
+    color: inherit;
+}
+
+.action-btn-content p:last-child {
+    margin-top: 0.25rem;
 }
 
 
@@ -185,10 +204,18 @@
     .performance-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .action-buttons-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media (max-width: 640px) {
     .performance-grid {
         grid-template-columns: 1fr;
+    }
+
+    .action-buttons-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 }

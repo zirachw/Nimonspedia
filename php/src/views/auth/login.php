@@ -24,7 +24,7 @@ require_once __DIR__ . '/../components/head.php';
                 </div>
             <?php endif; ?>
 
-            <form id="login-form" action="/login" method="POST" novalidate>
+            <form id="login-form" action="/api/login" method="POST" novalidate>
                 <div class="form-group">
                     <label for="email">Email</label>
                     <input

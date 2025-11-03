@@ -2,10 +2,6 @@
 .env
 .env.local
 
-# Uploaded files (user generated content)
-php/src/public/uploads/*
-!php/src/public/uploads/products/
-
 # Logs
 php/src/storage/logs/*.log
 
