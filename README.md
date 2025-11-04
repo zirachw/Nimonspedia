@@ -4,10 +4,14 @@
 An E-Commerce Platform engineered as a sophisticated and integrated e-commerce ecosystem. It is designed as a suave online storefront to facilitate the commercial exchange between merchants and their clienteles through a dedicated web accessible through your browser.
 
 # TABLE OF CONTENT
-1. [Requirements](#requirements)
-2. [Setup](#setup)
-3. [Pages](#pages)
-4. [Contributors](#Contributors)
+- [NIMONSPEDIA](#nimonspedia)
+- [TABLE OF CONTENT](#table-of-content)
+- [Requirements](#requirements)
+- [Setup](#setup)
+- [Pages](#pages)
+  - [Buyer](#buyer)
+  - [Seller](#seller)
+- [Contributors](#contributors)
 
 # Requirements
 - Docker 28.x
@@ -34,66 +38,65 @@ localhost:8080
 # Pages
 **Login Page**
 
-<img src="docs/images/image_2025-11-02_204544232.png">
+<img src="docs/pages/login.png">
 
 **Register Page**
 
-<img src="docs/images/image_2025-11-02_205520184.png">
-<img src="docs/images/image_2025-11-02_205527978.png">
-<img src="docs/images/image_2025-11-02_205612960.png">
+<img src="docs/pages/register-1.png">
+<img src="docs/pages/register-2.png">
+<img src="docs/pages/register-3.png">
 
 ## Buyer
 
 **Homepage**
-<img src="docs/images/image_2025-11-02_204730461.png">
+<img src="docs/pages/home.png">
 
 **Top-up**
-<img src="docs/images/image_2025-11-02_204748477.png">
+<img src="docs/pages/buyer/topup.png">
 
 **Product Detail**
-<img src="docs/images/image_2025-11-02_210220541.png">
+<img src="docs/pages/product-detail.png">
 
 **Store Detail**
-<img src="docs/images/image_2025-11-02_211822752.png">
+<img src="docs/pages/store-detail.png">
 
 **Cart**
-<img src="docs/images/image_2025-11-02_204825072.png">
+<img src="docs/pages/buyer/cart.png">
 
 **Checkout**
-<img src="docs/images/image_2025-11-02_204857298.png">
+<img src="docs/pages/buyer/checkout.png">
 
 **Order History**
-<img src="docs/images/image_2025-11-02_204919997.png">
+<img src="docs/pages/buyer/orders.png">
 
-**Order History**
-<img src="docs/images/image_2025-11-02_205336291.png">
+**Order Detail**
+<img src="docs/pages/buyer/order-detail.png">
 
 **Profile**
-<img src="docs/images/image_2025-11-02_204947671.png">
+<img src="docs/pages/buyer/profile.png">
 
 ## Seller
 
 **Dashboard**
-<img src="docs/images/image_2025-11-02_205035294.png">
+<img src="docs/pages/seller/dashboard.png">
 
 **Product Management**
-<img src="docs/images/image_2025-11-02_205054303.png">
+<img src="docs/pages/seller/product-management.png">
 
 **Add New Product**
-<img src="docs/images/image_2025-11-02_205111019.png">
+<img src="docs/pages/seller/add.png">
 
 **Edit Product**
-<img src="docs/images/image_2025-11-02_205130872.png">
+<img src="docs/pages/seller/edit.png">
 
 **Order Management**
-<img src="docs/images/image_2025-11-02_205149620.png">
+<img src="docs/pages/seller/orders.png">
 
 **Order Detail**
-<img src="docs/images/image_2025-11-02_205308546.png">
+<img src="docs/pages/seller/order-detail.png">
 
 **Profile**
-<img src="docs/images/image_2025-11-02_205215733.png">
-<img src="docs/images/image_2025-11-02_205248486.png">
+<img src="docs/pages/seller/profile.png">
 
 # Contributors
 |  Specification                   | Name                                             | NIM                          |
