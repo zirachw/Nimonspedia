@@ -48,7 +48,7 @@ require_once __DIR__ . '/components/navbar.php';
 
                 <!-- Personal Information Tab -->
                 <div class="tab-content-panel active" id="personal">
-                    <form id="profile-form" action="<?= $isSeller ? '/seller/profile/update' : '/profile/update' ?>" method="POST" class="profile-form">
+                    <form id="profile-form" action="<?= $isSeller ? '/api/seller/profile/update' : '/api/profile/update' ?>" method="POST" class="profile-form">
                         <div class="form-group">
                             <label for="full-name" class="form-label">Full Name</label>
                             <div class="form-input-group">
@@ -102,7 +102,7 @@ require_once __DIR__ . '/components/navbar.php';
 
                 <!-- Security Tab -->
                 <div class="tab-content-panel" id="security">
-                    <form id="password-form" action="<?= $isSeller ? '/seller/profile/update-password' : '/profile/update-password' ?>" method="POST" class="profile-form">
+                    <form id="password-form" action="<?= $isSeller ? '/api/seller/profile/update-password' : '/api/profile/update-password' ?>" method="POST" class="profile-form">
                         <div class="form-group">
                             <label for="old-password" class="form-label">Current Password</label>
                             <div class="password-input-wrapper">

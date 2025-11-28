@@ -273,7 +273,6 @@ class ProfileController extends Controller
             $updateData['logo'] = null;
         } else if (isset($_FILES['store_logo']) && $_FILES['store_logo']['error'] === UPLOAD_ERR_OK) {
             try {
-                require_once __DIR__ . '/../../utils/image.php';
                 $logoPath = uploadImage($_FILES['store_logo'], 'logos', 'logo_');
                 
                 if (!empty($store['logo'])) {

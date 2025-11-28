@@ -125,7 +125,7 @@ class CategorySelector {
         }
 
         let html = categories.map(cat => `
-            <div class="category-suggestion-item" data-id="${cat.id}" data-name="${this.escapeHtml(cat.name)}">
+            <div class="category-suggestion-item" data-id="${cat.id}" data-name="${escapeHtml(cat.name)}">
                 ${this.highlightMatch(cat.name, query)}
             </div>`).join('');
 
@@ -135,9 +135,9 @@ class CategorySelector {
     }
 
     highlightMatch(text, query) {
-        if (!query) return this.escapeHtml(text);
+        if (!query) return escapeHtml(text);
         const regex = new RegExp(`(${this.escapeRegex(query)})`, 'gi');
-        return this.escapeHtml(text).replace(regex, '<strong>$1</strong>');
+        return escapeHtml(text).replace(regex, '<strong>$1</strong>');
     }
 
     attachSuggestionListeners() {
@@ -186,7 +186,7 @@ class CategorySelector {
             const tag = document.createElement('div');
             tag.className = 'category-tag';
             tag.innerHTML = `
-                <span>${this.escapeHtml(category.name)}</span>
+                <span>${escapeHtml(category.name)}</span>
                 <button type="button" class="category-tag-remove" data-id="${category.id}">×</button>
             `;
 
