@@ -1,0 +1,376 @@
+-- -- manual data + 10,000+ automated products
+
+
+-- CREATE OR REPLACE FUNCTION random_text(min_length INT, max_length INT) RETURNS TEXT AS $$
+-- DECLARE
+--     result TEXT := '';
+--     possible_chars TEXT := 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ';
+--     text_length INT;
+-- BEGIN
+--     text_length := floor(random() * (max_length - min_length + 1) + min_length)::INT;
+--     FOR i IN 1..text_length LOOP
+--         result := result || substr(possible_chars, floor(random() * length(possible_chars) + 1)::INT, 1);
+--     END LOOP;
+--     RETURN result;
+-- END;
+-- $$ LANGUAGE plpgsql;
+
+
+-- CREATE OR REPLACE FUNCTION random_product_description() RETURNS TEXT AS $$
+-- DECLARE
+--     templates TEXT[] := ARRAY[
+--         '<p>' || random_text(100, 200) || '</p><h3>Key Features</h3><ul><li>' || random_text(20, 50) || '</li><li>' || random_text(20, 50) || '</li><li>' || random_text(20, 50) || '</li></ul>',
+--         '<p><strong>Premium Quality</strong> - ' || random_text(80, 150) || '</p><p>' || random_text(80, 150) || '</p>',
+--         '<h3>Description</h3><p>' || random_text(100, 200) || '</p><p><em>Perfect for ' || random_text(10, 30) || '</em></p>',
+--         '<p>' || random_text(80, 120) || '</p><ul><li><strong>Benefit 1:</strong> ' || random_text(20, 40) || '</li><li><strong>Benefit 2:</strong> ' || random_text(20, 40) || '</li></ul>'
+--     ];
+-- BEGIN
+--     RETURN templates[floor(random() * array_length(templates, 1) + 1)];
+-- END;
+-- $$ LANGUAGE plpgsql;
+
+
+-- INSERT INTO categories (name) VALUES
+-- ('Electronics'),
+-- ('Fashion'),
+-- ('Books'),
+-- ('Home & Living'),
+-- ('Sports & Outdoors'),
+-- ('Beauty & Health'),
+-- ('Toys & Games'),
+-- ('Automotive'),
+-- ('Food & Beverages'),
+-- ('Pet Supplies'),
+-- ('Office Supplies'),
+-- ('Garden & Outdoor'),
+-- ('Music & Instruments'),
+-- ('Baby & Kids'),
+-- ('Arts & Crafts'),
+-- ('Industrial & Scientific'),
+-- ('Collectibles & Antiques'),
+-- ('Jewelry & Watches'),
+-- ('Groceries'),
+-- ('Health & Wellness');
+
+
+-- -- (password: <user>@ITB1920)
+-- INSERT INTO users (email, password, full_name, address, role, balance) VALUES
+-- ('salman@wbd.com', '$2y$10$hJafe7PQAuz.v9gICtwOt.utP23vQYch0l3pkWoxCfyUfDWc6UYlS', 'salman', 'Jl. Asia Afrika No. 5, Bandung', 'SELLER', 0),
+-- ('razi@wbd.com', '$2y$10$nC.5fr2WzC8hmwf4K3QvvOU.YCbsfeH8toyz2MXXPGNeIeJ7H4ppe', 'razi', 'Jl. Sekeloa Tengah, Bandung', 'SELLER', 0),
+-- ('aram@wbd.com', '$2y$10$XPVgacZDj7PZwEK6pYrb6.Pfyy4PPYlrenBdeepXO520YHOmnRUSa', 'aram', 'Jl. Thamrin No. 15, Jakarta', 'BUYER', 100000000);
+
+-- -- (password: seller@ITB1920)
+-- INSERT INTO users (email, password, full_name, address, role, balance)
+-- SELECT
+--     'seller' || n || '@wbd.com',
+--     '$2y$10$SQp5Ltoac/cd3qGgEJuckufjPGbaAo.GRVClMZ/cowYO6a2PlaBny',
+--     'Seller ' || n,
+--     (ARRAY['Jl. Asia Afrika No. ', 'Jl. Dago No. ', 'Jl. Braga No. ', 'Jl. Merdeka No. ', 'Jl. Sudirman No. ', 'Jl. Thamrin No. ', 'Jl. Gatot Subroto No. ', 'Jl. Kebon Sirih No. '])[floor(random() * 8 + 1)] || floor(random() * 200 + 1) || ', ' ||
+--     (ARRAY['Jakarta', 'Bandung', 'Surabaya', 'Medan', 'Semarang'])[floor(random() * 5 + 1)],
+--     'SELLER',
+--     0
+-- FROM generate_series(1, 100) AS n;
+
+-- -- (password: buyer@ITB1920)
+-- INSERT INTO users (email, password, full_name, address, role, balance)
+-- SELECT
+--     'buyer' || n || '@wbd.com',
+--     '$2y$10$4GSXjlE0w0NSOCaxSoDi\eJpWTxfNvNbrHec8QnnVuOKmMT90CVSi',
+--     'Buyer ' || n,
+--     (ARRAY['Jl. Pahlawan No. ', 'Jl. Kartini No. ', 'Jl. Diponegoro No. ', 'Jl. Ahmad Yani No. ', 'Jl. Veteran No. '])[floor(random() * 5 + 1)] || floor(random() * 100 + 1) || ', ' ||
+--     (ARRAY['Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya'])[floor(random() * 4 + 1)],
+--     'BUYER',
+--     floor(random() * 50000000 + 10000000)
+-- FROM generate_series(1, 20) AS n;
+
+
+-- INSERT INTO stores (user_id, name, description, logo, balance) VALUES
+-- (1, 'TechMart', '<p>Your one-stop shop for all electronic needs. We sell laptops, smartphones, and accessories.</p>', '/uploads/logos/store_69074bc942c30_1762085833.jpg', 10000000),
+-- (2, 'StyleHub', '<p>Premium fashion store offering trendy <b>clothing and accessories</b> for men and women.</p>', '/uploads/logos/store_69034838acd3b_1761822776.jpg', 5000000);
+
+
+-- INSERT INTO stores (user_id, name, description, logo, balance)
+-- SELECT
+--     u.id,
+--     (ARRAY['Tech', 'Style', 'Book', 'Home', 'Sport', 'Beauty', 'Toy', 'Auto', 'Food', 'Pet', 'Office', 'Garden', 'Music', 'Baby', 'Art', 'Tool', 'Collect', 'Jewel', 'Grocery', 'Health', 'Digital', 'Fashion', 'Living'])[floor(random() * 23 + 1)] ||
+--     (ARRAY['Mart', 'Hub', 'Store', 'Shop', 'Center', 'Zone', 'World', 'Place'])[floor(random() * 8 + 1)] ||
+--     ' ' || (row_number() OVER ())::TEXT,
+--     '<p>' || random_text(100, 300) || '</p><p><strong>Quality products</strong> with excellent service.</p>',
+--     '/uploads/logos/store_' || md5(random()::text) || '.jpg',
+--     floor(random() * 20000000 + 5000000)
+-- FROM users u
+-- WHERE u.role = 'SELLER' AND u.id > 2
+-- ORDER BY u.id;
+
+
+-- -- (manual products)
+-- INSERT INTO products (store_id, name, description, price, stock, image_path) VALUES
+
+-- (1, 'Macbook Pro 14" M3', '<p>Latest Apple MacBook Pro with M3 chip, 16GB RAM, 512GB SSD. Perfect for professionals.</p>', 25000000, 15, '/uploads/products/1.jpg'),
+-- (1, 'ASUS ROG Strix G15', '<p>Gaming laptop with RTX 4060, AMD Ryzen 9, 16GB RAM. Dominate your games!</p>', 18000000, 10, '/uploads/products/2.jpg'),
+-- (1, 'Lenovo ThinkPad X1', '<p>Business ultrabook with Intel i7, 16GB RAM, lightweight and durable.</p>', 20000000, 8, '/uploads/products/3.jpg'),
+-- (1, 'iPhone 15 Pro Max', '<p>Apple flagship smartphone with A17 Pro chip, 256GB storage, titanium design.</p>', 22000000, 20, '/uploads/products/4.jpg'),
+-- (1, 'Samsung Galaxy S24 Ultra', '<p>Android flagship with S Pen, 200MP camera, 12GB RAM, 512GB storage.</p>', 19000000, 12, '/uploads/products/5.jpg'),
+-- (1, 'Dell XPS 13', '<p>Compact ultrabook with InfinityEdge display, Intel i5, 8GB RAM.</p>', 15000000, 5, '/uploads/products/6.jpg'),
+-- (1, 'Acer Swift 3', '<p>Affordable laptop for students and professionals, Intel i5, 8GB RAM.</p>', 8000000, 0, '/uploads/products/7.jpg'),
+-- (1, 'Sony WH-1000XM5', '<p>Premium noise-cancelling headphones with 30-hour battery life.</p>', 5000000, 25, '/uploads/products/8.jpg'),
+
+-- (2, 'Premium Cotton T-Shirt', '<p>Comfortable cotton t-shirt available in multiple colors. Perfect for casual wear.</p>', 150000, 50, '/uploads/products/9.jpg'),
+-- (2, 'Denim Jacket', '<p>Classic denim jacket with modern fit. <b>A wardrobe</b> essential.</p>', 450000, 20, '/uploads/products/10.jpg'),
+-- (2, 'Leather Sneakers', '<p>Genuine leather sneakers for men and women. Stylish and comfortable.</p>', 800000, 0, '/uploads/products/11.jpg'),
+-- (2, 'Backpack Canvas', '<p>Durable canvas backpack for daily commute or travel.</p>', 350000, 30, '/uploads/products/12.jpg');
+
+-- -- (randomly distributed products, 1-100 per store)
+-- DO $$
+-- DECLARE
+--     min_products_total INT := 10000;
+--     store_count INT;
+--     products_per_store INT;
+--     remaining_products INT;
+-- BEGIN
+--     SELECT COUNT(*) INTO store_count FROM stores;
+
+--     products_per_store := CEIL(min_products_total::DECIMAL / store_count);
+
+--     INSERT INTO products (store_id, name, description, price, stock, image_path)
+--     SELECT
+--         s.id,
+--         (ARRAY['Premium', 'Deluxe', 'Professional', 'Classic', 'Modern', 'Vintage', 'Ultra', 'Pro', 'Elite', 'Standard', 'Advanced', 'Basic'])[floor(random() * 12 + 1)] || ' ' ||
+--         (ARRAY['Product', 'Item', 'Goods', 'Article', 'Merchandise'])[floor(random() * 5 + 1)] || ' ' || ((s.id - 1) * 100 + n)::TEXT,
+--         random_product_description(),
+--         floor(random() * 49990000 + 10000)::DECIMAL(15, 2),
+--         floor(random() * 501),
+--         null
+--     FROM (SELECT id FROM stores WHERE id > 2) s
+--     CROSS JOIN generate_series(1, LEAST(floor(random() * 100 + 1)::INT, 100)) AS n;
+
+--     SELECT min_products_total - COUNT(*) INTO remaining_products FROM products WHERE id > 12;
+
+--     IF remaining_products > 0 THEN
+--         INSERT INTO products (store_id, name, description, price, stock, image_path)
+--         SELECT
+--             (SELECT id FROM stores WHERE id > 2 ORDER BY random() LIMIT 1),
+--             (ARRAY['Premium', 'Deluxe', 'Professional', 'Classic', 'Modern', 'Vintage', 'Ultra', 'Pro', 'Elite', 'Standard', 'Advanced', 'Basic'])[floor(random() * 12 + 1)] || ' ' ||
+--             (ARRAY['Product', 'Item', 'Goods', 'Article', 'Merchandise'])[floor(random() * 5 + 1)] || ' Extra ' || n,
+--             random_product_description(),
+--             floor(random() * 49990000 + 10000)::DECIMAL(15, 2),
+--             floor(random() * 501),
+--             null
+--         FROM generate_series(1, remaining_products) AS n;
+--     END IF;
+-- END $$;
+
+
+-- INSERT INTO category_items (product_id, category_id) VALUES
+-- -- Electronics products
+-- (1, 1),                    -- Macbook Pro: Electronics
+-- (2, 1), (2, 5),            -- ASUS ROG: Electronics, Sports & Outdoors (gaming)
+-- (3, 1),                    -- ThinkPad: Electronics
+-- (4, 1), (4, 2),            -- iPhone: Electronics, Fashion (accessory)
+-- (5, 1), (5, 2),            -- Galaxy: Electronics, Fashion (accessory)
+-- (6, 1),                    -- Dell XPS: Electronics
+-- (7, 1), (7, 3),            -- Acer Swift: Electronics, Books (student)
+-- (8, 1), (8, 2),            -- Sony Headphones: Electronics, Fashion (accessory)
+
+-- -- Fashion products
+-- (9, 2),                    -- T-Shirt: Fashion
+-- (10, 2), (10, 5),          -- Denim Jacket: Fashion, Sports & Outdoors
+-- (11, 2), (11, 5),          -- Leather Sneakers: Fashion, Sports & Outdoors
+-- (12, 2), (12, 3), (12, 5); -- Backpack: Fashion, Books (student), Sports & Outdoors
+
+
+-- -- (random 1-5 categories per product)
+-- WITH product_category_count AS (
+--     SELECT id, floor(random() * 5 + 1)::INT AS num_categories
+--     FROM products
+--     WHERE id > 12
+-- )
+-- INSERT INTO category_items (product_id, category_id)
+-- SELECT DISTINCT ON (p.id, c.category_num)
+--     p.id,
+--     floor(random() * 20 + 1)
+-- FROM product_category_count p
+-- CROSS JOIN generate_series(1, (SELECT MAX(num_categories) FROM product_category_count)) AS c(category_num)
+-- WHERE c.category_num <= p.num_categories
+-- ON CONFLICT (product_id, category_id) DO NOTHING;
+
+
+-- INSERT INTO product_synonyms (category_id, keyword, synonyms) VALUES
+
+-- (1, 'laptop', 'notebook,macbook,thinkpad,chromebook,ultrabook,asus,lenovo,acer,dell,hp,komputer'),
+-- (1, 'macbook', 'laptop,apple laptop,mac,macbook pro,macbook air,notebook'),
+-- (1, 'asus', 'laptop,notebook,rog,zenbook,vivobook,tuf,gaming laptop'),
+-- (1, 'lenovo', 'laptop,notebook,thinkpad,ideapad,yoga'),
+-- (1, 'dell', 'laptop,notebook,xps,inspiron,alienware'),
+-- (1, 'acer', 'laptop,notebook,swift,aspire,predator'),
+-- (1, 'smartphone', 'handphone,hp,phone,iphone,android,galaxy,xiaomi,oppo,vivo,samsung'),
+-- (1, 'iphone', 'smartphone,apple phone,ios,apple,handphone'),
+-- (1, 'samsung', 'smartphone,galaxy,android,handphone,hp'),
+-- (1, 'headphone', 'headset,earphone,audio,sony,bose,jbl'),
+-- (1, 'msi', 'laptop msi,notebook msi,gaming laptop,msi gaming,katana,stealth,titan'),
+-- (1, 'tablet', 'ipad,android tablet,tab,tablet pc,komputer tablet'),
+-- (1, 'speaker', 'bluetooth speaker,wireless speaker,portable speaker,audio speaker'),
+-- (1, 'smartwatch', 'jam tangan pintar,smart watch,wearable,fitness tracker'),
+-- (1, 'camera', 'kamera,dslr,mirrorless,action camera,digital camera'),
+-- (1, 'monitor', 'layar,display,screen,monitor gaming,monitor kerja'),
+-- (1, 'xiaomi', 'smartphone xiaomi,redmi,poco,mi,xiaomi phone'),
+-- (1, 'oppo', 'smartphone oppo,oppo phone,reno,find,oppo a'),
+-- (1, 'vivo', 'smartphone vivo,vivo phone,vivo v,vivo y,vivo x'),
+-- (1, 'realme', 'smartphone realme,realme phone'),
+-- (2, 'shirt', 't-shirt,tshirt,kaos,baju,pakaian,clothing'),
+-- (2, 'jacket', 'jaket,coat,outerwear,denim,jeans'),
+-- (2, 'shoes', 'sepatu,sneakers,footwear,boots'),
+-- (2, 'bag', 'tas,backpack,ransel,sling bag'),
+-- (2, 'dress', 'gaun,dress wanita,long dress,mini dress,midi dress,maxi dress'),
+-- (2, 'pants', 'celana,jeans,trousers,slacks,celana panjang,celana pendek,chino'),
+-- (2, 'watch', 'jam tangan,wristwatch,timepiece,arloji'),
+-- (2, 'hat', 'topi,cap,beanie,snapback,bucket hat,fedora'),
+-- (2, 'belt', 'ikat pinggang,sabuk,belt kulit,belt pria,belt wanita'),
+-- (2, 'socks', 'kaos kaki,stocking,socks pria,socks wanita'),
+-- (2, 'scarf', 'syal,shawl,pashmina,hijab'),
+-- (2, 'sunglasses', 'kacamata hitam,kacamata,shades,eyewear'),
+-- (3, 'book', 'buku,novel,textbook,ebook,hardcover,paperback'),
+-- (3, 'novel', 'fiction,story book,cerita,roman,novel terjemahan'),
+-- (3, 'textbook', 'buku pelajaran,buku kuliah,academic book,reference book'),
+-- (3, 'comic', 'komik,manga,graphic novel,manhwa,webtoon'),
+-- (3, 'magazine', 'majalah,tabloid,periodical'),
+-- (3, 'children book', 'buku anak,story book,fairy tale,dongeng'),
+-- (4, 'furniture', 'mebel,perabot,furnitur,home furniture'),
+-- (4, 'sofa', 'couch,kursi,seating,sofa bed'),
+-- (4, 'table', 'meja,desk,dining table,coffee table,study table'),
+-- (4, 'chair', 'kursi,seating,office chair,dining chair'),
+-- (4, 'bed', 'tempat tidur,kasur,mattress,spring bed'),
+-- (4, 'lamp', 'lampu,lighting,table lamp,floor lamp,ceiling lamp'),
+-- (4, 'curtain', 'gorden,tirai,window curtain,blind'),
+-- (4, 'carpet', 'karpet,rug,mat,floor mat'),
+-- (4, 'pillow', 'bantal,cushion,throw pillow'),
+-- (4, 'blanket', 'selimut,comforter,duvet,bed cover'),
+-- (5, 'bicycle', 'sepeda,bike,mountain bike,road bike,bmx'),
+-- (5, 'treadmill', 'alat lari,running machine,fitness equipment'),
+-- (5, 'dumbbell', 'beban,barbel,weight,fitness weight'),
+-- (5, 'yoga mat', 'matras yoga,exercise mat,fitness mat'),
+-- (5, 'tennis racket', 'raket tenis,racquet,tennis equipment'),
+-- (5, 'soccer ball', 'bola sepak,football,bola kaki'),
+-- (5, 'basketball', 'bola basket,basket ball'),
+-- (5, 'camping tent', 'tenda,outdoor tent,camping gear'),
+-- (5, 'backpack hiking', 'tas gunung,carrier,ransel gunung,outdoor backpack'),
+-- (6, 'skincare', 'perawatan kulit,beauty care,facial care,kecantikan'),
+-- (6, 'makeup', 'cosmetic,kosmetik,beauty product,riasan'),
+-- (6, 'perfume', 'parfum,fragrance,eau de toilette,eau de parfum'),
+-- (6, 'shampoo', 'sampo,hair wash,hair care,perawatan rambut'),
+-- (6, 'soap', 'sabun,body wash,shower gel,sabun mandi'),
+-- (6, 'lotion', 'body lotion,moisturizer,krim,cream'),
+-- (6, 'sunscreen', 'sunblock,tabir surya,sun protection'),
+-- (6, 'vitamin', 'supplement,multivitamin,suplemen,health supplement'),
+-- (6, 'mask', 'masker,face mask,sheet mask,masker wajah'),
+-- (7, 'toy', 'mainan,plaything,kids toy,mainan anak'),
+-- (7, 'doll', 'boneka,action figure,figurine'),
+-- (7, 'lego', 'building blocks,block,konstruksi,mainan susun'),
+-- (7, 'puzzle', 'jigsaw,brain teaser,permainan puzzle'),
+-- (7, 'board game', 'permainan papan,card game,family game'),
+-- (7, 'robot', 'robot mainan,rc robot,robot toy'),
+-- (7, 'car toy', 'mobil mainan,die cast,remote control car,rc car'),
+-- (8, 'car', 'mobil,automobile,vehicle,kendaraan'),
+-- (8, 'motorcycle', 'motor,sepeda motor,bike,motorbike'),
+-- (8, 'tire', 'ban,wheel,velg,roda'),
+-- (8, 'car battery', 'aki mobil,accu,battery'),
+-- (8, 'motor oil', 'oli,engine oil,pelumas'),
+-- (8, 'car accessories', 'aksesoris mobil,car parts,spare part'),
+-- (8, 'helmet', 'helm,motorcycle helmet,safety helmet'),
+-- (9, 'snack', 'makanan ringan,cemilan,chips,keripik'),
+-- (9, 'coffee', 'kopi,coffee beans,kopi bubuk,instant coffee'),
+-- (9, 'tea', 'teh,tea bags,herbal tea'),
+-- (9, 'chocolate', 'cokelat,coklat,candy,permen'),
+-- (9, 'instant noodle', 'mie instan,ramen,noodle'),
+-- (9, 'drink', 'minuman,beverage,soft drink'),
+-- (9, 'juice', 'jus,fruit juice,minuman buah'),
+-- (10, 'pet food', 'makanan hewan,dog food,cat food,pakan'),
+-- (10, 'cat litter', 'pasir kucing,litter box,toilet kucing'),
+-- (10, 'pet toy', 'mainan hewan,dog toy,cat toy'),
+-- (10, 'pet cage', 'kandang,cage,pet house,rumah hewan'),
+-- (10, 'aquarium', 'akuarium,fish tank,tank ikan'),
+-- (11, 'pen', 'pulpen,ballpoint,writing instrument,alat tulis'),
+-- (11, 'pencil', 'pensil,mechanical pencil,pensil mekanik'),
+-- (11, 'notebook', 'buku tulis,buku catatan,notes,memo book'),
+-- (11, 'paper', 'kertas,printing paper,hvs,copy paper'),
+-- (11, 'stapler', 'staples,hekter,jepitan kertas'),
+-- (11, 'file folder', 'map,ordner,binder,penyimpan dokumen'),
+-- (11, 'desk organizer', 'tempat alat tulis,organizer,desk tidy'),
+-- (12, 'plant', 'tanaman,tumbuhan,houseplant,indoor plant'),
+-- (12, 'flower pot', 'pot bunga,planter,vas bunga'),
+-- (12, 'garden tool', 'alat kebun,gardening tools,sekop,cangkul'),
+-- (12, 'fertilizer', 'pupuk,plant food,kompos'),
+-- (12, 'garden hose', 'selang air,water hose,selang taman'),
+-- (13, 'guitar', 'gitar,acoustic guitar,electric guitar,bass guitar'),
+-- (13, 'keyboard', 'piano,synthesizer,digital piano,organ'),
+-- (13, 'drum', 'drum set,percussion,alat musik perkusi'),
+-- (13, 'ukulele', 'ukelele,gitar kecil'),
+-- (13, 'microphone', 'mikrofon,mic,audio mic'),
+-- (14, 'stroller', 'kereta dorong,baby carriage,pram'),
+-- (14, 'baby chair', 'kursi bayi,high chair,feeding chair'),
+-- (14, 'diaper', 'popok,pampers,disposable diaper'),
+-- (14, 'baby bottle', 'botol susu,feeding bottle,dot'),
+-- (14, 'baby clothes', 'baju bayi,baby wear,pakaian bayi'),
+-- (15, 'paint', 'cat,acrylic paint,watercolor,oil paint'),
+-- (15, 'brush', 'kuas,paint brush,art brush'),
+-- (15, 'canvas', 'kanvas,painting canvas,media lukis'),
+-- (15, 'craft supplies', 'bahan kerajinan,art supplies,alat craft'),
+-- (15, 'coloring book', 'buku mewarnai,adult coloring book'),
+-- (16, 'tool', 'alat,peralatan,hand tool,power tool'),
+-- (16, 'drill', 'bor,electric drill,cordless drill'),
+-- (16, 'saw', 'gergaji,circular saw,jigsaw'),
+-- (16, 'measuring tape', 'meteran,tape measure,ruler'),
+-- (16, 'safety equipment', 'alat keselamatan,ppe,safety gear'),
+-- (17, 'collectible', 'koleksi,collection,antique,barang antik'),
+-- (17, 'coin', 'koin,coin collection,numismatic'),
+-- (17, 'stamp', 'perangko,stamp collection,philatelic'),
+-- (17, 'vintage', 'antik,retro,klasik,barang lawas'),
+-- (18, 'ring', 'cincin,wedding ring,engagement ring'),
+-- (18, 'necklace', 'kalung,pendant,chain necklace'),
+-- (18, 'bracelet', 'gelang,bangle,wristband'),
+-- (18, 'earring', 'anting,ear stud,drop earring'),
+-- (18, 'gold', 'emas,gold jewelry,perhiasan emas'),
+-- (19, 'rice', 'beras,nasi,grain'),
+-- (19, 'cooking oil', 'minyak goreng,vegetable oil,olive oil'),
+-- (19, 'sugar', 'gula,sweetener,gula pasir'),
+-- (19, 'salt', 'garam,table salt,sea salt'),
+-- (19, 'flour', 'tepung,wheat flour,all purpose flour'),
+-- (20, 'medicine', 'obat,medication,pharmaceutical,farmasi'),
+-- (20, 'supplement', 'suplemen,vitamin,health supplement'),
+-- (20, 'first aid', 'p3k,medical kit,emergency kit'),
+-- (20, 'thermometer', 'termometer,temperature gauge'),
+-- (20, 'blood pressure monitor', 'tensi,sphygmomanometer,alat ukur tekanan darah');
+
+-- -- update sequences
+-- SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT MAX(id) FROM users));
+-- SELECT setval(pg_get_serial_sequence('stores', 'id'), (SELECT MAX(id) FROM stores));
+-- SELECT setval(pg_get_serial_sequence('products', 'id'), (SELECT MAX(id) FROM products));
+-- SELECT setval(pg_get_serial_sequence('categories', 'id'), (SELECT MAX(id) FROM categories));
+-- SELECT setval(pg_get_serial_sequence('category_items', 'id'), (SELECT MAX(id) FROM category_items));
+-- SELECT setval(pg_get_serial_sequence('product_synonyms', 'id'), (SELECT MAX(id) FROM product_synonyms));
+
+-- -- summary
+-- DO $$
+-- DECLARE
+--     user_count INTEGER;
+--     store_count INTEGER;
+--     product_count INTEGER;
+--     category_count INTEGER;
+--     synonym_count INTEGER;
+-- BEGIN
+--     SELECT COUNT(*) INTO user_count FROM users;
+--     SELECT COUNT(*) INTO store_count FROM stores;
+--     SELECT COUNT(*) INTO product_count FROM products;
+--     SELECT COUNT(*) INTO category_count FROM categories;
+--     SELECT COUNT(*) INTO synonym_count FROM product_synonyms;
+
+--     RAISE NOTICE '============================================================';
+--     RAISE NOTICE 'STRESS TEST SEEDING COMPLETED';
+--     RAISE NOTICE '============================================================';
+--     RAISE NOTICE 'Total Users: %', user_count;
+--     RAISE NOTICE 'Total Stores: %', store_count;
+--     RAISE NOTICE 'Total Products: %', product_count;
+--     RAISE NOTICE 'Total Categories: %', category_count;
+--     RAISE NOTICE 'Total Product Synonyms: %', synonym_count;
+--     RAISE NOTICE '============================================================';
+-- END $$;
