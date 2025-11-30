@@ -1,36 +1,104 @@
 services:
-  php:
+  nginx:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: nimonspedia-php
+      dockerfile: nginx/Dockerfile
     ports:
-      - "8080:80"
+      - "80:80"              # Public-facing port
+    volumes:
+      - ./php/src:/var/www/html:ro
+    depends_on:
+      php:
+        condition: service_healthy
+      node:
+        condition: service_healthy
+    networks:
+      - nimonspedia-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost"]
+      interval: 30s
+
+  php:
+    build:
+      context: ./php         # Separate context
+      dockerfile: Dockerfile
+    expose:
+      - "9000"               # Internal only (via Nginx)
     volumes:
       - ./php/src:/var/www/html
       - ./php/php.ini:/usr/local/etc/php/conf.d/custom.ini
     env_file: .env
     depends_on:
-      - db
- 
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nimonspedia-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "php-fpm -t || exit 1"]
+
+  node:
+    build:
+      context: ./node        # Separate context
+      dockerfile: Dockerfile
+    expose:
+      - "3000"               # Internal only (via Nginx)
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nimonspedia-network
+    restart: unless-stopped
+
   db:
     image: postgres:16-alpine
-    container_name: nimonspedia-db
     ports:
       - "5432:5432"
     env_file: .env
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./php/src/app/database:/docker-entrypoint-initdb.d
+    networks:
+      - nimonspedia-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"               # Internal only
+    volumes:
+      - redis-data:/data
+    networks:
+      - nimonspedia-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
 
   pgadmin:
     image: dpage/pgadmin4
-    container_name: nimonspedia-pgadmin
     ports:
-      - "5050:80" # Expose pgAdmin on port 5050
+      - "5050:80"
     env_file: .env
     depends_on:
       - db
+    networks:
+      - nimonspedia-network
 
 volumes:
   postgres-data:
+  redis-data:
+
+networks:
+  nimonspedia-network:
+    driver: bridge
