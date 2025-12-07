@@ -32,7 +32,7 @@ export function initializeWebSocket(httpServer: HTTPServer): Server<{}, {}, {}, 
   });
 
   // Session authentication middleware
-  io.use(async (socket, next) => {
+  const sessionMiddleware = async (socket: Socket, next: (err?: Error) => void) => {
     try {
       // Extract session ID from cookie
       const cookieHeader = socket.handshake.headers.cookie;
@@ -81,7 +81,10 @@ export function initializeWebSocket(httpServer: HTTPServer): Server<{}, {}, {}, 
       console.error("WebSocket authentication error:", error);
       next(new Error("Authentication failed"));
     }
-  });
+  };
+
+  // Apply middleware to main namespace
+  io.use(sessionMiddleware);
 
   // Connection event
   io.on("connection", (socket: Socket) => {
@@ -139,8 +142,44 @@ export function initializeWebSocket(httpServer: HTTPServer): Server<{}, {}, {}, 
 function setupAuctionNamespace(io: Server): void {
   const auctionNamespace = io.of("/auction");
 
+  // Apply session middleware to auction namespace
+  auctionNamespace.use(async (socket, next) => {
+    try {
+      const cookieHeader = socket.handshake.headers.cookie;
+      if (!cookieHeader) return next(new Error("No session cookie found"));
+
+      const sessionCookie = cookieHeader
+        .split(";")
+        .find((c) => c.trim().startsWith("nimonspedia_session="));
+
+      if (!sessionCookie) return next(new Error("Session cookie not found"));
+
+      const sessionId = sessionCookie.split("=")[1]?.trim();
+      if (!sessionId) return next(new Error("Invalid session ID"));
+
+      const redis = RedisService.getInstance();
+      const sessionData = await redis.get(`PHPREDIS_SESSION:${sessionId}`);
+
+      if (!sessionData) return next(new Error("Session not found or expired"));
+
+      const user = parsePhpSession(sessionData);
+      if (!user || !user.id) return next(new Error("Invalid session data"));
+
+      socket.data.user = user;
+      next();
+    } catch (error) {
+      console.error("Auction namespace auth error:", error);
+      next(new Error("Authentication failed"));
+    }
+  });
+
   auctionNamespace.on("connection", (socket: Socket) => {
     const user = socket.data.user;
+    if (!user) {
+      console.error("[Auction] Connection without user data - disconnecting");
+      socket.disconnect();
+      return;
+    }
     console.log(`[Auction] User ${user.full_name} connected`);
 
     // Join specific auction room
@@ -187,8 +226,44 @@ function setupAuctionNamespace(io: Server): void {
 function setupChatNamespace(io: Server): void {
   const chatNamespace = io.of("/chat");
 
+  // Apply session middleware to chat namespace
+  chatNamespace.use(async (socket, next) => {
+    try {
+      const cookieHeader = socket.handshake.headers.cookie;
+      if (!cookieHeader) return next(new Error("No session cookie found"));
+
+      const sessionCookie = cookieHeader
+        .split(";")
+        .find((c) => c.trim().startsWith("nimonspedia_session="));
+
+      if (!sessionCookie) return next(new Error("Session cookie not found"));
+
+      const sessionId = sessionCookie.split("=")[1]?.trim();
+      if (!sessionId) return next(new Error("Invalid session ID"));
+
+      const redis = RedisService.getInstance();
+      const sessionData = await redis.get(`PHPREDIS_SESSION:${sessionId}`);
+
+      if (!sessionData) return next(new Error("Session not found or expired"));
+
+      const user = parsePhpSession(sessionData);
+      if (!user || !user.id) return next(new Error("Invalid session data"));
+
+      socket.data.user = user;
+      next();
+    } catch (error) {
+      console.error("Chat namespace auth error:", error);
+      next(new Error("Authentication failed"));
+    }
+  });
+
   chatNamespace.on("connection", (socket: Socket) => {
     const user = socket.data.user;
+    if (!user) {
+      console.error("[Chat] Connection without user data - disconnecting");
+      socket.disconnect();
+      return;
+    }
     console.log(`[Chat] User ${user.full_name} connected`);
 
     // Join chat room (buyer-seller conversation)

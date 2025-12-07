@@ -8,7 +8,7 @@ import AdminDashboard from "@/pages/admin/AdminDashboard";
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/chat" replace />} />
+      <Route path="/" element={<Navigate to="/auctions" replace />} />
       <Route path="/auctions" element={<AuctionList />} />
       <Route path="/auctions/:id" element={<AuctionDetail />} />
       <Route path="/chat" element={<ChatPage />} />

@@ -1,33 +1,10 @@
 import { io, Socket } from 'socket.io-client';
-
-export interface AuctionUpdateData {
-  auctionId: number;
-  currentPrice: number;
-  highestBidderId: number;
-  highestBidderName: string;
-  bidCount: number;
-  timestamp: string;
-}
-
-export interface AuctionEndedData {
-  auctionId: number;
-  status: string;
-  finalPrice: number;
-  winnerId: number | null;
-  winnerName: string | null;
-  timestamp: string;
-}
-
-export interface AuctionCountdownData {
-  auctionId: number;
-  secondsRemaining: number;
-  timestamp: string;
-}
-
-export interface AuctionErrorData {
-  auctionId?: number;
-  error: string;
-}
+import type {
+  AuctionUpdateData,
+  AuctionEndedData,
+  AuctionCountdownData,
+  AuctionErrorData,
+} from '../types/auction';
 
 class AuctionWebSocket {
   private socket: Socket | null = null;

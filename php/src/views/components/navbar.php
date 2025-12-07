@@ -49,6 +49,10 @@ if ($isSeller) {
 
             <?php elseif ($isBuyer): ?>
                 <a href="/" class="navbar-link">Home</a>
+                <a href="/react/auctions" class="navbar-link">
+                    <span style="margin-right: 4px;">🎯</span>
+                    <span>Auctions</span>
+                </a>
                 <a href="/cart" class="navbar-link navbar-cart">
                     <span class="cart-icon">🛒</span>
                     <span class="cart-badge" id="cart-count" style="display: <?= $cartCount > 0 ? 'block' : 'none' ?>;">
