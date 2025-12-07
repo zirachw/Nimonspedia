@@ -1,26 +1,9 @@
 import { DatabaseService } from "../services/DatabaseService.js";
-
-interface ChatMessageData {
-  id: number;
-  room_id: number;
-  sender_id: number;
-  message: string;
-  is_read: boolean;
-  created_at: Date;
-  sender_name?: string;
-  sender_role?: string;
-}
-
-interface CreateMessageParams {
-  room_id: number;
-  sender_id: number;
-  message: string;
-}
-
-interface PaginationParams {
-  limit?: number;
-  offset?: number;
-}
+import type {
+  ChatMessageData,
+  CreateMessageParams,
+  PaginationParams,
+} from "../types/ChatMessage.js";
 
 class ChatMessage {
   private db: DatabaseService;
@@ -158,4 +141,5 @@ class ChatMessage {
   }
 }
 
-export { ChatMessage, ChatMessageData, CreateMessageParams, PaginationParams };
+export { ChatMessage };
+export type { ChatMessageData, CreateMessageParams, PaginationParams };
