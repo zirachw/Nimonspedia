@@ -1,5 +1,14 @@
 <?php
 
+// Configure Redis from environment
+$redisHost = getenv('REDIS_HOST') ?: 'localhost';
+$redisPort = getenv('REDIS_PORT') ?: '6379';
+ini_set('session.save_handler', 'redis');
+ini_set('session.save_path', "tcp://{$redisHost}:{$redisPort}");
+ini_set('session.name', 'nimonspedia_session');
+ini_set('session.gc_maxlifetime', '86400');
+ini_set('session.cookie_lifetime', '86400');
+
 session_start();
 
 require_once __DIR__ . '/../app/utils/sanitize.php';
