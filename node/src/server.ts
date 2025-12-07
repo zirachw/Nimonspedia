@@ -5,6 +5,7 @@ import rateLimit from "@fastify/rate-limit";
 import { config } from "dotenv";
 import { DatabaseService } from "./services/DatabaseService.js";
 import { RedisService } from "./services/RedisService.js";
+import chatRoutes from "./routes/api/chat.js";
 
 // Load .env from root directory
 config({ path: "../.env" });
@@ -64,6 +65,8 @@ fastify.get("/api/health", async (request, reply) => {
     };
   }
 });
+
+await fastify.register(chatRoutes);
 
 const start = async () => {
   try {
