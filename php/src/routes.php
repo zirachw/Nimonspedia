@@ -57,6 +57,7 @@ $router->get('/seller/profile', 'ProfileController', 'index');
 $router->get('/seller/products', 'ProductManagementController', 'index');
 $router->get('/seller/products/create', 'ProductManagementController', 'create');
 $router->get('/seller/products/[id]/edit', 'ProductManagementController', 'edit');
+$router->get('/seller/create-auction', 'SellerAuctionController', 'create');
 $router->get('/seller/auctions/create', 'SellerAuctionController', 'create');
 $router->get('/seller/orders', 'OrderManagementController', 'index');
 $router->get('/seller/orders/[id]', 'OrderManagementController', 'show');
@@ -71,6 +72,7 @@ $router->post('/api/seller/profile/update-store', 'ProfileController', 'updateSt
 $router->post('/api/seller/products/create', 'ProductManagementController', 'store');
 $router->post('/api/seller/products/[id]/update', 'ProductManagementController', 'update');
 $router->post('/api/seller/products/[id]/delete', 'ProductManagementController', 'destroy');
+$router->post('/api/seller/auctions/create', 'SellerAuctionController', 'store');
 $router->post('/api/seller/orders/[id]/approve', 'OrderManagementController', 'approve');
 $router->post('/api/seller/orders/[id]/reject', 'OrderManagementController', 'reject');
 $router->post('/api/seller/orders/[id]/ship', 'OrderManagementController', 'ship');

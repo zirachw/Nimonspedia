@@ -63,6 +63,9 @@ require_once __DIR__ . '/../../components/navbar.php';
                     <a href="/seller/products/create" class="btn btn-primary btn-add-product">
                         + Add New Product
                     </a>
+                    <a href="/seller/create-auction" class="btn btn-primary btn-add-product" style="margin-top: 10px;">
+                        Create Auction
+                    </a>
                 </div>
 
                 <aside class="filter-sidebar white-box">
