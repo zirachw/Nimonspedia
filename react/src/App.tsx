@@ -12,6 +12,7 @@ function App() {
       <Route path="/auctions" element={<AuctionList />} />
       <Route path="/auctions/:id" element={<AuctionDetail />} />
       <Route path="/chat" element={<ChatPage />} />
+      <Route path="/chat/:roomId" element={<ChatPage />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin/dashboard" element={<AdminDashboard />} />
     </Routes>

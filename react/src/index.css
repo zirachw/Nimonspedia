@@ -1,5 +1,35 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Open Sauce One", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-chat-sent: #B7EED5;
+  --color-chat-received: #F2F4F7;
+  --color-chat-selected: #E5FFF3;
+  --color-chat-hover: #F2F4F7;
+}
+
+@font-face {
+  font-family: "Open Sauce One";
+  src: url("http://localhost/fonts/OpenSauceOne-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Open Sauce One";
+  src: url("http://localhost/fonts/OpenSauceOne-Medium.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Open Sauce One";
+  src: url("http://localhost/fonts/OpenSauceOne-Black.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -7,5 +37,5 @@
 }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: "Open Sauce One", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
