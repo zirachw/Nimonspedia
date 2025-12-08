@@ -4,7 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const quantityInput = document.getElementById('quantity');
     const startingPriceInput = document.getElementById('starting_price');
     const minIncrementInput = document.getElementById('min_increment');
-    const durationSelect = document.getElementById('duration');
+    const durationInput = document.getElementById('duration');
+    const durationUnitSelect = document.getElementById('duration_unit');
     const preview = document.getElementById('auction-preview');
     const submitBtn = document.getElementById('submit-btn');
     const quantityHelp = document.getElementById('quantity-help');
@@ -37,6 +38,17 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePreview();
     });
 
+    // Helper function to convert duration to minutes
+    function convertToMinutes(value, unit) {
+        const val = parseInt(value);
+        switch(unit) {
+            case 'minutes': return val;
+            case 'hours': return val * 60;
+            case 'days': return val * 24 * 60;
+            default: return val;
+        }
+    }
+
     // Update preview when inputs change
     const updatePreview = () => {
         if (!preview) return; // Guard clause if preview element doesn't exist
@@ -46,7 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const quantity = quantityInput.value;
         const startingPrice = startingPriceInput.value;
         const minIncrement = minIncrementInput.value;
-        const duration = durationSelect.value;
+        const duration = durationInput.value;
+        const durationUnit = durationUnitSelect.value;
 
         if (productSelect.value && quantity && startingPrice && minIncrement && duration) {
             preview.style.display = 'block';
@@ -65,9 +78,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (previewIncrement) previewIncrement.textContent = 
                 'Rp' + new Intl.NumberFormat('id-ID').format(minIncrement);
             if (previewDuration) previewDuration.textContent = 
-                duration + ' minutes';
+                duration + ' ' + durationUnit;
             
-            const endTime = new Date(Date.now() + duration * 60000);
+            // Convert duration to minutes
+            const durationMinutes = convertToMinutes(duration, durationUnit);
+            const endTime = new Date(Date.now() + durationMinutes * 60000);
             if (previewEndTime) previewEndTime.textContent = 
                 endTime.toLocaleString('id-ID', { 
                     dateStyle: 'medium', 
@@ -81,7 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
     quantityInput?.addEventListener('input', updatePreview);
     startingPriceInput?.addEventListener('input', updatePreview);
     minIncrementInput?.addEventListener('input', updatePreview);
-    durationSelect?.addEventListener('change', updatePreview);
+    durationInput?.addEventListener('input', updatePreview);
+    durationUnitSelect?.addEventListener('change', updatePreview);
 
     // Handle form submission
     form?.addEventListener('submit', async (e) => {
@@ -98,11 +114,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const quantity = quantityInput.value;
         const startingPrice = startingPriceInput.value;
         const minIncrement = minIncrementInput.value;
-        const duration = durationSelect.value;
-        const durationText = durationSelect.options[durationSelect.selectedIndex].text;
+        const duration = durationInput.value;
+        const durationUnit = durationUnitSelect.value;
+        const durationText = duration + ' ' + durationUnit;
 
-        // Calculate end time
-        const endTime = new Date(Date.now() + duration * 60000);
+        // Calculate end time (convert to minutes first)
+        const durationMinutes = convertToMinutes(duration, durationUnit);
+        const endTime = new Date(Date.now() + durationMinutes * 60000);
         const endTimeFormatted = endTime.toLocaleString('id-ID', { 
             dateStyle: 'medium', 
             timeStyle: 'short' 
@@ -141,16 +159,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Convert FormData to JSON
         const formData = new FormData(form);
+        const durationValue = parseInt(formData.get('duration'));
+        const durationUnit = formData.get('duration_unit');
+        const durationInMinutes = convertToMinutes(durationValue, durationUnit);
+        
         const data = {
             product_id: parseInt(formData.get('product_id')),
             quantity: parseInt(formData.get('quantity')),
             starting_price: parseFloat(formData.get('starting_price')),
             min_increment: parseFloat(formData.get('min_increment')),
-            duration: parseInt(formData.get('duration'))
+            duration: durationInMinutes
         };
 
         try {
-            const response = await fetch('/api/seller/auctions/create', {
+            const response = await fetch('/api/seller/auction/create', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

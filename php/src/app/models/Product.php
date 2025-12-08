@@ -197,11 +197,13 @@ class Product extends Model
     public function findByStoreWithFilters(array $filters): array
     {
         $query = "SELECT p.*, s.name as store_name, s.id as store_id,
-                  STRING_AGG(DISTINCT c.name, ', ') as categories
+                  STRING_AGG(DISTINCT c.name, ', ') as categories,
+                  CASE WHEN a.id IS NOT NULL AND a.status = 'active' THEN true ELSE false END as is_in_auction
                   FROM products p
                   LEFT JOIN stores s ON p.store_id = s.id
                   LEFT JOIN category_items ci ON p.id = ci.product_id
                   LEFT JOIN categories c ON ci.category_id = c.id
+                  LEFT JOIN auctions a ON p.id = a.product_id AND a.status = 'active' AND a.end_time > NOW()
                   WHERE p.store_id = :store_id";
         
         $params = [':store_id' => $filters['store_id']];
@@ -225,7 +227,7 @@ class Product extends Model
             $query .= " AND ci.category_id IN (" . implode(', ', $placeholders) . ")";
         }
 
-        $query .= " GROUP BY p.id, s.name, s.id";
+        $query .= " GROUP BY p.id, s.name, s.id, a.id, a.status";
 
         $sortBy = $filters['sort_by'] ?? 'created_at';
         $sortOrder = strtoupper($filters['sort_order'] ?? 'DESC');
@@ -319,6 +321,19 @@ class Product extends Model
             ':threshold' => $threshold
         ]);
         return $stmt->fetchAll();
+    }
+
+    public function isInActiveAuction(int $productId): bool
+    {
+        $stmt = $this->db->prepare("
+            SELECT COUNT(*) as count FROM auctions
+            WHERE product_id = :product_id 
+            AND status = 'active' 
+            AND end_time > NOW()
+        ");
+        $stmt->execute([':product_id' => $productId]);
+        $result = $stmt->fetch();
+        return $result && $result['count'] > 0;
     }
 }
 

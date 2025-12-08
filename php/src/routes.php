@@ -72,7 +72,7 @@ $router->post('/api/seller/profile/update-store', 'ProfileController', 'updateSt
 $router->post('/api/seller/products/create', 'ProductManagementController', 'store');
 $router->post('/api/seller/products/[id]/update', 'ProductManagementController', 'update');
 $router->post('/api/seller/products/[id]/delete', 'ProductManagementController', 'destroy');
-$router->post('/api/seller/auctions/create', 'SellerAuctionController', 'store');
+$router->post('/api/seller/auction/create', 'SellerAuctionController', 'store');
 $router->post('/api/seller/orders/[id]/approve', 'OrderManagementController', 'approve');
 $router->post('/api/seller/orders/[id]/reject', 'OrderManagementController', 'reject');
 $router->post('/api/seller/orders/[id]/ship', 'OrderManagementController', 'ship');

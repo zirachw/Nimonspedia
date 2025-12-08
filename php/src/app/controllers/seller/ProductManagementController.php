@@ -203,6 +203,13 @@ class ProductManagementController extends Controller
             return;
         }
 
+        // Check if product is in active auction
+        if ($this->productModel->isInActiveAuction((int)$productId)) {
+            $_SESSION['error'] = 'Cannot edit product that is currently in an active auction';
+            $this->redirect('/seller/products');
+            return;
+        }
+
         $categories = $this->categoryModel->getAll();
         $productCategories = $this->categoryModel->getCategoriesForProduct((int)$productId);
 
@@ -239,6 +246,12 @@ class ProductManagementController extends Controller
 
         if (!$product || $product['store_id'] != $store['id']) {
             $this->json(['success' => false, 'message' => 'Product not found'], 404);
+            return;
+        }
+
+        // Check if product is in active auction
+        if ($this->productModel->isInActiveAuction((int)$productId)) {
+            $this->json(['success' => false, 'message' => 'Cannot update product that is currently in an active auction'], 403);
             return;
         }
 
@@ -312,6 +325,12 @@ class ProductManagementController extends Controller
 
         if (!$product || $product['store_id'] != $store['id']) {
             $this->json(['success' => false, 'message' => 'Product not found'], 404);
+            return;
+        }
+
+        // Check if product is in active auction
+        if ($this->productModel->isInActiveAuction((int)$productId)) {
+            $this->json(['success' => false, 'message' => 'Cannot delete product that is currently in an active auction'], 403);
             return;
         }
 

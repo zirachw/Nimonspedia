@@ -83,16 +83,24 @@ require_once __DIR__ . '/../components/navbar.php';
 
                     <div class="form-group">
                         <label for="duration" class="form-label required">Duration</label>
-                        <select id="duration" name="duration" class="form-input" required>
-                            <option value="15">15 minutes</option>
-                            <option value="30" selected>30 minutes</option>
-                            <option value="60">1 hour</option>
-                            <option value="120">2 hours</option>
-                            <option value="180">3 hours</option>
-                            <option value="360">6 hours</option>
-                            <option value="720">12 hours</option>
-                            <option value="1440">24 hours</option>
-                        </select>
+                        <div class="duration-input-wrapper">
+                            <input 
+                                type="number" 
+                                id="duration" 
+                                name="duration" 
+                                class="form-input duration-number" 
+                                min="1" 
+                                value="30"
+                                placeholder="e.g., 30"
+                                required
+                            >
+                            <select id="duration_unit" name="duration_unit" class="form-input duration-unit" required>
+                                <option value="minutes" selected>minutes</option>
+                                <option value="hours">hours</option>
+                                <option value="days">days</option>
+                            </select>
+                        </div>
+                        <small class="form-help">How long the auction will run</small>
                     </div>
                 </div>
 

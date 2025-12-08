@@ -29,6 +29,11 @@ $remainingCount = count($cardCategories) - 1;
                 loading="lazy"
                 onerror="this.onerror=null; this.src='/assets/product-placeholder.png';"
             >
+            <?php if (!empty($product['is_in_auction'])): ?>
+                <div class="auction-badge-overlay">
+                    <span class="auction-badge">IN AUCTION</span>
+                </div>
+            <?php endif; ?>
         </div>
         <div class="product-info">
             <h2 class="product-name"><?= $productName ?></h2>

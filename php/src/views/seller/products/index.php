@@ -35,8 +35,12 @@ require_once __DIR__ . '/../../components/navbar.php';
                                 ?>
                                 <div class="seller-card-actions">
                                     <?php if (empty($product['deleted_at'])): ?>
-                                        <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-primary">Edit</a>
-                                        <button class="btn btn-danger" data-id="<?= $product['id'] ?>" onclick="deleteProduct(<?= $product['id'] ?>)">Delete</button>
+                                        <?php if (!empty($product['is_in_auction'])): ?>
+                                            <span class="in-auction-notice">Cannot edit or delete</span>
+                                        <?php else: ?>
+                                            <a href="/seller/products/<?= $product['id'] ?>/edit" class="btn btn-primary">Edit</a>
+                                            <button class="btn btn-danger" data-id="<?= $product['id'] ?>" onclick="deleteProduct(<?= $product['id'] ?>)">Delete</button>
+                                        <?php endif; ?>
                                     <?php else: ?>
                                         <span class="deleted-text">This product has been deleted</span>
                                     <?php endif; ?>

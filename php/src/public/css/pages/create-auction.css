@@ -82,6 +82,23 @@
     color: var(--color-text-secondary);
 }
 
+/* Duration Input Wrapper */
+.duration-input-wrapper {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.duration-number {
+    flex: 1;
+    min-width: 0;
+}
+
+.duration-unit {
+    flex: 0 0 120px;
+    width: 120px;
+}
+
 /* Alert Info */
 .alert-info {
     background: #fff3cd;

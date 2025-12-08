@@ -28,6 +28,18 @@
   width: 100%;
 }
 
+.in-auction-notice {
+  color: #ff6b6b;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: center;
+  width: 100%;
+  padding: 8px;
+  background: #fff5f5;
+  border-radius: 4px;
+  border: 1px solid #ffe0e0;
+}
+
 .seller-product-wrapper .product-card {
   box-shadow: none;
   border-radius: 0;
