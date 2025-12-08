@@ -32,6 +32,10 @@ class DatabaseService {
     return DatabaseService.instance;
   }
 
+  public async getClient() {
+    return await this.pool.connect();
+  }
+
   public async query(text: string, params?: any[]): Promise<any> {
     const start = Date.now();
     try {

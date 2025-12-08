@@ -57,6 +57,7 @@ $router->get('/seller/profile', 'ProfileController', 'index');
 $router->get('/seller/products', 'ProductManagementController', 'index');
 $router->get('/seller/products/create', 'ProductManagementController', 'create');
 $router->get('/seller/products/[id]/edit', 'ProductManagementController', 'edit');
+$router->get('/seller/auctions/create', 'SellerAuctionController', 'create');
 $router->get('/seller/orders', 'OrderManagementController', 'index');
 $router->get('/seller/orders/[id]', 'OrderManagementController', 'show');
 
