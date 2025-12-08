@@ -104,6 +104,17 @@ require_once __DIR__ . '/../components/navbar.php';
                     </div>
                 </div>
 
+                <div class="form-group">
+                    <label for="start_time" class="form-label">Schedule Start Time (Optional)</label>
+                    <input 
+                        type="datetime-local" 
+                        id="start_time" 
+                        name="start_time" 
+                        class="form-input"
+                    >
+                    <small class="form-help">Leave empty to start immediately. Schedule a future start time to delay the auction.</small>
+                </div>
+
                 <div class="alert alert-info">
                     <strong>Important Rules:</strong>
                     <ul>
@@ -154,6 +165,10 @@ require_once __DIR__ . '/../components/navbar.php';
                 <div class="detail-row">
                     <span class="detail-label">Duration:</span>
                     <span class="detail-value" id="confirm-duration">-</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Starts At:</span>
+                    <span class="detail-value" id="confirm-start-time">-</span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">Ends At:</span>

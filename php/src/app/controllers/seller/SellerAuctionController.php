@@ -64,6 +64,7 @@ class SellerAuctionController extends Controller
             $startingPrice = $data['starting_price'] ?? null;
             $minIncrement = $data['min_increment'] ?? null;
             $duration = $data['duration'] ?? null;
+            $scheduledStartTime = $data['start_time'] ?? null;
 
             if (!$productId || !$quantity || !$startingPrice || !$minIncrement || !$duration) {
                 http_response_code(400);
@@ -74,9 +75,33 @@ class SellerAuctionController extends Controller
                 return;
             }
 
-            // Check if seller already has an active auction
+            // Validate scheduled start time if provided
+            if ($scheduledStartTime) {
+                $scheduledDateTime = strtotime($scheduledStartTime);
+                $now = time();
+                
+                if ($scheduledDateTime === false) {
+                    http_response_code(400);
+                    echo json_encode([
+                        'success' => false,
+                        'error' => 'Invalid start time format'
+                    ]);
+                    return;
+                }
+                
+                if ($scheduledDateTime <= $now) {
+                    http_response_code(400);
+                    echo json_encode([
+                        'success' => false,
+                        'error' => 'Scheduled start time must be in the future'
+                    ]);
+                    return;
+                }
+            }
+
+            // Check if seller already has an active or scheduled auction
             $stmt = $this->db->prepare(
-                "SELECT id FROM auctions WHERE seller_id = :seller_id AND status = 'active' LIMIT 1"
+                "SELECT id FROM auctions WHERE seller_id = :seller_id AND status IN ('active', 'scheduled') LIMIT 1"
             );
             $stmt->execute(['seller_id' => $userId]);
             $existingAuction = $stmt->fetch();
@@ -85,7 +110,7 @@ class SellerAuctionController extends Controller
                 http_response_code(400);
                 echo json_encode([
                     'success' => false,
-                    'error' => 'You already have an active auction. Only 1 active auction allowed per seller.'
+                    'error' => 'You already have an active or scheduled auction. Only 1 auction allowed per seller at a time.'
                 ]);
                 return;
             }
@@ -118,13 +143,21 @@ class SellerAuctionController extends Controller
                 return;
             }
 
-            // Calculate end_time based on duration (in minutes)
-            $endTime = date('Y-m-d H:i:s', time() + ($duration * 60));
+            // Calculate start and end times
+            if ($scheduledStartTime) {
+                $startTime = date('Y-m-d H:i:s', strtotime($scheduledStartTime));
+                $endTime = date('Y-m-d H:i:s', strtotime($scheduledStartTime) + ($duration * 60));
+                $status = 'scheduled'; // New status for scheduled auctions
+            } else {
+                $startTime = date('Y-m-d H:i:s');
+                $endTime = date('Y-m-d H:i:s', time() + ($duration * 60));
+                $status = 'active';
+            }
 
             // Insert auction
             $stmt = $this->db->prepare(
                 "INSERT INTO auctions (product_id, seller_id, quantity, starting_price, current_price, min_increment, start_time, end_time, status)
-                 VALUES (:product_id, :seller_id, :quantity, :starting_price, :starting_price, :min_increment, NOW(), :end_time, 'active')
+                 VALUES (:product_id, :seller_id, :quantity, :starting_price, :starting_price, :min_increment, :start_time, :end_time, :status)
                  RETURNING id"
             );
 
@@ -134,7 +167,9 @@ class SellerAuctionController extends Controller
                 'quantity' => $quantity,
                 'starting_price' => $startingPrice,
                 'min_increment' => $minIncrement,
-                'end_time' => $endTime
+                'start_time' => $startTime,
+                'end_time' => $endTime,
+                'status' => $status
             ]);
 
             $result = $stmt->fetch();

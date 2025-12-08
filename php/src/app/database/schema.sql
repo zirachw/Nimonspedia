@@ -129,7 +129,7 @@ CREATE TABLE auctions (
     start_time TIMESTAMP NOT NULL,
     end_time TIMESTAMP NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'active'
-        CHECK (status IN ('active', 'ended', 'cancelled', 'completed')),
+        CHECK (status IN ('scheduled', 'active', 'ended', 'cancelled', 'completed')),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CHECK (end_time > start_time)

@@ -6,9 +6,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const minIncrementInput = document.getElementById('min_increment');
     const durationInput = document.getElementById('duration');
     const durationUnitSelect = document.getElementById('duration_unit');
+    const startTimeInput = document.getElementById('start_time');
     const preview = document.getElementById('auction-preview');
     const submitBtn = document.getElementById('submit-btn');
     const quantityHelp = document.getElementById('quantity-help');
+
+    // Set minimum datetime to now
+    if (startTimeInput) {
+        const now = new Date();
+        // Add 5 minutes buffer to ensure future time
+        now.setMinutes(now.getMinutes() + 5);
+        const minDateTime = now.toISOString().slice(0, 16);
+        startTimeInput.min = minDateTime;
+    }
 
     // Update quantity constraint based on selected product
     productSelect?.addEventListener('change', (e) => {
@@ -60,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const minIncrement = minIncrementInput.value;
         const duration = durationInput.value;
         const durationUnit = durationUnitSelect.value;
+        const scheduledStartTime = startTimeInput?.value;
 
         if (productSelect.value && quantity && startingPrice && minIncrement && duration) {
             preview.style.display = 'block';
@@ -80,9 +91,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (previewDuration) previewDuration.textContent = 
                 duration + ' ' + durationUnit;
             
-            // Convert duration to minutes
+            // Calculate start and end times
             const durationMinutes = convertToMinutes(duration, durationUnit);
-            const endTime = new Date(Date.now() + durationMinutes * 60000);
+            let startTime;
+            
+            if (scheduledStartTime) {
+                startTime = new Date(scheduledStartTime);
+            } else {
+                startTime = new Date();
+            }
+            
+            const endTime = new Date(startTime.getTime() + durationMinutes * 60000);
             if (previewEndTime) previewEndTime.textContent = 
                 endTime.toLocaleString('id-ID', { 
                     dateStyle: 'medium', 
@@ -98,6 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     minIncrementInput?.addEventListener('input', updatePreview);
     durationInput?.addEventListener('input', updatePreview);
     durationUnitSelect?.addEventListener('change', updatePreview);
+    startTimeInput?.addEventListener('change', updatePreview);
 
     // Handle form submission
     form?.addEventListener('submit', async (e) => {
@@ -117,14 +137,34 @@ document.addEventListener('DOMContentLoaded', () => {
         const duration = durationInput.value;
         const durationUnit = durationUnitSelect.value;
         const durationText = duration + ' ' + durationUnit;
+        const scheduledStartTime = startTimeInput?.value || '';
 
-        // Calculate end time (convert to minutes first)
+        console.log('Scheduled start time:', scheduledStartTime); // Debug log
+
+        // Calculate start and end times
         const durationMinutes = convertToMinutes(duration, durationUnit);
-        const endTime = new Date(Date.now() + durationMinutes * 60000);
+        let startTime;
+        
+        if (scheduledStartTime) {
+            startTime = new Date(scheduledStartTime);
+        } else {
+            startTime = new Date();
+        }
+        
+        const endTime = new Date(startTime.getTime() + durationMinutes * 60000);
+        
+        const startTimeFormatted = startTime.toLocaleString('id-ID', { 
+            dateStyle: 'medium', 
+            timeStyle: 'short' 
+        });
+        
         const endTimeFormatted = endTime.toLocaleString('id-ID', { 
             dateStyle: 'medium', 
             timeStyle: 'short' 
         });
+
+        console.log('Start time formatted:', startTimeFormatted); // Debug log
+        console.log('End time formatted:', endTimeFormatted); // Debug log
 
         // Populate modal with data
         document.getElementById('confirm-product').textContent = productName;
@@ -134,7 +174,24 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('confirm-increment').textContent = 
             'Rp' + new Intl.NumberFormat('id-ID').format(minIncrement);
         document.getElementById('confirm-duration').textContent = durationText;
-        document.getElementById('confirm-end-time').textContent = endTimeFormatted;
+        
+        // Set start time text
+        const startTimeElement = document.getElementById('confirm-start-time');
+        if (startTimeElement) {
+            startTimeElement.textContent = scheduledStartTime ? startTimeFormatted : 'Immediately';
+            console.log('Set start time element to:', startTimeElement.textContent); // Debug log
+        } else {
+            console.error('confirm-start-time element not found!'); // Debug log
+        }
+        
+        // Set end time text
+        const endTimeElement = document.getElementById('confirm-end-time');
+        if (endTimeElement) {
+            endTimeElement.textContent = endTimeFormatted;
+            console.log('Set end time element to:', endTimeElement.textContent); // Debug log
+        } else {
+            console.error('confirm-end-time element not found!'); // Debug log
+        }
 
         // Show modal
         const modal = document.getElementById('confirmModal');
@@ -162,6 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const durationValue = parseInt(formData.get('duration'));
         const durationUnit = formData.get('duration_unit');
         const durationInMinutes = convertToMinutes(durationValue, durationUnit);
+        const scheduledStartTime = formData.get('start_time');
         
         const data = {
             product_id: parseInt(formData.get('product_id')),
@@ -170,6 +228,11 @@ document.addEventListener('DOMContentLoaded', () => {
             min_increment: parseFloat(formData.get('min_increment')),
             duration: durationInMinutes
         };
+        
+        // Add start_time if scheduled
+        if (scheduledStartTime) {
+            data.start_time = scheduledStartTime;
+        }
 
         try {
             const response = await fetch('/api/seller/auction/create', {
