@@ -127,7 +127,7 @@ class SellerAuctionController extends Controller
                  VALUES (:product_id, :seller_id, :quantity, :starting_price, :starting_price, :min_increment, NOW(), :end_time, 'active')
                  RETURNING id"
             );
-            
+
             $stmt->execute([
                 'product_id' => $productId,
                 'seller_id' => $userId,
@@ -136,7 +136,7 @@ class SellerAuctionController extends Controller
                 'min_increment' => $minIncrement,
                 'end_time' => $endTime
             ]);
-            
+
             $result = $stmt->fetch();
 
             if (!$result || !isset($result['id'])) {
