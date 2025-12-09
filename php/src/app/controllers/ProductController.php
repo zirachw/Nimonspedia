@@ -92,8 +92,14 @@ class ProductController extends Controller
             return;
         }
 
+        $db = Database::getInstance()->getConnection();
+        $stmt = $db->prepare("SELECT id FROM auctions WHERE product_id = ?");
+        $stmt->execute([$id]);
+        $hasAuction = $stmt->fetch(PDO::FETCH_ASSOC) !== false;
+
         $this->view('product-detail', [
-            'product' => $product
+            'product' => $product,
+            'hasAuction' => $hasAuction
         ]);
     }
 }

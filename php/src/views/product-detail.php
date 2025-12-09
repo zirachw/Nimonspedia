@@ -85,6 +85,13 @@ require_once __DIR__ . '/components/navbar.php';
                     </div>
 
                     <button id="add-to-cart" class="btn btn-primary btn-block">Add to Cart</button>
+
+                    <div class="product-actions" style="display: flex; justify-content: <?= $hasAuction ? 'space-between' : 'center' ?>; margin-top: 16px; gap: 16px;">
+                        <a href="/react/chat" class="product-action-link" style="color: #666; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#22c55e'" onmouseout="this.style.color='#666'">Chat</a>
+                        <?php if ($hasAuction): ?>
+                            <a href="#" class="product-action-link" style="color: #666; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#22c55e'" onmouseout="this.style.color='#666'">Auction</a>
+                        <?php endif; ?>
+                    </div>
                 <?php elseif ($product['stock'] == 0): ?>
                     <p class="stock-unavailable">Out of Stock</p>
                 <?php else: ?>
