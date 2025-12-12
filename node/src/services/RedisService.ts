@@ -34,16 +34,29 @@ class RedisService {
     return await this.client.get(key);
   }
 
-  public async set(key: string, value: string, ttl?: number): Promise<void> {
-    if (ttl) {
-      await this.client.setex(key, ttl, value);
+  public async set(key: string, value: string, ttl?: number, nx?: "NX"): Promise<string | null> {
+    if (nx === "NX") {
+      if (ttl) {
+        return await this.client.set(key, value, "EX", ttl, "NX");
+      } else {
+        return await this.client.set(key, value, "NX");
+      }
     } else {
-      await this.client.set(key, value);
+      if (ttl) {
+        await this.client.setex(key, ttl, value);
+      } else {
+        await this.client.set(key, value);
+      }
+      return "OK";
     }
   }
 
   public async del(key: string): Promise<void> {
     await this.client.del(key);
+  }
+
+  public async keys(pattern: string): Promise<string[]> {
+    return await this.client.keys(pattern);
   }
 
   public async validatePHPSession(sessionId: string): Promise<any | null> {
@@ -94,6 +107,34 @@ class RedisService {
       return {};
     }
     return value;
+  }
+
+  public async isFeatureEnabled(feature: string, userId?: number): Promise<boolean> {
+    if (userId) {
+      const userKey = `feature:${feature}:${userId}`;
+      const userValue = await this.get(userKey);
+      if (userValue !== null) {
+        try {
+          const parsed = JSON.parse(userValue);
+          return parsed.is_enabled;
+        } catch {
+          return userValue === "true" || userValue === "1";
+        }
+      }
+    }
+
+    const globalKey = `feature:${feature}`;
+    const globalValue = await this.get(globalKey);
+    if (globalValue !== null) {
+      try {
+        const parsed = JSON.parse(globalValue);
+        return parsed.is_enabled;
+      } catch {
+        return globalValue === "true" || globalValue === "1";
+      }
+    }
+
+    return true;
   }
 
   public getClient(): Redis {

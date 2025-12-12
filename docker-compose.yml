@@ -63,6 +63,9 @@ services:
     ports:
       - "5432:5432"
     env_file: .env
+    environment:
+      - TZ=Asia/Jakarta
+      - PGTZ=Asia/Jakarta
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./php/src/app/database:/docker-entrypoint-initdb.d

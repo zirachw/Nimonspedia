@@ -7,6 +7,7 @@ $router->get('/products/[id]', 'ProductController', 'detail');
 $router->get('/stores/[id]', 'StoreController', 'detail');
 $router->get('/api/products', 'ProductController', 'index');
 $router->get('/api/stores/[id]/products', 'StoreController', 'products');
+$router->get('/api/categories', 'ProductManagementController', 'getCategories');
 
 $router->get('/login', 'LoginController', 'index');
 $router->get('/register', 'RegisterController', 'index');
@@ -48,6 +49,14 @@ $router->post('/api/profile/update', 'ProfileController', 'update');
 $router->post('/api/profile/update-address', 'ProfileController', 'updateAddress');
 $router->post('/api/profile/update-password', 'ProfileController', 'updatePassword');
 $router->post('/api/profile/topup', 'ProfileController', 'topup');
+
+$router->addMiddleware('/review', 'BUYER');
+$router->post('/review/create', 'ReviewController', 'create');
+$router->get('/api/reviews/product/[id]', 'ReviewController', 'getByProduct');
+$router->get('/api/reviews/stats/[id]', 'ReviewController', 'getRatingStats');
+
+$router->addMiddleware('/api/reviews/[id]/seller-response', 'SELLER');
+$router->post('/api/reviews/[id]/seller-response', 'ReviewController', 'addSellerResponse');
 
 // seller
 $router->addMiddleware('/seller', 'SELLER');
