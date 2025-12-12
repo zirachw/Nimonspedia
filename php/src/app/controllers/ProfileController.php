@@ -207,19 +207,9 @@ class ProfileController extends Controller
             return;
         }
 
-        $user = $this->userModel->find($userId);
-        if (!$user) {
-            $this->json(['success' => false, 'error' => 'User not found'], 404);
-            return;
-        }
-
-        $newBalance = $user['balance'] + $amount;
-        $success = $this->userModel->update($userId, [
-            'balance' => $newBalance,
-            'updated_at' => date('Y-m-d H:i:s')
-        ]);
-
-        if ($success) {
+        $newBalance = $this->userModel->updateBalanceAndGetNew($userId, $amount);
+        
+        if ($newBalance !== null) {
             $this->json([
                 'success' => true,
                 'message' => 'Top-up successful',

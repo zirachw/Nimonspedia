@@ -220,7 +220,7 @@ export default function Navbar() {
                 )}
                 <div className="flex items-center gap-2 py-2 px-4 bg-bg rounded-md text-sm font-semibold text-[#333] max-[700px]:mx-[15px] max-[700px]:justify-between">
                   <span className="text-lg">💰</span>
-                  <span>Rp0</span>
+                  <span>Rp{(user.balance ?? 0).toLocaleString('id-ID')}</span>
                 </div>
                 <div className="relative max-[700px]:mx-[15px]">
                   <button

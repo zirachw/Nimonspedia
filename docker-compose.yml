@@ -7,6 +7,7 @@ services:
       - "80:80"              # Public-facing port
     volumes:
       - ./php/src:/var/www/html:ro
+      - uploads:/var/www/uploads:ro
     depends_on:
       php:
         condition: service_healthy
@@ -49,6 +50,8 @@ services:
     env_file: .env
     environment:
       - NODE_ENV=production
+    volumes:
+      - uploads:/var/www/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -101,6 +104,7 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  uploads:
 
 networks:
   nimonspedia-network:

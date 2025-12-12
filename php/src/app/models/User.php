@@ -54,6 +54,15 @@ class User extends Model
         return $stmt->execute([$amount, $userId]);
     }
 
+    public function updateBalanceAndGetNew(int $userId, float $amount): ?float
+    {
+        $sql = "UPDATE {$this->table} SET balance = balance + ?, updated_at = ? WHERE id = ? RETURNING balance";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$amount, date('Y-m-d H:i:s'), $userId]);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result ? (float) $result['balance'] : null;
+    }
+
     public function emailExists(string $email): bool
     {
         return $this->exists(['email' => $email]);

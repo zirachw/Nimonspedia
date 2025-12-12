@@ -9,7 +9,10 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const UPLOAD_DIR = path.join(__dirname, "../../../../react/public/uploads/chat");
+// In Docker, use shared volume. In dev, use local react/public folder
+const UPLOAD_DIR = process.env.NODE_ENV === "production"
+  ? "/var/www/uploads/chat"
+  : path.join(__dirname, "../../../../react/public/uploads/chat");
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
 export default async function uploadRoutes(fastify: FastifyInstance) {

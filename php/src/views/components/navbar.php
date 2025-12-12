@@ -3,6 +3,7 @@ $isLoggedIn = isset($_SESSION['user_id']);
 $userRole = $_SESSION['user_role'] ?? null;
 $isBuyer = $userRole === 'BUYER';
 $isSeller = $userRole === 'SELLER';
+$isAdmin = $userRole === 'ADMIN';
 
 $cartCount = 0;
 $userBalance = 0;
@@ -23,12 +24,22 @@ if ($isSeller) {
     require_once __DIR__ . '/../../app/models/Store.php';
     require_once __DIR__ . '/../../app/core/Model.php';
     require_once __DIR__ . '/../../app/core/Database.php';
-    
+
     $storeModel = new Store();
     $navbarStore = $storeModel->findByUserId($_SESSION['user_id']);
     if ($navbarStore) {
         $storeBalance = $navbarStore['balance'] ?? 0;
     }
+}
+
+$auctionEnabled = true;
+$chatEnabled = true;
+$checkoutEnabled = true;
+if ($isLoggedIn) {
+    $featureFlagModel = new FeatureFlag();
+    $auctionEnabled = $featureFlagModel->isEnabled('auction_enabled', $_SESSION['user_id']);
+    $chatEnabled = $featureFlagModel->isEnabled('chat_enabled', $_SESSION['user_id']);
+    $checkoutEnabled = $featureFlagModel->isEnabled('checkout_enabled', $_SESSION['user_id']);
 }
 ?>
 
@@ -49,16 +60,20 @@ if ($isSeller) {
 
             <?php elseif ($isBuyer): ?>
                 <a href="/" class="navbar-link">Home</a>
-                <a href="/react/auctions" class="navbar-link">
-                    <span style="margin-right: 4px;">🎯</span>
-                    <span>Auctions</span>
-                </a>
+                <?php if ($auctionEnabled): ?>
+                <a href="/react/auctions" class="navbar-link">Auction</a>
+                <?php endif; ?>
+                <?php if ($chatEnabled): ?>
+                <a href="/react/chat" class="navbar-link">Chat</a>
+                <?php endif; ?>
+                <?php if ($checkoutEnabled): ?>
                 <a href="/cart" class="navbar-link navbar-cart">
                     <span class="cart-icon">🛒</span>
                     <span class="cart-badge" id="cart-count" style="display: <?= $cartCount > 0 ? 'block' : 'none' ?>;">
                         <?= $cartCount?>
                     </span>
                 </a>
+                <?php endif; ?>
                 <div class="navbar-balance clickable" onclick="openTopupModal()">
                     <span class="balance-icon">💰</span>
                     <span id="user-balance">Rp<?= number_format($userBalance, 0, ',', '.') ?></span>
@@ -82,6 +97,12 @@ if ($isSeller) {
                 <a href="/seller/dashboard" class="navbar-link">Dashboard</a>
                 <a href="/seller/products" class="navbar-link">Products</a>
                 <a href="/seller/orders" class="navbar-link">Orders</a>
+                <?php if ($auctionEnabled): ?>
+                <a href="/react/auctions" class="navbar-link">Lelang</a>
+                <?php endif; ?>
+                <?php if ($chatEnabled): ?>
+                <a href="/react/chat" class="navbar-link">Chat</a>
+                <?php endif; ?>
                 <div class="navbar-balance">
                     <span class="balance-icon">💰</span>
                     <span id="store-balance">Rp<?= number_format($storeBalance, 0, ',', '.') ?></span>
@@ -106,6 +127,21 @@ if ($isSeller) {
                         </form>
                     </div>
                 </div>
+
+            <?php elseif ($isAdmin): ?>
+                <a href="/react/admin/dashboard" class="navbar-link">Dashboard</a>
+                <a href="/react/admin/reviews" class="navbar-link">Reviews</a>
+                <div class="navbar-user">
+                    <button class="navbar-user-toggle" id="admin-toggle">
+                        <span class="user-icon">⚙️</span>
+                        <span>Admin</span>
+                    </button>
+                    <div class="navbar-dropdown" id="admin-dropdown">
+                        <form action="/api/logout" method="POST" style="margin: 0;">
+                            <button type="submit" class="navbar-dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0.75rem 1rem; font-size: inherit; font-family: inherit; color: inherit;">Logout</button>
+                        </form>
+                    </div>
+                </div>
             <?php endif; ?>
         </div>
     </div>
@@ -114,4 +150,9 @@ if ($isSeller) {
 
 <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'BUYER'): ?>
     <?php require_once __DIR__ . '/../components/topup-modal.php'; ?>
+<?php endif; ?>
+
+<?php if ($isLoggedIn): ?>
+    <link rel="stylesheet" href="/css/components/push-notification-prompt.css">
+    <script src="/js/push-notification-prompt.js"></script>
 <?php endif; ?>
