@@ -1,325 +1,457 @@
 import { DatabaseService } from "../services/DatabaseService.js";
+import { RedisService } from "../services/RedisService.js";
+import { BadRequestError, ForbiddenError, NotFoundError } from "../utils/errors.js";
 
-export interface Auction {
-  id: number;
+export interface AuctionData {
+  auction_id: number;
   product_id: number;
-  seller_id: number;
+  quantity: number;
   starting_price: number;
+  min_increment: number;
   current_price: number;
-  highest_bidder_id: number | null;
+  winner_id: number | null;
   start_time: Date;
-  end_time: Date;
-  status: 'active' | 'ended' | 'cancelled' | 'completed';
+  end_time: Date | null;
+  cancel_reason: string | null;
+  status: "scheduled" | "active" | "ended" | "cancelled";
   created_at: Date;
   updated_at: Date;
 }
 
-export interface AuctionBid {
-  id: number;
-  auction_id: number;
-  user_id: number;
-  amount: number;
-  created_at: Date;
+export interface AuctionWithProduct extends AuctionData {
+  product_name: string;
+  product_image: string | null;
+  product_description: string | null;
+  product_categories: string[];
+  store_id: number;
+  store_name: string;
+  store_logo: string | null;
+  seller_id: number;
+  bidder_count: number;
 }
 
-export interface AuctionWithProduct extends Auction {
-  product_name: string;
-  product_image: string;
-  product_description: string;
-  seller_name: string;
-  store_name: string;
-  highest_bidder_name?: string;
-  bid_count: number;
+export interface CreateAuctionInput {
+  product_id: number;
+  quantity: number;
+  starting_price: number;
+  min_increment: number;
+  start_time: Date;
 }
 
 export class AuctionModel {
-  private static db = DatabaseService.getInstance();
+  private db: DatabaseService;
+  private redis: RedisService;
 
-  /**
-   * Get auction by ID with product details
-   */
-  static async findById(id: number): Promise<AuctionWithProduct | null> {
-    const result = await this.db.query(
-      `SELECT 
-        a.*,
-        p.name as product_name,
-        p.image_path as product_image,
-        p.description as product_description,
-        u.full_name as seller_name,
-        s.name as store_name,
-        ub.full_name as highest_bidder_name,
-        (SELECT COUNT(*) FROM auction_bids WHERE auction_id = a.id) as bid_count
-      FROM auctions a
-      JOIN products p ON a.product_id = p.id
-      JOIN users u ON a.seller_id = u.id
-      JOIN stores s ON p.store_id = s.id
-      LEFT JOIN users ub ON a.highest_bidder_id = ub.id
-      WHERE a.id = $1`,
-      [id]
-    );
-
-    return result.rows[0] || null;
+  constructor() {
+    this.db = DatabaseService.getInstance();
+    this.redis = RedisService.getInstance();
   }
 
-  /**
-   * Get all active auctions with pagination
-   */
-  static async findActive(page = 1, limit = 20): Promise<AuctionWithProduct[]> {
+  // ============================================================================
+  // QUERY METHODS
+  // ============================================================================
+
+  async getById(auctionId: number): Promise<AuctionWithProduct | null> {
+    const cacheKey = `auction:${auctionId}`;
+    const cached = await this.redis.get(cacheKey);
+
+    if (cached) {
+      return JSON.parse(cached);
+    }
+
+    const result = await this.db.query(
+      `SELECT a.*, p.name AS product_name, p.image_path AS product_image, p.description AS product_description,
+              s.id AS store_id, s.name AS store_name, s.logo AS store_logo, s.user_id AS seller_id,
+              (SELECT COUNT(DISTINCT bidder_id) FROM auction_bids WHERE auction_id = a.auction_id) AS bidder_count,
+              COALESCE(
+                (SELECT ARRAY_AGG(c.name)
+                 FROM category_items ci
+                 JOIN categories c ON ci.category_id = c.id
+                 WHERE ci.product_id = p.id),
+                ARRAY[]::TEXT[]
+              ) AS product_categories
+       FROM auctions a
+       JOIN products p ON a.product_id = p.id
+       JOIN stores s ON p.store_id = s.id
+       WHERE a.auction_id = $1`,
+      [auctionId]
+    );
+
+    const auction = result.rows[0] || null;
+
+    if (auction) {
+      await this.redis.set(cacheKey, JSON.stringify(auction), 60);
+    }
+
+    return auction;
+  }
+
+  async getList(
+    status?: "active" | "scheduled" | "ended" | "cancelled",
+    page: number = 1,
+    limit: number = 12,
+    search: string = ""
+  ): Promise<{
+    data: AuctionWithProduct[];
+    pagination: { page: number; limit: number; total: number; totalPages: number };
+  }> {
     const offset = (page - 1) * limit;
-    
+    const searchPattern = `%${search}%`;
+
+    let whereClause = "(p.name ILIKE $1 OR s.name ILIKE $1)";
+    let params: any[] = [searchPattern];
+
+    if (status) {
+      whereClause = "a.status = $1 AND (p.name ILIKE $2 OR s.name ILIKE $2)";
+      params = [status, searchPattern];
+    }
+
+    const limitParam = status ? "$3" : "$2";
+    const offsetParam = status ? "$4" : "$3";
+
+    if (status) {
+      params.push(limit, offset);
+    } else {
+      params.push(limit, offset);
+    }
+
+    const countResult = await this.db.query(
+      `SELECT COUNT(*) FROM auctions a
+       JOIN products p ON a.product_id = p.id
+       JOIN stores s ON p.store_id = s.id
+       WHERE ${whereClause}`,
+      status ? [status, searchPattern] : [searchPattern]
+    );
+    const total = countResult.rows[0].count;
+
     const result = await this.db.query(
-      `SELECT 
-        a.*,
-        p.name as product_name,
-        p.image_path as product_image,
-        p.description as product_description,
-        u.full_name as seller_name,
-        s.name as store_name,
-        ub.full_name as highest_bidder_name,
-        (SELECT COUNT(*) FROM auction_bids WHERE auction_id = a.id) as bid_count
-      FROM auctions a
-      JOIN products p ON a.product_id = p.id
-      JOIN users u ON a.seller_id = u.id
-      JOIN stores s ON p.store_id = s.id
-      LEFT JOIN users ub ON a.highest_bidder_id = ub.id
-      WHERE a.status = 'active' AND a.end_time > NOW()
-      ORDER BY a.end_time ASC
-      LIMIT $1 OFFSET $2`,
-      [limit, offset]
+      `SELECT a.*, p.name AS product_name, p.image_path AS product_image, p.description AS product_description,
+              s.id AS store_id, s.name AS store_name, s.logo AS store_logo, s.user_id AS seller_id,
+              (SELECT COUNT(DISTINCT bidder_id) FROM auction_bids WHERE auction_id = a.auction_id) AS bidder_count,
+              COALESCE(
+                (SELECT ARRAY_AGG(c.name)
+                 FROM category_items ci
+                 JOIN categories c ON ci.category_id = c.id
+                 WHERE ci.product_id = p.id),
+                ARRAY[]::TEXT[]
+              ) AS product_categories
+       FROM auctions a
+       JOIN products p ON a.product_id = p.id
+       JOIN stores s ON p.store_id = s.id
+       WHERE ${whereClause}
+       ORDER BY a.created_at DESC
+       LIMIT ${limitParam} OFFSET ${offsetParam}`,
+      params
+    );
+
+    return {
+      data: result.rows,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async getBySeller(sellerId: number): Promise<AuctionWithProduct[]> {
+    const result = await this.db.query(
+      `SELECT a.*, p.name AS product_name, p.image_path AS product_image, p.description AS product_description,
+              s.id AS store_id, s.name AS store_name, s.logo AS store_logo, s.user_id AS seller_id,
+              (SELECT COUNT(DISTINCT bidder_id) FROM auction_bids WHERE auction_id = a.auction_id) AS bidder_count,
+              COALESCE(
+                (SELECT ARRAY_AGG(c.name)
+                 FROM category_items ci
+                 JOIN categories c ON ci.category_id = c.id
+                 WHERE ci.product_id = p.id),
+                ARRAY[]::TEXT[]
+              ) AS product_categories
+       FROM auctions a
+       JOIN products p ON a.product_id = p.id
+       JOIN stores s ON p.store_id = s.id
+       WHERE s.user_id = $1
+       ORDER BY a.created_at DESC`,
+      [sellerId]
     );
 
     return result.rows;
   }
 
-  /**
-   * Get auctions ending soon (within 15 seconds)
-   */
-  static async findEndingSoon(): Promise<Auction[]> {
+  async getActiveAuctionIds(): Promise<number[]> {
+    const cacheKey = "auctions:active:ids";
+    const cached = await this.redis.get(cacheKey);
+
+    if (cached) {
+      return JSON.parse(cached);
+    }
+
     const result = await this.db.query(
-      `SELECT * FROM auctions 
-      WHERE status = 'active' 
-      AND end_time <= NOW() + INTERVAL '15 seconds'
-      AND end_time > NOW()
-      ORDER BY end_time ASC`
+      `SELECT auction_id FROM auctions WHERE status = 'active' ORDER BY updated_at DESC`
     );
 
-    return result.rows;
+    const ids = result.rows.map((row: { auction_id: number }) => row.auction_id);
+    await this.redis.set(cacheKey, JSON.stringify(ids), 10);
+
+    return ids;
   }
 
-  /**
-   * Place a bid on an auction
-   */
-  static async placeBid(
-    auctionId: number,
-    userId: number,
-    amount: number
-  ): Promise<{ success: boolean; auction?: AuctionWithProduct; error?: string }> {
-    const client = await this.db.getClient();
+  // ============================================================================
+  // LIFECYCLE METHODS
+  // ============================================================================
 
+  async create(data: CreateAuctionInput, sellerId: number): Promise<AuctionData> {
+    const validation = await this.validateCreation(data.product_id, sellerId);
+
+    if (!validation.isValid) {
+      if (validation.error === "Product not found") {
+        throw new NotFoundError(validation.error);
+      }
+      if (validation.error === "You can only create auctions for your own products") {
+        throw new ForbiddenError(validation.error);
+      }
+      throw new BadRequestError(validation.error!);
+    }
+
+    const client = await this.db.getPool().connect();
     try {
-      await client.query('BEGIN');
+      await client.query("BEGIN");
 
-      // Lock auction row for update
-      const auctionResult = await client.query(
-        `SELECT a.*, u.balance as user_balance
-        FROM auctions a
-        CROSS JOIN users u
-        WHERE a.id = $1 AND u.id = $2
-        FOR UPDATE OF a`,
-        [auctionId, userId]
+      const stockResult = await client.query(
+        `SELECT stock FROM products WHERE id = $1 FOR UPDATE`,
+        [data.product_id]
       );
 
-      const auction = auctionResult.rows[0];
-
-      if (!auction) {
-        await client.query('ROLLBACK');
-        return { success: false, error: "Auction not found" };
+      const stock = stockResult.rows[0]?.stock ?? 0;
+      if (stock < data.quantity) {
+        throw new BadRequestError("Quantity exceeds available stock");
       }
 
-      // Validation checks
-      if (auction.status !== 'active') {
-        await client.query('ROLLBACK');
-        return { success: false, error: "Auction is not active" };
-      }
-
-      if (new Date(auction.end_time) <= new Date()) {
-        await client.query('ROLLBACK');
-        return { success: false, error: "Auction has ended" };
-      }
-
-      if (auction.seller_id === userId) {
-        await client.query('ROLLBACK');
-        return { success: false, error: "Cannot bid on your own auction" };
-      }
-
-      if (amount <= auction.current_price) {
-        await client.query('ROLLBACK');
-        return { success: false, error: `Bid must be higher than current price: $${auction.current_price}` };
-      }
-
-      if (amount > auction.user_balance) {
-        await client.query('ROLLBACK');
-        return { success: false, error: "Insufficient balance" };
-      }
-
-      // Update auction with new bid
-      await client.query(
-        `UPDATE auctions 
-        SET current_price = $1, 
-            highest_bidder_id = $2,
-            updated_at = NOW()
-        WHERE id = $3`,
-        [amount, userId, auctionId]
+      const result = await client.query(
+        `INSERT INTO auctions (product_id, quantity, starting_price, min_increment, current_price, start_time, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+        [
+          data.product_id,
+          data.quantity,
+          data.starting_price,
+          data.min_increment,
+          data.starting_price,
+          data.start_time,
+          "scheduled",
+        ]
       );
 
-      // Record bid
-      await client.query(
-        `INSERT INTO auction_bids (auction_id, user_id, amount)
-        VALUES ($1, $2, $3)`,
-        [auctionId, userId, amount]
-      );
+      await client.query(`UPDATE products SET stock = stock - $1 WHERE id = $2`, [
+        data.quantity,
+        data.product_id,
+      ]);
 
-      await client.query('COMMIT');
-
-      // Fetch updated auction
-      const updatedAuction = await this.findById(auctionId);
-
-      return { success: true, auction: updatedAuction! };
+      await client.query("COMMIT");
+      return result.rows[0];
     } catch (error) {
-      await client.query('ROLLBACK');
+      await client.query("ROLLBACK");
       throw error;
     } finally {
       client.release();
     }
   }
 
-  /**
-   * End auction and process payment
-   */
-  static async endAuction(auctionId: number): Promise<{ success: boolean; error?: string }> {
-    const client = await this.db.getClient();
-
+  async cancel(auctionId: number, sellerId: number, reason?: string): Promise<boolean> {
+    const client = await this.db.getPool().connect();
     try {
-      await client.query('BEGIN');
+      await client.query("BEGIN");
 
-      // Lock auction
-      const auctionResult = await client.query(
-        `SELECT * FROM auctions WHERE id = $1 FOR UPDATE`,
-        [auctionId]
-      );
+      const auction = await this.getById(auctionId);
+      if (!auction || auction.seller_id !== sellerId) return false;
+      if (auction.status !== "scheduled" && auction.status !== "active") return false;
+      if (auction.bidder_count > 0) return false;
 
-      const auction = auctionResult.rows[0];
-
-      if (!auction) {
-        await client.query('ROLLBACK');
-        return { success: false, error: "Auction not found" };
-      }
-
-      if (auction.status !== 'active') {
-        await client.query('ROLLBACK');
-        return { success: false, error: "Auction already ended" };
-      }
-
-      // Update auction status
       await client.query(
-        `UPDATE auctions SET status = 'ended', updated_at = NOW() WHERE id = $1`,
-        [auctionId]
+        `UPDATE auctions SET status = $1, cancel_reason = $2, updated_at = CURRENT_TIMESTAMP WHERE auction_id = $3`,
+        ["cancelled", reason || null, auctionId]
       );
 
-      // If there's a winner, process payment
-      if (auction.highest_bidder_id) {
-        // Deduct from buyer's balance
-        await client.query(
-          `UPDATE users 
-          SET balance = balance - $1, updated_at = NOW()
-          WHERE id = $2 AND balance >= $1`,
-          [auction.current_price, auction.highest_bidder_id]
-        );
+      await client.query(`UPDATE products SET stock = stock + $1 WHERE id = $2`, [
+        auction.quantity,
+        auction.product_id,
+      ]);
 
-        // Get store_id from product
-        const productResult = await client.query(
-          `SELECT store_id FROM products WHERE id = $1`,
-          [auction.product_id]
-        );
+      await client.query("COMMIT");
+      await this.invalidateCache(auctionId);
+      return true;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
 
-        if (productResult.rows[0]) {
-          const storeId = productResult.rows[0].store_id;
+  async processLifecycle(timeoutMs: number): Promise<{
+    activated: number[];
+    ended: number[];
+  }> {
+    const activated = await this.activateScheduled();
+    const ended = await this.endTimedOut(timeoutMs);
 
-          // Add to seller's store balance
-          await client.query(
-            `UPDATE stores 
-            SET balance = balance + $1, updated_at = NOW()
-            WHERE id = $2`,
-            [auction.current_price, storeId]
-          );
+    return { activated, ended };
+  }
 
-          // Reduce product stock by 1
-          await client.query(
-            `UPDATE products 
-            SET stock = stock - 1, updated_at = NOW()
-            WHERE id = $1 AND stock > 0`,
-            [auction.product_id]
-          );
+  async end(auctionId: number): Promise<{ success: boolean; orderId?: number }> {
+    const client = await this.db.getPool().connect();
+    try {
+      await client.query("BEGIN");
 
-          // Mark auction as completed
-          await client.query(
-            `UPDATE auctions SET status = 'completed', updated_at = NOW() WHERE id = $1`,
-            [auctionId]
-          );
-        }
+      await this.redis.del(`auction:${auctionId}`);
+      const auction = await this.getById(auctionId);
+      if (!auction || auction.status !== "active") {
+        await client.query("ROLLBACK");
+        return { success: false };
       }
 
-      await client.query('COMMIT');
+      await client.query(
+        `UPDATE auctions SET status = $1, end_time = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE auction_id = $2`,
+        ["ended", auctionId]
+      );
+
+      if (auction.bidder_count === 0) {
+        await client.query(`UPDATE products SET stock = stock + $1 WHERE id = $2`, [
+          auction.quantity,
+          auction.product_id,
+        ]);
+        await client.query("COMMIT");
+        await this.invalidateCache(auctionId);
+        return { success: true };
+      }
+
+      if (auction.winner_id) {
+        const auctionData = await client.query(
+          `SELECT a.*, p.price, p.store_id FROM auctions a
+           JOIN products p ON a.product_id = p.id
+           WHERE a.auction_id = $1`,
+          [auctionId]
+        );
+
+        const data = auctionData.rows[0];
+
+        const orderResult = await client.query(
+          `INSERT INTO orders (user_id, store_id, total_amount, status, shipping_address)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+          [auction.winner_id, data.store_id, auction.current_price, "approved", ""]
+        );
+
+        const orderId = orderResult.rows[0].id;
+
+        await client.query(
+          `INSERT INTO order_items (order_id, product_id, quantity, price, subtotal)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [orderId, auction.product_id, auction.quantity, auction.current_price / auction.quantity, auction.current_price]
+        );
+
+        await client.query("COMMIT");
+        await this.invalidateCache(auctionId);
+        return { success: true, orderId };
+      }
+
+      await client.query("COMMIT");
+      await this.invalidateCache(auctionId);
       return { success: true };
     } catch (error) {
-      await client.query('ROLLBACK');
+      await client.query("ROLLBACK");
       throw error;
     } finally {
       client.release();
     }
   }
 
-  /**
-   * Get bid history for an auction
-   */
-  static async getBidHistory(auctionId: number, limit = 50): Promise<any[]> {
+  // ============================================================================
+  // HELPER METHODS
+  // ============================================================================
+
+  private async validateCreation(
+    productId: number,
+    sellerId: number
+  ): Promise<{ isValid: boolean; error?: string }> {
     const result = await this.db.query(
-      `SELECT 
-        ab.*,
-        u.full_name as bidder_name,
-        u.email as bidder_email
-      FROM auction_bids ab
-      JOIN users u ON ab.user_id = u.id
-      WHERE ab.auction_id = $1
-      ORDER BY ab.created_at DESC
-      LIMIT $2`,
-      [auctionId, limit]
+      `SELECT
+         s.user_id AS seller_id,
+         p.stock,
+         EXISTS(
+           SELECT 1 FROM auctions a2
+           JOIN products p2 ON a2.product_id = p2.id
+           JOIN stores s2 ON p2.store_id = s2.id
+           WHERE s2.user_id = s.user_id AND a2.status IN ('scheduled', 'active')
+         ) AS has_active_auction
+       FROM products p
+       JOIN stores s ON p.store_id = s.id
+       WHERE p.id = $1 AND p.deleted_at IS NULL`,
+      [productId]
     );
 
-    return result.rows;
+    if (!result.rows[0]) {
+      return { isValid: false, error: "Product not found" };
+    }
+
+    const { seller_id, has_active_auction } = result.rows[0];
+
+    if (seller_id !== sellerId) {
+      return { isValid: false, error: "You can only create auctions for your own products" };
+    }
+
+    if (has_active_auction) {
+      return { isValid: false, error: "You already have an active auction" };
+    }
+
+    return { isValid: true };
   }
 
-  /**
-   * Get user's bid history
-   */
-  static async getUserBids(userId: number, limit = 20): Promise<any[]> {
+  private async activateScheduled(): Promise<number[]> {
     const result = await this.db.query(
-      `SELECT 
-        ab.*,
-        a.status as auction_status,
-        a.current_price as auction_current_price,
-        a.highest_bidder_id = ab.user_id as is_winning,
-        p.name as product_name,
-        p.image_path as product_image
-      FROM auction_bids ab
-      JOIN auctions a ON ab.auction_id = a.id
-      JOIN products p ON a.product_id = p.id
-      WHERE ab.user_id = $1
-      ORDER BY ab.created_at DESC
-      LIMIT $2`,
-      [userId, limit]
+      `UPDATE auctions
+       SET status = 'active', updated_at = CURRENT_TIMESTAMP
+       WHERE status = 'scheduled' AND start_time <= CURRENT_TIMESTAMP
+       RETURNING auction_id`
     );
 
-    return result.rows;
+    const ids = result.rows.map((row: { auction_id: number }) => row.auction_id);
+
+    for (const id of ids) {
+      await this.invalidateCache(id);
+    }
+
+    return ids;
+  }
+
+  private async endTimedOut(timeoutMs: number): Promise<number[]> {
+    const timeoutThreshold = new Date(Date.now() - timeoutMs);
+
+    const result = await this.db.query(
+      `SELECT a.auction_id
+       FROM auctions a
+       INNER JOIN (
+         SELECT auction_id, MAX(bid_time) as last_bid_time
+         FROM auction_bids
+         GROUP BY auction_id
+       ) b ON a.auction_id = b.auction_id
+       WHERE a.status = 'active'
+         AND b.last_bid_time < $1`,
+      [timeoutThreshold]
+    );
+
+    return result.rows.map((row: { auction_id: number }) => row.auction_id);
+  }
+
+  async getLastBidTime(auctionId: number): Promise<Date | null> {
+    const result = await this.db.query(
+      `SELECT MAX(bid_time) as last_bid_time FROM auction_bids WHERE auction_id = $1`,
+      [auctionId]
+    );
+
+    return result.rows[0]?.last_bid_time || null;
+  }
+
+  private async invalidateCache(auctionId: number): Promise<void> {
+    await this.redis.del(`auction:${auctionId}`);
+    await this.redis.del("auctions:active:ids");
   }
 }
