@@ -13,6 +13,7 @@ session_start();
 
 require_once __DIR__ . '/../app/utils/sanitize.php';
 require_once __DIR__ . '/../app/utils/image.php';
+require_once __DIR__ . '/../app/utils/PushNotificationClient.php';
 
 spl_autoload_register(function ($class) {
     $paths = [

@@ -1,4 +1,11 @@
-import { Pool } from "pg";
+import { Pool, types } from "pg";
+
+types.setTypeParser(types.builtins.INT2, (val) => parseInt(val, 10));
+types.setTypeParser(types.builtins.INT4, (val) => parseInt(val, 10));
+types.setTypeParser(types.builtins.INT8, (val) => parseInt(val, 10));
+types.setTypeParser(types.builtins.FLOAT4, (val) => parseFloat(val));
+types.setTypeParser(types.builtins.FLOAT8, (val) => parseFloat(val));
+types.setTypeParser(types.builtins.NUMERIC, (val) => parseFloat(val));
 
 class DatabaseService {
   private static instance: DatabaseService;
@@ -16,7 +23,9 @@ class DatabaseService {
       connectionTimeoutMillis: 2000,
     });
 
-    this.pool.on("connect", () => {
+    this.pool.on("connect", async (client) => {
+      // Set timezone to UTC+7 (WIB - Waktu Indonesia Barat) for all connections
+      await client.query("SET timezone = 'Asia/Jakarta'");
       console.log("PostgreSQL connected");
     });
 
